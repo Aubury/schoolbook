@@ -1269,3 +1269,20 @@ add_filter(
     10,
     3
 );
+
+add_filter( 'gettext_woocommerce', function ( $translation, $text ) {
+    if ( 'Undo?' === $text && 'uk' === determine_locale() ) {
+        return 'Скасувати видалення?';
+    }
+
+    if ( '%s removed.' === $text && 'uk' === determine_locale() ) {
+        return 'Ви видалили %s.';
+    }
+
+    if ( 'Cart updated.' === $text && 'uk' === determine_locale() ) {
+        return 'Товари в кошику оновлено';
+    }
+
+    return $translation;
+}, 10, 2 );
+

@@ -1135,17 +1135,26 @@
 .woocommerce-info,
 .woocommerce-message {
   padding: 1em 2em 1em 3.5em;
-  margin: 0 0 2em;
+  margin: 0 0 24px;
   position: relative;
   background-color: var(--bg-info-message);
-  color: var(--color-base);
-  border-top: unset;
-  border-color: #e3f7f1;
-  border-width: 1.34px 3.31px 1.1px 3.33px;
-  border-radius: 8px 26px 31px 11px / 7px 29px 30px 12px;
+  color: var(--gray-dark);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 19.2px */
+  border-top: 1.34px solid #e3f7f1;
+  border-right: 3.31px solid #e3f7f1;
+  border-bottom: 1.1px solid #e3f7f1;
+  border-left: 3.33px solid #e3f7f1;
+  border-radius: 8px 80px 80px 11px / 7px 11px 11px 12px;
   list-style: none outside;
   width: auto;
   word-wrap: break-word;
+
+  @include down(#{$bp-xs}) {
+    font-size: 14px;
+  }
 
   a {
     font-size: 110%;
@@ -1153,10 +1162,64 @@
   }
 }
 
-.woocommerce-message::before {
-  content: "\e015";
-  color: #8fae1b;
+.woocommerce-message {
+  &:has(a.restore-item) {
+    padding-top: 14px;
+    padding-right: 14px;
+    padding-bottom: 14px;
+    background-color: var(--color-white);
+    color: var(--color-base);
+
+    &::before {
+      content: "";
+      display: block;
+      width: 20px;
+      height: 20px;
+      background: url("../image/notice-removed.svg") center / contain no-repeat;
+      top: 50%;
+      transform: translateY(-50%);
+
+      @include down(#{$bp-xs}) {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    a {
+      color: var(--brand-green-dark);
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 120%;
+      text-decoration-line: underline;
+      text-decoration-style: solid;
+      text-decoration-skip-ink: auto;
+      text-decoration-thickness: auto;
+      text-underline-offset: auto;
+      text-underline-position: from-font;
+
+      @include down(#{$bp-xs}) {
+        font-size: 14px;
+      }
+    }
+  }
+
+  &::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    background: url("../image/notice.svg") center / contain no-repeat;
+    top: 50%;
+    transform: translateY(-50%);
+
+    @include down(#{$bp-xs}) {
+      width: 16px;
+      height: 16px;
+    }
+  }
 }
+
 
 .cart_list__wrap {
   width: 100%;

@@ -873,8 +873,21 @@ jQuery(function ($) {
 
 	function placeShippingFields() {
 		const $section = $(section).first();
-		const $fields = $section.find('.woocommerce-additional-fields')
-			.has('.mrkv_ua_shipping_checkout_fields').first();
+
+		const $fields = $section.find('.woocommerce-additional-fields').first();
+
+		if (!$fields.length) return;
+
+		const $blocks = $section.closest('form.checkout')
+			.find('.mrkv_ua_shipping_checkout_fields');
+
+		$blocks.each(function () {
+			if (!$fields[0].contains(this)) {
+				$fields.append(this);
+			}
+		});
+
+
 		const $list = $section.find('#shipping_method').first();
 		const $selected = $list.find('input[type="radio"].shipping_method:checked');
 		const $row = $selected.closest('li');
