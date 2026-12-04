@@ -4,6 +4,58 @@ Every release of Tranzly™, newest first. readme.txt lists the latest 10.
 
 == Changelog ==
 
+= 3.27.69 =
+* Dependency security update (Renovate).
+
+= 3.27.68 =
+* The admin screens' plans table drops the trial row in the WordPress.org build.
+
+= 3.27.67 =
+* Dependency security update (Renovate).
+
+= 3.27.66 =
+* Dependency security update (Renovate).
+
+= 3.27.65 =
+* Dependency security update (Renovate).
+
+= 3.27.64 =
+* New directory listing: the plugin is now named Tranzly™ – AI Translation & Multilingual SEO, with a rewritten description, FAQ and compatibility list. No code changes.
+
+= 3.27.63 =
+* Translations refreshed for the latest screen texts in every language.
+
+= 3.27.62 =
+* Dependency security update (Renovate).
+
+= 3.27.61 =
+* WordPress.org review fixes: nothing is written into or removed from the must-use, plugins or themes folders by free code without your action, add-ons hook in through actions, and translated text is filtered for every role.
+
+= 3.27.60 =
+* An AI provider key saved by an older version is re-sealed from the admin screens only, never during a visitor's request; small admin screen fixes.
+
+= 3.27.59 =
+* Dependency security update (Renovate).
+
+= 3.27.58 =
+* WordPress.org review fixes and a shared admin kit update (diagnostics and promotions panels).
+* Shared AI and MCP code update: stored AI keys are sealed with a random key for each site, a private AI address needs an explicit setting in wp-config.php, and the WordPress.org version no longer carries the MCP sign-in.
+
+= 3.27.57 =
+* Maintenance release.
+
+= 3.27.56 =
+* Dependency security update (Renovate).
+
+= 3.27.55 =
+* Dependency security update (Renovate).
+
+= 3.27.54 =
+* Dependency security update (Renovate).
+
+= 3.27.53 =
+* Fix: translating a page whose template the theme does not list as a page template (the WooCommerce Shop page uses the `archive-product` template) no longer fails with "Invalid page template."; the translation keeps the original's template.
+
 = 3.27.52 =
 * Dependency security update (Renovate).
 

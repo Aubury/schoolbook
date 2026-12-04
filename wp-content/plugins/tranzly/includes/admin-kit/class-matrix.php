@@ -101,7 +101,6 @@ final class Matrix {
 		'adm-4'   => 'free',
 		'adm-5'   => 'free',
 		'adm-6'   => 'free',
-		'adm-7'   => 'personal',
 		'adm-8'   => 'personal',
 		'adm-9'   => 'free',
 		'adm-10'  => 'free',
@@ -209,7 +208,6 @@ final class Matrix {
 		'adm-4'   => array( 8, false ),
 		'adm-5'   => array( 8, false ),
 		'adm-6'   => array( 8, false ),
-		'adm-7'   => array( 8, true ),
 		'adm-8'   => array( 8, true ),
 		'adm-9'   => array( 8, false ),
 		'adm-10'  => array( 8, false ),
@@ -238,15 +236,6 @@ final class Matrix {
 		'sh-r8'   => array( 10, true ),
 	);
 
-	/**
-	 * The lowest plan that includes a feature, or null for an unknown id.
-	 *
-	 * @param string $feature Feature id.
-	 * @return string|null
-	 */
-	public static function min_plan( string $feature ): ?string {
-		return self::MIN_PLAN[ $feature ] ?? null;
-	}
 
 	/**
 	 * The plans, lowest first, with their site limits (null = unlimited).
@@ -358,7 +347,6 @@ final class Matrix {
 			'adm-4'   => __( 'Cross-promotion between the two plugins', 'tranzly' ),
 			'adm-5'   => __( 'Zinn Digital® hosting promotion', 'tranzly' ),
 			'adm-6'   => __( 'Pro licensing through Freemius (latest SDK)', 'tranzly' ),
-			'adm-7'   => __( 'Free trial of Pro', 'tranzly' ),
 			'adm-8'   => __( 'Bundle: Page Builder Sandwich Pro + Tranzly Pro', 'tranzly' ),
 			'adm-9'   => __( 'Credited to Zinn Digital® Ltd', 'tranzly' ),
 			'adm-10'  => __( 'Synced to GitHub like our other plugins', 'tranzly' ),

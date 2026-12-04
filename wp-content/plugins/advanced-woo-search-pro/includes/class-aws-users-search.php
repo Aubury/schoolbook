@@ -140,6 +140,15 @@ if ( ! class_exists( 'AWS_Users_Search' ) ) :
             // Group terms in groups with their synonyms
             $new_search_array = array();
             $search_array_with_synonyms = $this->synonyms( $search_array );
+
+            // singular form that changes word letters ( alice -> alouse, maria -> marium ) misses names with typed term, so typed term is searched too
+            foreach ( $search_array as $search_term_i => $search_term_norm ) {
+                $search_term_typed = $this->search_terms[$search_term_i];
+                if ( isset( $search_array_with_synonyms[$search_term_norm] ) && $search_term_norm !== $search_term_typed && strpos( (string) $search_term_typed, (string) $search_term_norm ) !== 0 ) {
+                    $search_array_with_synonyms[$search_term_norm][] = $search_term_typed;
+                }
+            }
+
             foreach ( $search_array_with_synonyms as $term_with_synonyms ) {
                 $group_terms = $this->get_search_array( $term_with_synonyms );
                 $new_search_array[] = '(' . implode( ' OR ', $group_terms ) . ')';
