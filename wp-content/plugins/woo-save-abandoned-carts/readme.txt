@@ -2,10 +2,10 @@
 Donate link: https://www.cartbounty.com
 Contributors: streamlinestar, nauriskolats
 Tags: woocommerce, abandoned carts, cart abandonment, exit popup, activecampaign
-Requires at least: 4.6
-Tested up to: 7.1
+Requires at least: 5.3
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 8.11.1
+Stable tag: 8.12.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -168,6 +168,7 @@ Filters:
 * cartbounty_restore_block_checkout
 * cartbounty_cart_cooldown_period
 * cartbounty_cart_ip_cooldown_period
+* cartbounty_save_ip_address
 
 Here is an example how to change the From email that sends out notification emails using "cartbounty_from_email" filter. Please add it to your theme's functions.php file:
 
@@ -335,7 +336,8 @@ In addition, the Pro version allows you to select if guests from specific countr
 
 == Changelog ==
 
-= 8.11.1 =
-* Fixed a PHP fatal error caused by the Block Checkout field restoration function being triggered during WordPress shutdown
+= 8.12.1 =
+* Added a filter to control IP address storage for improved compatibility with consent management plugins
+* Updated translation files
 
 [See changelog for all versions](https://raw.githubusercontent.com/Streamlinelv/woo-save-abandoned-carts/master/changelog.txt).

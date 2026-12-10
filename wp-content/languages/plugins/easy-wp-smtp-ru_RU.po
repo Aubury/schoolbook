@@ -2,14 +2,2266 @@
 # This file is distributed under the same license as the Plugins - Easy WP SMTP – WordPress SMTP and Email Logs: Gmail SMTP, Office 365, Outlook, Custom SMTP, and more - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2025-11-12 17:19:34+0000\n"
+"PO-Revision-Date: 2026-12-02 06:53:01+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);\n"
-"X-Generator: GlotPress/4.0.3\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: ru\n"
 "Project-Id-Version: Plugins - Easy WP SMTP – WordPress SMTP and Email Logs: Gmail SMTP, Office 365, Outlook, Custom SMTP, and more - Stable (latest release)\n"
+
+#. translators: %1$s is the dotted CLI flag with a -file suffix (e.g.
+#. smtp.pass-file). %2$s is the absolute file path that could not be read.
+#: src/WPCLI/Options/Writer.php:395
+msgid "Cannot read --%1$s file: %2$s"
+msgstr "Не удалось прочитать файл для --%1$s: %2$s"
+
+#. translators: %s is the dotted CLI flag whose underlying option is overridden
+#. by a wp-config constant (e.g. smtp.host). The flag itself is not translated.
+#: src/WPCLI/Options/Writer.php:314
+msgid "A wp-config constant is defined for %s. The value was not stored. Remove the constant first, then re-run this command."
+msgstr "Для %s задана константа wp-config. Значение не было сохранено. Сначала удалите константу, затем повторите команду."
+
+#: src/WPCLI/Options/Writer.php:194
+msgid "Configuration errors:"
+msgstr "Ошибки конфигурации:"
+
+#. translators: %1$s is the dotted CLI flag (e.g. smtp.port). %2$s is the value
+#. the operator provided. The flag is not translated.
+#: src/WPCLI/Options/Writer.php:186 src/WPCLI/Options/Writer.php:250
+msgid "Invalid integer for --%1$s: %2$s"
+msgstr "Недопустимое целое число для --%1$s: %2$s"
+
+#. translators: %1$s is the dotted CLI flag (e.g. mail.from_email). %2$s is the
+#. value the operator provided. The flag is not translated.
+#: src/WPCLI/Options/Writer.php:176 src/WPCLI/Options/Writer.php:239
+msgid "Invalid email for --%1$s: %2$s"
+msgstr "Неверный адрес электронной почты для --%1$s: %2$s"
+
+#. translators: %1$s is the dotted CLI flag (e.g. mail.mailer). %2$s is the
+#. value the operator provided. %3$s is a comma-separated list of allowed
+#. values. Flags and values are not translated.
+#: src/WPCLI/Options/Writer.php:165 src/WPCLI/Options/Writer.php:227
+msgid "Invalid value for --%1$s: %2$s (allowed: %3$s)"
+msgstr "Недопустимое значение для --%1$s: %2$s (разрешено: %3$s)"
+
+#. translators: %s is the dotted CLI flag that is missing (e.g. smtp.auth). The
+#. flag itself is not translated.
+#: src/WPCLI/Options/Writer.php:150
+msgid "Missing required flag: --%s (needed to fully specify the configuration when other gating flags are set)"
+msgstr "Отсутствует обязательный флаг: --%s (нужен для полной конфигурации, если заданы другие связанные флаги)"
+
+#. translators: %1$s is the dotted CLI flag that is missing (e.g. smtp.host).
+#. %2$s is a human-readable condition (e.g. "--mail.mailer=smtp"). Flags and
+#. values are not translated.
+#: src/WPCLI/Options/Writer.php:131
+msgid "Missing required flag: --%1$s (required when %2$s)"
+msgstr "Отсутствует обязательный флаг: --%1$s (требуется, если %2$s)"
+
+#. translators: %s is the dotted CLI flag (e.g. mail.from_email). The flag
+#. itself is not translated.
+#: src/WPCLI/Options/Writer.php:117
+msgid "Missing required flag: --%s"
+msgstr "Отсутствует обязательный флаг: --%s"
+
+#: src/WPCLI/Options/Registry.php:627
+msgid "Mandrill API key."
+msgstr "Ключ API Mandrill."
+
+#: src/WPCLI/Options/Registry.php:605
+msgid "AWS region (e.g. us-east-1)."
+msgstr "Регион AWS (например, us-east-1)."
+
+#: src/WPCLI/Options/Registry.php:599
+msgid "AWS secret access key."
+msgstr "Секретный ключ доступа AWS."
+
+#: src/WPCLI/Options/Registry.php:591
+msgid "AWS access key ID."
+msgstr "Идентификатор ключа доступа AWS."
+
+#: src/WPCLI/Options/Registry.php:568
+msgid "Elastic Email API key."
+msgstr "Ключ Elastic Email API."
+
+#: src/WPCLI/Options/Registry.php:546
+msgid "Optional Brevo sending domain."
+msgstr "Необязательный домен отправки Brevo."
+
+#: src/WPCLI/Options/Registry.php:540
+msgid "Brevo (formerly Sendinblue) API key."
+msgstr "Ключ API Brevo (ранее Sendinblue)."
+
+#: src/WPCLI/Options/Registry.php:517
+msgid "Set if your MailerSend account is on a paid plan."
+msgstr "Включите этот параметр, если у вашей учётной записи MailerSend платный тариф."
+
+#: src/WPCLI/Options/Registry.php:511
+msgid "MailerSend API key."
+msgstr "Ключ API MailerSend."
+
+#: src/WPCLI/Options/Registry.php:489
+msgid "Mailjet secret key."
+msgstr "Секретный ключ Mailjet."
+
+#: src/WPCLI/Options/Registry.php:482
+msgid "Mailjet API key."
+msgstr "Ключ API Mailjet."
+
+#: src/WPCLI/Options/Registry.php:460
+msgid "SparkPost region (US or EU)."
+msgstr "Регион SparkPost (US или EU)."
+
+#: src/WPCLI/Options/Registry.php:454
+msgid "SparkPost API key."
+msgstr "Ключ API SparkPost."
+
+#: src/WPCLI/Options/Registry.php:432
+msgid "SMTP2GO API key."
+msgstr "API-ключ SMTP2GO."
+
+#: src/WPCLI/Options/Registry.php:410
+msgid "SMTP.com sender channel name."
+msgstr "Имя канала отправителя SMTP.com."
+
+#: src/WPCLI/Options/Registry.php:404
+msgid "SMTP.com API key."
+msgstr "Ключ API SMTP.com."
+
+#: src/WPCLI/Options/Registry.php:382
+msgid "Resend API key."
+msgstr "Ключ API Resend."
+
+#: src/WPCLI/Options/Registry.php:360
+msgid "SendLayer API key."
+msgstr "API-ключ SendLayer."
+
+#: src/WPCLI/Options/Registry.php:338
+msgid "Optional Postmark message stream."
+msgstr "Необязательный поток сообщений Postmark."
+
+#: src/WPCLI/Options/Registry.php:333
+msgid "Postmark server API token."
+msgstr "Токен API сервера Postmark."
+
+#: src/WPCLI/Options/Registry.php:310
+msgid "Mailgun region (US or EU)."
+msgstr "Регион Mailgun (US или EU)."
+
+#: src/WPCLI/Options/Registry.php:304
+msgid "Mailgun sending domain."
+msgstr "Домен отправки Mailgun."
+
+#: src/WPCLI/Options/Registry.php:298
+msgid "Mailgun API key."
+msgstr "API-ключ Mailgun."
+
+#: src/WPCLI/Options/Registry.php:276
+msgid "Optional sending domain."
+msgstr "Необязательный домен отправки."
+
+#: src/WPCLI/Options/Registry.php:271
+msgid "SendGrid API key."
+msgstr "API-ключ SendGrid."
+
+#: src/WPCLI/Options/Registry.php:249
+msgid "SMTP password."
+msgstr "SMTP-пароль."
+
+#: src/WPCLI/Options/Registry.php:242
+msgid "SMTP username."
+msgstr "Имя пользователя SMTP."
+
+#: src/WPCLI/Options/Registry.php:236
+msgid "Whether the SMTP server requires authentication."
+msgstr "Требует ли SMTP-сервер аутентификации."
+
+#: src/WPCLI/Options/Registry.php:231
+msgid "Auto TLS when supported by server."
+msgstr "Автоматический TLS, если поддерживается сервером."
+
+#: src/WPCLI/Options/Registry.php:226
+msgid "Encryption: none, ssl, or tls."
+msgstr "Шифрование: none, ssl или tls."
+
+#: src/WPCLI/Options/Registry.php:220
+msgid "SMTP server port (e.g. 25, 465, 587)."
+msgstr "Порт SMTP-сервера (например, 25, 465, 587)."
+
+#: src/WPCLI/Options/Registry.php:214
+msgid "SMTP server hostname."
+msgstr "Имя хоста SMTP-сервера."
+
+#: src/WPCLI/Options/Registry.php:189
+msgid "Hide Awesome Motive product notifications."
+msgstr "Скрыть уведомления о продуктах Awesome Motive."
+
+#: src/WPCLI/Options/Registry.php:183
+msgid "Disable all outgoing email."
+msgstr "Отключить отправку всех исходящих писем."
+
+#: src/WPCLI/Options/Registry.php:165
+msgid "Force From name on every outgoing message."
+msgstr "Принудительно указывать имя отправителя во всех исходящих письмах."
+
+#: src/WPCLI/Options/Registry.php:160
+msgid "Force From email on every outgoing message."
+msgstr "Принудительно использовать адрес отправителя для всех исходящих писем."
+
+#: src/WPCLI/Options/Registry.php:155
+msgid "Set Return-Path to match From email."
+msgstr "Установить Return-Path равным адресу отправителя."
+
+#. translators: %s is a comma-separated list of supported mailer slugs (e.g.
+#. "mail, smtp, sendgrid"). The slugs themselves are not translated.
+#: src/WPCLI/Options/Registry.php:148
+msgid "Mailer to use. One of: %s."
+msgstr "Почтовая служба для отправки писем. Одно из значений: %s."
+
+#: src/WPCLI/Options/Registry.php:138
+msgid "From name."
+msgstr "Имя отправителя."
+
+#: src/WPCLI/Options/Registry.php:132
+msgid "From email address."
+msgstr "Адрес отправителя."
+
+#: src/WPCLI/Options/Help.php:203
+msgid "Rate Limiting"
+msgstr "Ограничение частоты отправки"
+
+#: src/WPCLI/Options/Help.php:185
+msgid "Mail"
+msgstr "Почта"
+
+#. translators: %1$s is the dotted CLI flag (e.g. smtp.pass). %2$s is the
+#. matching environment variable name (e.g. EASY_WP_SMTP_SMTP_PASS). Flag and
+#. env var name are not translated.
+#: src/WPCLI/Options/Help.php:161
+msgid "Sensitive: also accepts --%1$s-file=<path> or env var %2$s."
+msgstr "Конфиденциальное значение: также можно использовать --%1$s-file=<path> или переменную окружения %2$s."
+
+#: src/WPCLI/Options/Help.php:151
+msgid "and"
+msgstr "и"
+
+#. translators: %s is a list of "--flag=value" conditions joined by " and "
+#. (e.g. "--mail.mailer=smtp and --smtp.auth=true"). Flags and values are not
+#. translated.
+#: src/WPCLI/Options/Help.php:150
+msgid "Required when %s."
+msgstr "Требуется, когда %s."
+
+#: src/WPCLI/Options/Help.php:138
+msgid "Required."
+msgstr "Обязательный параметр."
+
+#: src/WPCLI/Options/Help.php:83
+msgid "These flags accept their value as a literal (--flag=value), from a file (--flag-file=<path>), or from an environment variable (EASY_WP_SMTP_<UPPER>)."
+msgstr "Эти флаги принимают буквальное значение (--flag=value), значение из файла (--flag-file=<path>) или переменной окружения (EASY_WP_SMTP_<UPPER>)."
+
+#: src/WPCLI/Options/Help.php:81
+msgid "CONFIGURATION FLAGS"
+msgstr "ФЛАГИ КОНФИГУРАЦИИ"
+
+#. translators: %s is the underlying error message returned by wp_mail() / the
+#. mailer (already localized or quoted verbatim from the mailer response).
+#: src/WPCLI/Commands/Test.php:86
+msgid "Test email failed: %s"
+msgstr "Не удалось отправить тестовое письмо: %s"
+
+#: src/WPCLI/Commands/Test.php:81
+msgid "wp_mail() returned false (no further detail available)."
+msgstr "wp_mail() вернул false (более подробная информация отсутствует)."
+
+#. translators: %1$s is the recipient email address. %2$s is the mailer slug
+#. (e.g. smtp, sendgrid). Recipient and mailer slug are not translated.
+#: src/WPCLI/Commands/Test.php:70
+msgid "Test email sent to %1$s via mailer \"%2$s\"."
+msgstr "Тестовое письмо отправлено на адрес %1$s через почтовую службу «%2$s»."
+
+#: src/WPCLI/Commands/Test.php:50
+msgid "No mailer is configured. Run `wp easy-wp-smtp setup ...` first."
+msgstr "Почтовый сервис не настроен. Сначала выполните `wp easy-wp-smtp setup ...`."
+
+#: src/WPCLI/Commands/Test.php:44
+msgid "Pass a valid recipient: wp easy-wp-smtp test <recipient>"
+msgstr "Укажите корректный адрес получателя: wp easy-wp-smtp test <recipient>"
+
+#. translators: %s is the configured mailer slug (e.g. smtp, sendgrid). The
+#. slug is not translated.
+#: src/WPCLI/Commands/Setup.php:119
+msgid "Configured Easy WP SMTP (mailer: %s). Run `wp easy-wp-smtp test <recipient>` to verify."
+msgstr "Easy WP SMTP настроен (почтовый сервис: %s). Для проверки выполните `wp easy-wp-smtp test <recipient>`."
+
+#: src/WPCLI/Commands/Setup.php:108
+msgid "No settings were stored — every flag passed was shadowed by a wp-config constant. Remove the constants and re-run, or pass flags for non-shadowed settings."
+msgstr "Ни одна настройка не сохранена — значение каждого переданного флага переопределено константой wp-config. Удалите константы и повторите команду либо передайте флаги для настроек, не переопределённых константами."
+
+#: src/WPCLI/Commands/Setup.php:100
+msgid "No configuration flags provided. Pass at least --mail.from_email, --mail.from_name, and --mail.mailer (plus the credentials for that mailer)."
+msgstr "Флаги конфигурации не указаны. Передайте как минимум --mail.from_email, --mail.from_name и --mail.mailer (а также учётные данные для этой почтовой службы)."
+
+#. translators: %s is the currently configured mailer slug (e.g. smtp,
+#. sendgrid). The slug is not translated.
+#: src/WPCLI/Commands/Setup.php:91
+msgid ""
+"Easy WP SMTP is already configured (mailer: %s).\n"
+"Use `wp easy-wp-smtp option set <group>.<key> <value>` to change individual settings, or pass --force to override this check."
+msgstr ""
+"Easy WP SMTP уже настроен (почтовый сервис: %s).\n"
+"Чтобы изменить отдельные настройки, используйте `wp easy-wp-smtp option set <group>.<key> <value>` или передайте --force, чтобы пропустить эту проверку."
+
+#: src/WPCLI/Commands/Setup.php:45
+msgid "Skip the refusal that fires when the plugin is already configured. Does NOT wipe existing settings — only flags you pass are written."
+msgstr "Пропустить проверку, которая отклоняет команду, если плагин уже настроен. НЕ удаляет существующие настройки — записываются значения только переданных флагов."
+
+#: src/WPCLI/Commands/Setup.php:29
+msgid "Configure Easy WP SMTP from the command line."
+msgstr "Настройте Easy WP SMTP из командной строки."
+
+#. translators: %s is the dotted CLI flag that was updated (e.g. smtp.host).
+#. The flag itself is not translated.
+#: src/WPCLI/Commands/Option.php:263
+msgid "Updated %s."
+msgstr "Обновлен %s."
+
+#. translators: %s is the dotted CLI flag whose underlying option is overridden
+#. by a wp-config constant (e.g. smtp.host). The flag itself is not translated.
+#: src/WPCLI/Commands/Option.php:254
+msgid "Could not store %s — value is shadowed by a wp-config constant."
+msgstr "Не удалось сохранить %s — значение переопределено константой wp-config."
+
+#. translators: %1$s is the dotted CLI flag (e.g. smtp.host). %2$s is the
+#. environment variable name the operator can use (e.g.
+#. EASY_WP_SMTP_SMTP_HOST). Flag and env var name are not translated.
+#: src/WPCLI/Commands/Option.php:236
+msgid "No value provided for --%1$s (positional, --value-file, or env var %2$s)."
+msgstr "Для --%1$s не указано значение (позиционное, --value-file или переменная среды %2$s)."
+
+#: src/WPCLI/Commands/Option.php:204
+msgid "Usage: wp easy-wp-smtp option set <group>.<key> <value>"
+msgstr "Использование: wp easy-wp-smtp option set <group>.<key> <value>"
+
+#: src/WPCLI/Commands/Option.php:171
+msgid "(not set)"
+msgstr "(не установлено)"
+
+#. translators: %s is the unknown dotted CLI flag (e.g. smtp.host). The flag
+#. itself is not translated.
+#: src/WPCLI/Commands/Option.php:158 src/WPCLI/Commands/Option.php:214
+#: src/WPCLI/Options/Writer.php:83 src/WPCLI/Options/Writer.php:217
+msgid "Unknown flag: %s"
+msgstr "Неизвестный флаг: %s"
+
+#: src/WPCLI/Commands/Option.php:148
+msgid "Usage: wp easy-wp-smtp option get <group>.<key>"
+msgstr "Использование: wp easy-wp-smtp option get <group>.<key>"
+
+#: src/WPCLI/Commands/Option.php:125
+msgid "Action must be one of: get, set, list."
+msgstr "Действие должно быть одним из: get, set, list."
+
+#: src/WPCLI/Commands/Option.php:63
+msgid "Output format for `list`. table | json | yaml. Default: table."
+msgstr "Формат вывода команды `list`: table | json | yaml. По умолчанию: table."
+
+#: src/WPCLI/Commands/Option.php:62
+msgid "Show sensitive values instead of masking them."
+msgstr "Показывать конфиденциальные значения вместо их маскировки."
+
+#: src/WPCLI/Commands/Option.php:61
+msgid "Read a sensitive value from a file."
+msgstr "Прочитать конфиденциальное значение из файла."
+
+#: src/WPCLI/Commands/Option.php:60
+msgid "Value (required for set; can also be supplied via --value-file or env var)."
+msgstr "Значение (обязательно для set; его также можно указать через --value-file или переменную окружения)."
+
+#: src/WPCLI/Commands/Option.php:59
+msgid "Dotted flag (e.g. smtp.host). Required for get and set."
+msgstr "Флаг с точками (например, smtp.host). Обязателен для get и set."
+
+#: src/WPCLI/Commands/Option.php:58
+msgid "One of: get, set, list."
+msgstr "Один из вариантов: get, set, list."
+
+#: src/WPCLI/Commands/Option.php:42
+msgid "Read and write individual Easy WP SMTP settings."
+msgstr "Чтение и изменение отдельных настроек Easy WP SMTP."
+
+#. translators: %s - upgrade URL.
+#: src/Providers/Sendlayer/QuickConnectUsage.php:578
+msgid "You've reached your free SendLayer limit. Emails are failing and won't be delivered! <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Upgrade your plan</a> to start sending again."
+msgstr "Вы исчерпали бесплатный лимит SendLayer. Отправка писем завершается ошибкой, и они не будут доставлены! <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Перейдите на платный тариф</a>, чтобы снова отправлять письма."
+
+#. translators: %1$d - emails used; %2$d - free sending limit; %3$s - upgrade
+#. URL.
+#: src/Providers/Sendlayer/QuickConnectUsage.php:549
+msgid "You've used %1$d of your %2$d free SendLayer emails. <a href=\"%3$s\" target=\"_blank\" rel=\"noopener noreferrer\">Upgrade your plan</a> to keep your emails flowing without interruption."
+msgstr "Вы использовали %1$d из %2$d бесплатных писем SendLayer. <a href=\"%3$s\" target=\"_blank\" rel=\"noopener noreferrer\">Перейдите на платный тариф</a>, чтобы продолжать отправлять письма без перебоев."
+
+#: src/Providers/Sendlayer/QuickConnect.php:515
+msgid "SendLayer is now set up as your Backup Connection. Emails that fail to send with your primary connection will be sent via SendLayer."
+msgstr "SendLayer теперь настроен как резервное подключение. Если основное подключение не сможет отправить письмо, его отправит SendLayer."
+
+#: src/Providers/Sendlayer/QuickConnect.php:401
+msgid "Backup"
+msgstr "Резервное подключение"
+
+#: src/MailCatcherTrait.php:347
+msgid "SMTP Debug:"
+msgstr "SMTP-отладка:"
+
+#: src/EmailSendingDebug.php:179
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#. translators: %1$s - Plugin name causing conflict.
+#: src/Conflicts.php:566
+msgid "Deactivate %1$s"
+msgstr "Деактивировать %1$s"
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:395
+msgid "Could not dismiss the section. Please reload the page and try again."
+msgstr "Не удалось закрыть раздел. Пожалуйста, перезагрузите страницу и повторите попытку."
+
+#. translators: %1$s - SendLayer dashboard URL; %2$s - custom domain
+#. documentation URL.
+#: src/Providers/Sendlayer/QuickConnectUsage.php:519
+msgid "You're sending through a shared SendLayer domain. For better deliverability, add your own domain on the <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">SendLayer dashboard</a> and follow our <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">custom domain guide</a>."
+msgstr "Вы отправляете письма через общий домен SendLayer. Чтобы улучшить доставляемость, добавьте собственный домен в <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">панели управления SendLayer</a> и следуйте <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">руководству по настройке собственного домена</a>."
+
+#. translators: 1: count of failed recipients, 2: comma-separated email
+#. addresses.
+#: src/MailCatcherTrait.php:297
+msgid "The mail transport accepted the message but rejected %1$d recipient address: %2$s. Other recipients in the same email have been sent."
+msgid_plural "The mail transport accepted the message but rejected %1$d recipient addresses: %2$s. Other recipients in the same email have been sent."
+msgstr[0] "Служба отправки почты приняла письмо, но отклонила %1$d адрес получателя: %2$s. Остальным получателям этого письма оно отправлено."
+msgstr[1] "Служба отправки почты приняла письмо, но отклонила %1$d адреса получателей: %2$s. Остальным получателям этого письма оно отправлено."
+msgstr[2] "Служба отправки почты приняла письмо, но отклонила %1$d адресов получателей: %2$s. Остальным получателям этого письма оно отправлено."
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:382
+msgid "Could not activate ActiveLayer. Please activate it from the Plugins page."
+msgstr "Не удалось активировать ActiveLayer. Пожалуйста, активируйте его на странице плагинов."
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:381
+msgid "Could not install ActiveLayer. Please download it from WordPress.org and install manually."
+msgstr "Не удалось установить ActiveLayer. Загрузите его с WordPress.org и установите вручную."
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:323
+msgid "Blocks bot signups and review spam on My Account, checkout, and product reviews. No CAPTCHA anywhere on the path to purchase. Free plugin from WordPress.org, with 1,000 free spam checks and no credit card required."
+msgstr "Блокирует регистрацию ботов и спам в личном кабинете, при оформлении заказа и в отзывах о товарах. Никакой CAPTCHA на пути к покупке. Бесплатный плагин с WordPress.org: 1000 бесплатных проверок на спам, банковская карта не требуется."
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:318
+#: src/Admin/WooCommerceActiveLayerEducation.php:380
+msgid "Get ActiveLayer"
+msgstr "Получить ActiveLayer"
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:299
+msgid "View ActiveLayer Settings"
+msgstr "Просмотр настроек ActiveLayer"
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:296
+msgid "ActiveLayer is protecting customer registration and product reviews."
+msgstr "ActiveLayer защищает регистрацию покупателей и отзывы о товарах."
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:285
+#: src/Admin/WooCommerceActiveLayerEducation.php:379
+msgid "Connect Your Free Account"
+msgstr "Подключите свой бесплатный аккаунт"
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:279
+msgid "ActiveLayer is active. Connect your free account to start blocking fake registrations and review spam."
+msgstr "ActiveLayer активен. Подключите бесплатную учётную запись, чтобы блокировать поддельные регистрации и спам в отзывах."
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:259
+msgid "Stop Fake Customer Registrations and Review Spam"
+msgstr "Остановите поддельные регистрации покупателей и спам в отзывах"
+
+#: src/Admin/WooCommerceActiveLayerEducation.php:251
+msgid "Dismiss this section"
+msgstr "Закрыть этот раздел"
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:483
+msgid "Plugin activated."
+msgstr "Плагин активирован."
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:477
+msgid "Could not activate the plugin. Plugin is not whitelisted."
+msgstr "Не удалось активировать плагин. Его нет в списке разрешённых."
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:451
+msgid "Could not activate the plugin. Please activate it from the Plugins page."
+msgstr "Не удалось активировать плагин. Пожалуйста, активируйте его на странице плагинов."
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:423
+msgid "Plugin installed."
+msgstr "Плагин установлен."
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:341
+msgid "Could not install the plugin."
+msgstr "Не удалось установить плагин."
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:176
+msgid "Code Snippets"
+msgstr "Фрагменты кода"
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:168
+msgid "Translations"
+msgstr "Переводы"
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:151
+msgid "Backups"
+msgstr "Резервные копии"
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:143
+msgid "Spam Protection"
+msgstr "Защита от спама"
+
+#: src/Admin/Recommendations/RecommendedPlugins.php:134
+msgid "Privacy Compliance"
+msgstr "Соблюдение требований к конфиденциальности"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:347
+msgid "Open WPVibe"
+msgstr "Открыть WPVibe"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:335
+msgid "Open WPVibe and authorize your AI client in one click."
+msgstr "Откройте WPVibe и авторизуйте ИИ-клиент в один клик."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:323
+msgid "Connect Your AI Assistant"
+msgstr "Подключите своего ИИ-помощника"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:299
+#: src/Admin/Recommendations/Pages/WPVibe.php:371
+msgid "WPVibe Installed & Activated"
+msgstr "WPVibe установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:287
+msgid "Install WPVibe"
+msgstr "Установить WPVibe"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:275
+msgid "WPVibe"
+msgstr "WPVibe"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:263
+msgid "Install WPVibe from the WordPress.org plugin repository."
+msgstr "Установите WPVibe из репозитория плагинов WordPress.org."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:171
+msgid "View Docs"
+msgstr "Открыть документацию"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:151
+msgid "WPVibe is free to use. Explore the docs to see every ability your AI assistant now has for your WordPress site."
+msgstr "WPVibe можно использовать бесплатно. Изучите документацию и узнайте обо всех возможностях ИИ-помощника для вашего сайта WordPress."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:150
+msgid "See What Your AI Can Do"
+msgstr "Посмотрите, на что способен ваш ИИ"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:117
+msgid "WPVibe screenshot"
+msgstr "Скриншот WPVibe"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:104
+msgid "One-click setup in about a minute."
+msgstr "Настройка в один клик примерно за минуту."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:103
+msgid "Run 40+ WP-CLI commands without leaving your AI chat."
+msgstr "Выполняйте более 40 команд WP-CLI, не выходя из чата с ИИ."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:102
+msgid "Create and edit posts, pages, media, and users through conversation."
+msgstr "Создавайте и редактируйте записи, страницы, медиафайлы и пользователей в диалоге."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:101
+msgid "Works with Claude, ChatGPT, Cursor, and any MCP client."
+msgstr "Работает с Claude, ChatGPT, Cursor и любым клиентом MCP."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:87
+msgid "Manage WordPress through conversation, not clicking."
+msgstr "Управляйте WordPress посредством диалога, а не щелчков мышью."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:86
+msgid "WPVibe connects your AI assistant straight to your WordPress site, so you can create posts, manage plugins, and run tasks just by asking. Built-in guardrails keep your site safe."
+msgstr "WPVibe подключает ИИ-помощника напрямую к вашему сайту WordPress: вы можете создавать записи, управлять плагинами и запускать задачи простыми запросами. Встроенные механизмы защиты помогают сохранить сайт в безопасности."
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:73
+msgid "Easy WP SMTP ♥ WPVibe"
+msgstr "Easy WP SMTP ♥ WPVibe"
+
+#: src/Admin/Recommendations/Pages/WPVibe.php:61
+msgid "Your AI Just Learned WordPress"
+msgstr "Ваш ИИ только что изучил WordPress"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:436
+msgid "Run Setup Wizard"
+msgstr "Запустить мастер настройки"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:424
+msgid "WPConsent has an intuitive setup wizard to guide you through the cookie consent configuration process."
+msgstr "WPConsent имеет интуитивно понятный мастер настройки, который проведет вас через процесс настройки согласия на использование файлов cookie."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:412
+msgid "Set Up WPConsent"
+msgstr "Настройте WPConsent"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:400
+msgid "Activate WPConsent"
+msgstr "Активировать WPConsent"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:388
+msgid "WPConsent Installed & Activated"
+msgstr "WPConsent установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:376
+msgid "Install WPConsent"
+msgstr "Установить WPConsent"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:364
+msgid "WPConsent"
+msgstr "WPConsent"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:352
+msgid "Install WPConsent from the WordPress.org plugin repository."
+msgstr "Установите WPConsent из репозитория плагинов WordPress.org."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:340
+msgid "Install & Activate WPConsent"
+msgstr "Установите и активируйте WPConsent"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:205
+#: src/Admin/Recommendations/Pages/WPConsent.php:460
+msgid "WPConsent Pro Installed & Activated"
+msgstr "WPConsent Pro установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:168
+msgid "With WPConsent Pro you can access advanced features like geolocation, popup layout, records of consent, multilanguage support, and more."
+msgstr "С WPConsent Pro вы можете получить доступ к расширенным функциям, таким как геолокация, макет всплывающих окон, записи согласия, многоязычная поддержка и многое другое."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:167
+msgid "Get Advanced Cookie Consent Features"
+msgstr "Получите расширенные функции согласия на использование файлов cookie"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:134
+msgid "WPConsent screenshot"
+msgstr "Скриншот WPConsent"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:121
+msgid "Self-hosted. Your data remains on your site."
+msgstr "Самостоятельное размещение. Ваши данные остаются на вашем сайте."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:120
+msgid "Peace of mind knowing you’re aligned with global laws."
+msgstr "Вы спокойны, зная, что соблюдаете требования законодательства разных стран."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:119
+msgid "Tools like Google Analytics and Facebook Pixel paused until consent."
+msgstr "Такие инструменты, как Google Analytics и Facebook Pixel, приостановлены до получения согласия."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:118
+msgid "A professional banner that fits your site."
+msgstr "Профессиональный баннер, подходящий для вашего сайта."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:104
+msgid "Built for transparency. Designed for ease."
+msgstr "Создан для прозрачности. Создан для удобства."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:103
+msgid "Build trust with clear, compliant privacy practices. WPConsent adds clean, professional banners and handles the technical side for you."
+msgstr "Укрепляйте доверие благодаря понятным правилам конфиденциальности, соответствующим требованиям закона. WPConsent добавляет аккуратные профессиональные баннеры и берёт на себя техническую часть."
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:90
+msgid "Easy WP SMTP ♥ WPConsent"
+msgstr "Easy WP SMTP ♥ WPConsent"
+
+#: src/Admin/Recommendations/Pages/WPConsent.php:78
+msgid "Make Your Website Privacy-Compliant in Minutes"
+msgstr "Приведите сайт в соответствие с требованиями к конфиденциальности за считанные минуты"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:371
+msgid "Open WPCode"
+msgstr "Открыть WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:359
+msgid "Open WPCode to create your first snippet and start customizing your site safely."
+msgstr "Откройте WPCode, чтобы создать свой первый фрагмент и начать безопасно настраивать свой сайт."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:347
+msgid "Set Up WPCode"
+msgstr "Настройте WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:335
+msgid "Activate WPCode"
+msgstr "Активировать WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:323
+msgid "WPCode Installed & Activated"
+msgstr "WPCode установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:311
+msgid "Install WPCode"
+msgstr "Установить WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:299
+msgid "WPCode"
+msgstr "WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:287
+msgid "Install WPCode from the WordPress.org plugin repository."
+msgstr "Установите WPCode из репозитория плагинов WordPress.org."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:275
+msgid "Install & Activate WPCode"
+msgstr "Установите и активируйте WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:181
+#: src/Admin/Recommendations/Pages/WPCode.php:395
+msgid "WPCode Pro Installed & Activated"
+msgstr "WPCode Pro установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:151
+msgid "WPCode Pro adds conditional logic, a cloud snippet library, revisions, and conversion pixels to your workflow."
+msgstr "WPCode Pro добавляет в вашу работу условную логику, облачную библиотеку фрагментов кода, историю изменений и пиксели отслеживания конверсий."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:150
+msgid "Get Advanced Code Snippet Features"
+msgstr "Получите расширенные возможности фрагментов кода"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:117
+msgid "WPCode screenshot"
+msgstr "Скриншот WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:104
+msgid "Auto-insert and one-click toggle for every snippet."
+msgstr "Автоматическая вставка и включение или отключение каждого фрагмента кода в один клик."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:103
+msgid "100+ ready-made snippets for common tasks."
+msgstr "Более 100 готовых фрагментов кода для типовых задач."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:102
+msgid "PHP, JavaScript, CSS, and HTML all supported."
+msgstr "Поддерживаются PHP, JavaScript, CSS и HTML."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:101
+msgid "Add snippets without editing theme files."
+msgstr "Добавляйте фрагменты без редактирования файлов темы."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:87
+msgid "Trusted by over 3 million websites."
+msgstr "Нам доверяют более 3 миллионов веб-сайтов."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:86
+msgid "WPCode lets you safely add PHP, JavaScript, CSS, and HTML snippets with no theme edits and no risk of losing changes when your theme updates. Built-in error handling keeps your site from breaking."
+msgstr "WPCode позволяет безопасно добавлять фрагменты PHP, JavaScript, CSS и HTML без редактирования темы и без риска потери изменений при обновлении темы. Встроенная обработка ошибок предотвращает сбои вашего сайта."
+
+#: src/Admin/Recommendations/Pages/WPCode.php:73
+msgid "Easy WP SMTP ♥ WPCode"
+msgstr "Easy WP SMTP ♥ WPCode"
+
+#: src/Admin/Recommendations/Pages/WPCode.php:61
+msgid "Add Custom Code to WordPress Without Breaking Your Site"
+msgstr "Добавляйте собственный код в WordPress, не нарушая работу сайта"
+
+#: src/Admin/Recommendations/Pages/Universally.php:335
+msgid "Add your API key on the settings page and choose the languages for your site."
+msgstr "Добавьте свой ключ API на странице настроек и выберите языки для своего сайта."
+
+#: src/Admin/Recommendations/Pages/Universally.php:323
+msgid "Connect Universally"
+msgstr "Подключить Universally"
+
+#: src/Admin/Recommendations/Pages/Universally.php:311
+msgid "Activate Universally"
+msgstr "Активировать Universally"
+
+#: src/Admin/Recommendations/Pages/Universally.php:299
+#: src/Admin/Recommendations/Pages/Universally.php:371
+msgid "Universally Installed & Activated"
+msgstr "Universally установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/Universally.php:287
+msgid "Install Universally"
+msgstr "Установить Universally"
+
+#: src/Admin/Recommendations/Pages/Universally.php:275
+msgid "Universally"
+msgstr "Universally"
+
+#: src/Admin/Recommendations/Pages/Universally.php:263
+msgid "Install Universally from the WordPress.org plugin repository."
+msgstr "Установите Universally из репозитория плагинов WordPress.org."
+
+#: src/Admin/Recommendations/Pages/Universally.php:251
+msgid "Install & Activate Universally"
+msgstr "Установить и активировать Universally"
+
+#: src/Admin/Recommendations/Pages/Universally.php:151
+msgid "Upgrade your plan for more languages and higher translation limits."
+msgstr "Перейдите на более высокий тариф, чтобы получить больше языков и увеличить лимиты перевода."
+
+#: src/Admin/Recommendations/Pages/Universally.php:150
+msgid "Reach Even More of the World"
+msgstr "Охватите ещё больше людей по всему миру"
+
+#: src/Admin/Recommendations/Pages/Universally.php:117
+msgid "Universally screenshot"
+msgstr "Скриншот Universally"
+
+#: src/Admin/Recommendations/Pages/Universally.php:104
+msgid "Exclude specific pages, classes, or IDs from translation."
+msgstr "Исключите из перевода определенные страницы, классы или идентификаторы."
+
+#: src/Admin/Recommendations/Pages/Universally.php:103
+msgid "Auto-translates new content when you publish."
+msgstr "Автоматически переводит новый контент при публикации."
+
+#: src/Admin/Recommendations/Pages/Universally.php:102
+msgid "Multilingual SEO with translated URLs and meta."
+msgstr "Многоязычное SEO с переведенными URL-адресами и метаданными."
+
+#: src/Admin/Recommendations/Pages/Universally.php:101
+msgid "AI translation into 110+ languages."
+msgstr "Перевод с помощью ИИ на более чем 110 языков."
+
+#: src/Admin/Recommendations/Pages/Universally.php:87
+msgid "Built for global reach. Designed for everyone."
+msgstr "Создан для глобального охвата. Предназначен для всех."
+
+#: src/Admin/Recommendations/Pages/Universally.php:86
+msgid "Universally uses AI to translate your entire WordPress site into 110+ languages in minutes, understanding context and keeping your brand voice intact. No coding required."
+msgstr "Universally использует ИИ, чтобы за считанные минуты перевести весь ваш сайт WordPress на 110 и более языков, учитывая контекст и сохраняя тон вашего бренда. Писать код не требуется."
+
+#: src/Admin/Recommendations/Pages/Universally.php:73
+msgid "Easy WP SMTP ♥ Universally"
+msgstr "Easy WP SMTP ♥ Universally"
+
+#: src/Admin/Recommendations/Pages/Universally.php:61
+msgid "Translate Your Website and Go Global in Minutes"
+msgstr "Переведите свой сайт и выйдите на мировой рынок за считанные минуты"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:479
+msgid "Duplicator Pro Installed & Activated"
+msgstr "Duplicator Pro установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:467
+msgid "Backup Created"
+msgstr "Резервная копия создана"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:455
+msgid "Create First Backup"
+msgstr "Создать первую резервную копию"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:443
+msgid "Back up your site, in just one click."
+msgstr "Создайте резервную копию вашего сайта всего в один клик."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:431
+msgid "Create Your First Backup"
+msgstr "Создайте свою первую резервную копию"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:419
+msgid "Activate Duplicator"
+msgstr "Активировать Duplicator"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:407
+msgid "Duplicator Installed & Activated"
+msgstr "Duplicator установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:395
+msgid "Install Duplicator"
+msgstr "Установить Duplicator"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:383
+msgid "Duplicator"
+msgstr "Duplicator"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:371
+msgid "Your first step toward bulletproof backups."
+msgstr "Ваш первый шаг к надежному резервному копированию."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:359
+msgid "Install & Activate Duplicator"
+msgstr "Установить и активировать Duplicator"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:183
+msgid "Cloud Backups Set Up"
+msgstr "Облачное резервное копирование настроено"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:173
+msgid "Set Up Cloud Backups"
+msgstr "Настройка облачных резервных копий"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:151
+msgid "Keep your data safe forever with automatic daily backups to Google Drive, Dropbox, or Amazon S3."
+msgstr "Обеспечьте безопасность своих данных навсегда с помощью автоматического ежедневного резервного копирования на Google Drive, Dropbox или Amazon S3."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:150
+msgid "Set Up Scheduled Cloud Backups"
+msgstr "Настройте запланированное резервное копирование в облако"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:117
+msgid "Duplicator screenshot"
+msgstr "Скриншот Duplicator"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:104
+msgid "Schedule daily backups so you never have to think about it."
+msgstr "Запланируйте ежедневное резервное копирование, чтобы вам никогда не приходилось об этом думать."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:103
+msgid "Store backups safely in Google Drive, Dropbox, or Amazon S3."
+msgstr "Безопасно храните резервные копии на Google Диске, Dropbox или Amazon S3."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:102
+msgid "Restore your site with one click if anything goes wrong."
+msgstr "Восстановите свой сайт одним щелчком мыши, если что-то пойдет не так."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:101
+msgid "Back up your entire site automatically."
+msgstr "Автоматическое резервное копирование всего сайта."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:87
+msgid "Trusted by over 1.5 million websites."
+msgstr "Нам доверяют более 1,5 миллиона сайтов."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:86
+msgid "Your email settings and sender reputation live in your database. One bad update, one crash, and everything is gone. Duplicator backs up your entire WordPress site automatically so you can restore with one click."
+msgstr "Настройки вашей электронной почты и репутация отправителя хранятся в вашей базе данных. Одно плохое обновление, один сбой, и все пропало. Duplicator автоматически создает резервную копию всего вашего сайта WordPress, поэтому вы можете восстановить его одним щелчком мыши."
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:73
+msgid "Easy WP SMTP ♥ Duplicator"
+msgstr "Easy WP SMTP ♥ Duplicator"
+
+#: src/Admin/Recommendations/Pages/Duplicator.php:61
+msgid "Easy WP SMTP Delivers It. Duplicator Protects It."
+msgstr "Easy WP SMTP доставляет письма. Duplicator защищает их."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:361
+#: src/Admin/Recommendations/Pages/Universally.php:359
+#: src/Admin/Recommendations/Pages/WPCode.php:383
+#: src/Admin/Recommendations/Pages/WPConsent.php:448
+#: src/Admin/Recommendations/Pages/WPVibe.php:359
+msgid "Setup Complete"
+msgstr "Настройка завершена"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:349
+#: src/Admin/Recommendations/Pages/Universally.php:347
+msgid "Open Settings"
+msgstr "Открыть настройки"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:337
+msgid "Add your free API key on the settings page to switch on protection."
+msgstr "Добавьте бесплатный ключ API на странице настроек, чтобы включить защиту."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:325
+msgid "Connect ActiveLayer"
+msgstr "Подключить ActiveLayer"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:313
+#: src/Admin/WooCommerceActiveLayerEducation.php:314
+msgid "Activate ActiveLayer"
+msgstr "Активировать ActiveLayer"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:301
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:373
+msgid "ActiveLayer Installed & Activated"
+msgstr "ActiveLayer установлен и активирован"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:289
+msgid "Install ActiveLayer"
+msgstr "Установить ActiveLayer"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:277
+msgid "ActiveLayer"
+msgstr "ActiveLayer"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:265
+msgid "Install ActiveLayer from the WordPress.org plugin repository."
+msgstr "Установите ActiveLayer из репозитория плагинов WordPress.org."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:253
+#: src/Admin/WooCommerceActiveLayerEducation.php:310
+msgid "Install & Activate ActiveLayer"
+msgstr "Установите и активируйте ActiveLayer"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:171
+#: src/Admin/Recommendations/Pages/Universally.php:171
+#: src/Admin/Recommendations/Pages/WPCode.php:171
+#: src/Admin/Recommendations/Pages/WPConsent.php:189
+msgid "Learn More"
+msgstr "Узнать больше"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:151
+msgid "Upgrade your plan for higher limits and advanced controls across all your forms, comments, and reviews."
+msgstr "Перейдите на более высокий тариф, чтобы увеличить лимиты и получить расширенные настройки для всех ваших форм, комментариев и отзывов."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:150
+msgid "Protect Even More of Your Site"
+msgstr "Защитите еще больше вашего сайта"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:149
+#: src/Admin/Recommendations/Pages/Duplicator.php:149
+#: src/Admin/Recommendations/Pages/Universally.php:149
+#: src/Admin/Recommendations/Pages/WPCode.php:149
+#: src/Admin/Recommendations/Pages/WPConsent.php:166
+#: src/Admin/Recommendations/Pages/WPVibe.php:149
+msgid "Step 3"
+msgstr "Шаг 3"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:117
+msgid "ActiveLayer screenshot"
+msgstr "Скриншот ActiveLayer"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:104
+msgid "Works with 9+ popular form plugins out of the box."
+msgstr "Работает с более чем 9 популярными плагинами форм «из коробки»."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:103
+msgid "Millisecond verdicts, invisible to legitimate users."
+msgstr "Решения за миллисекунды, незаметные для обычных пользователей."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:102
+msgid "No CAPTCHAs, no friction for real visitors."
+msgstr "Без CAPTCHA и лишних действий для настоящих посетителей."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:101
+msgid "AI detection using content, sender reputation, and behavior signals."
+msgstr "ИИ распознаёт спам по содержимому, репутации отправителя и поведенческим признакам."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:87
+msgid "Smarter protection for your forms, comments, and reviews."
+msgstr "Усовершенствованная защита ваших форм, комментариев и отзывов."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:86
+msgid "ActiveLayer uses server-side AI to catch spam in milliseconds, invisible to your real visitors and deadly to bots. No CAPTCHAs, no friction, no lost conversions."
+msgstr "ActiveLayer использует серверный ИИ, чтобы обнаруживать спам за миллисекунды: незаметно для настоящих посетителей и эффективно против ботов. Без CAPTCHA, лишних действий и потери конверсий."
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:73
+msgid "Easy WP SMTP ♥ ActiveLayer"
+msgstr "Easy WP SMTP ♥ ActiveLayer"
+
+#: src/Admin/Recommendations/Pages/ActiveLayer.php:61
+msgid "Block Spam Without Blocking Real Visitors"
+msgstr "Блокируйте спам, не блокируя реальных посетителей"
+
+#: src/Admin/Recommendations/PageAbstract.php:453
+msgid "Go to Plugins page"
+msgstr "Перейти на страницу «Плагины»"
+
+#: src/Admin/Recommendations/PageAbstract.php:452
+msgid "Download Now"
+msgstr "Скачать сейчас"
+
+#: src/Admin/Recommendations/PageAbstract.php:451
+msgid "Activate Now"
+msgstr "Активировать сейчас"
+
+#: src/Admin/Recommendations/PageAbstract.php:450
+#: src/Admin/Recommendations/Pages/WPCode.php:182
+#: src/Admin/Recommendations/Pages/WPConsent.php:206
+msgid "Install Now"
+msgstr "Установить сейчас"
+
+#: src/Admin/Recommendations/PageAbstract.php:447
+#: src/Admin/WooCommerceActiveLayerEducation.php:378
+msgid "Activating..."
+msgstr "Активация..."
+
+#: src/Admin/Recommendations/PageAbstract.php:446
+#: src/Admin/WooCommerceActiveLayerEducation.php:377
+msgid "Installing..."
+msgstr "Установка..."
+
+#. translators: %1$s - Plugins page URL.
+#: src/Admin/Recommendations/PageAbstract.php:435
+msgid "Could not activate the plugin. Please activate it on the <a href=\"%1$s\">Plugins page</a>."
+msgstr "Не удалось активировать плагин. Активируйте его на <a href=\"%1$s\">странице «Плагины»</a>."
+
+#. translators: %1$s - Lite plugin download URL.
+#: src/Admin/Recommendations/PageAbstract.php:423
+msgid "Could not install the plugin automatically. Please <a href=\"%1$s\">download</a> it and install it manually."
+msgstr "Не удалось автоматически установить плагин. <a href=\"%1$s\">Скачайте</a> и установите его вручную."
+
+#: src/Admin/Recommendations/PageAbstract.php:372
+msgid "Plugin unavailable."
+msgstr "Плагин недоступен."
+
+#: src/Admin/Recommendations/PageAbstract.php:364
+msgid "You do not have permission."
+msgstr "У вас недостаточно прав."
+
+#: src/Admin/Recommendations/PageAbstract.php:245
+msgid "Step 2"
+msgstr "Шаг 2"
+
+#: src/Admin/Recommendations/PageAbstract.php:209
+msgid "Step 1"
+msgstr "Шаг 1"
+
+#: src/Admin/Pages/TestTab.php:675
+msgid "Protect your site with automated backups"
+msgstr "Защитите свой сайт с помощью автоматического резервного копирования"
+
+#: src/Admin/Pages/TestTab.php:674
+msgid "Automated, encrypted backups with 1-click restore to keep your site safe."
+msgstr "Автоматическое создание зашифрованных резервных копий с восстановлением в один клик для защиты вашего сайта."
+
+#: src/Admin/Pages/TestTab.php:673
+msgid "Add Secure WordPress Backups"
+msgstr "Настройте безопасное резервное копирование WordPress"
+
+#: src/Admin/Pages/TestTab.php:651
+msgid "Stay GDPR & Privacy compliant"
+msgstr "Соблюдайте GDPR и другие требования к защите персональных данных"
+
+#: src/Admin/Pages/TestTab.php:650
+msgid "Add a cookie consent banner to your site and meet privacy laws in minutes."
+msgstr "Добавьте баннер согласия на использование файлов cookie на свой сайт и обеспечьте соблюдение законов о конфиденциальности за считанные минуты."
+
+#: src/Admin/Pages/TestTab.php:649
+msgid "Stay GDPR & Privacy Compliant"
+msgstr "Соблюдайте GDPR и другие требования к защите персональных данных"
+
+#: src/Admin/Pages/TestTab.php:630
+msgid "Stop spam at the door"
+msgstr "Не дайте спаму попасть на сайт"
+
+#: src/Admin/Pages/TestTab.php:629
+msgid "Catch spam in milliseconds with AI, invisible to your real visitors."
+msgstr "Блокируйте спам за миллисекунды с помощью ИИ — незаметно для обычных посетителей."
+
+#: src/Admin/Pages/TestTab.php:628
+msgid "Smarter Spam Protection for WordPress"
+msgstr "Умная защита от спама для WordPress"
+
+#: src/Admin/Pages/TestTab.php:590
+msgid "settings page"
+msgstr "странице настроек"
+
+#. translators: %1$s - plugin name (bold). %2$s - settings-page hyperlink.
+#: src/Admin/Pages/TestTab.php:588
+msgid "%1$s was installed and activated, please visit their %2$s to configure it."
+msgstr "%1$s установлен и активирован. Чтобы настроить его, перейдите на %2$s."
+
+#. translators: %s - product name (e.g. WPConsent).
+#: src/Admin/Pages/TestTab.php:579
+msgid "Install %s (Free)"
+msgstr "Установите %s (бесплатно)"
+
+#. translators: %1$s - call to action, %2$s - product name wrapped in <strong>,
+#. e.g. WPConsent.
+#: src/Admin/Pages/TestTab.php:564
+msgid "%1$s with our sister plugin %2$s"
+msgstr "%1$s с помощью другого нашего плагина — %2$s"
+
+#: src/Admin/Pages/TestTab.php:559
+msgid "Pro Tip:"
+msgstr "Полезный совет:"
+
+#: src/Admin/Pages/TestTab.php:511
+msgid "A person celebrating after sending an email."
+msgstr "Человек радуется успешной отправке письма."
+
+#: src/Admin/Pages/TestTab.php:504
+msgid "for Easy WP SMTP users, applied at checkout."
+msgstr "для пользователей Easy WP SMTP; скидка применяется при оформлении заказа."
+
+#: src/Admin/Pages/TestTab.php:503
+msgid "50% OFF"
+msgstr "СКИДКА 50%"
+
+#: src/Admin/Pages/TestTab.php:490
+msgid "...and much more!"
+msgstr "... и многое другое!"
+
+#: src/Admin/Pages/TestTab.php:487
+msgid "Priority support from our email deliverability experts"
+msgstr "Приоритетная поддержка от наших специалистов по доставке писем"
+
+#. translators: %s - "Pro" wrapped in a bold tag highlighting the Easy WP SMTP
+#. Pro tier.
+#: src/Admin/Pages/TestTab.php:468
+msgid "Level Up Your Email Game! Unlock these %s features and get even more from Easy WP SMTP."
+msgstr "Выведите свою почту на новый уровень! Откройте функции %s и получите ещё больше возможностей Easy WP SMTP."
+
+#: src/Admin/Pages/TestTab.php:460
+msgid "Test email sent successfully! Check your inbox to confirm delivery."
+msgstr "Тестовое письмо успешно отправлено! Проверьте свой почтовый ящик, чтобы подтвердить доставку."
+
+#: src/Admin/Pages/TestTab.php:448
+msgid "Never miss an email with an automatic backup mailer"
+msgstr "Отправляйте письма без перебоев благодаря автоматическому переключению на резервную почтовую службу"
+
+#: src/Admin/Pages/TestTab.php:447
+msgid "Get instant failure alerts via Email, Slack, SMS, Discord, etc"
+msgstr "Получайте мгновенные оповещения о сбоях по электронной почте, Slack, SMS, Discord и т. д."
+
+#: src/Admin/Pages/TestTab.php:446
+msgid "Log, track, and resend any email your site sends"
+msgstr "Сохраняйте в журнале, отслеживайте и повторно отправляйте любые письма с вашего сайта"
+
+#: src/Admin/Pages/GetProTab.php:538
+msgid "Connect Easy WP SMTP to multiple providers, then route emails through your preferred provider based on custom conditional logic rules."
+msgstr "Подключите Easy WP SMTP к нескольким провайдерам и направляйте письма через нужного провайдера по заданным правилам."
+
+#: src/Admin/Pages/GetProTab.php:537
+msgid "Send emails through more than one SMTP provider."
+msgstr "Отправляйте письма через несколько SMTP-провайдеров."
+
+#: src/Admin/Pages/GetProTab.php:529
+msgid "Includes total number of emails sent, emails delivered, failed emails, opened emails, links clicked."
+msgstr "Включает количество отправленных, доставленных и открытых писем, ошибок отправки и переходов по ссылкам."
+
+#: src/Admin/Pages/GetProTab.php:528
+msgid "View advanced email reports in your WordPress dashboard."
+msgstr "Просматривайте расширенные отчеты по электронной почте на панели управления WordPress."
+
+#: src/Admin/Pages/GetProTab.php:519
+msgid "Monitor email open and click-through rates."
+msgstr "Отслеживайте долю открытий писем и переходов по ссылкам."
+
+#: src/Admin/Pages/GetProTab.php:515
+msgid "Open & Click Tracking"
+msgstr "Отслеживание открытий и переходов по ссылкам"
+
+#: src/Admin/Pages/GetProTab.php:510
+msgid "Choose which default WordPress email notifications your site sends."
+msgstr "Выберите, какие стандартные почтовые уведомления WordPress будет отправлять ваш сайт."
+
+#: src/Admin/Pages/GetProTab.php:506
+msgid "Manage Email Notifications"
+msgstr "Управление уведомлениями по электронной почте"
+
+#: src/Admin/Pages/GetProTab.php:502
+msgid "Choose one primary connection, then select another connection as a backup. If an email fails to send via your primary connection, it will automatically be resent using your backup connection."
+msgstr "Выберите основное подключение, а затем резервное. Если письмо не удастся отправить через основное подключение, оно будет автоматически отправлено повторно через резервное."
+
+#: src/Admin/Pages/GetProTab.php:501
+msgid "Connect to multiple SMTP providers."
+msgstr "Подключитесь к нескольким SMTP-провайдерам."
+
+#: src/Admin/Pages/GetProTab.php:493
+msgid "Email, Slack, SMS via Twilio, Microsoft Teams, Discord, or custom webhooks."
+msgstr "Электронная почта, Slack, SMS через Twilio, Microsoft Teams, Discord или собственные вебхуки."
+
+#: src/Admin/Pages/GetProTab.php:492
+msgid "Receive an alert via your preferred channel whenever an email fails to send."
+msgstr "Получайте оповещения по предпочитаемому вами каналу всякий раз, когда электронное письмо не отправляется."
+
+#: src/Admin/Pages/GetProTab.php:484
+msgid "Includes delivery status, email content, attachments, source, and technical details, plus the option to resend the email."
+msgstr "Включает статус доставки, содержимое электронного письма, вложения, источник и технические сведения, а также возможность повторной отправки электронного письма."
+
+#: src/Admin/Pages/GetProTab.php:483
+msgid "View detailed email logs in your WordPress dashboard."
+msgstr "Просматривайте подробные журналы электронной почты на панели управления WordPress."
+
+#: src/Admin/Pages/GetProTab.php:479
+msgid "Email Logging"
+msgstr "Ведение журнала писем"
+
+#: src/Admin/Pages/GetProTab.php:474
+msgid "Access Outlook immediately with Outlook One Click Setup"
+msgstr "Быстро подключите Outlook с помощью настройки в один клик"
+
+#: src/Admin/Pages/GetProTab.php:470
+msgid "Outlook"
+msgstr "Outlook"
+
+#: src/Admin/Pages/GetProTab.php:465
+msgid "Access your Google Workspace immediately with Gmail One Click Setup"
+msgstr "Быстро подключите Google Workspace с помощью настройки Gmail в один клик"
+
+#: src/Admin/Pages/GetProTab.php:461
+msgid "Google Workspace"
+msgstr "Google Workspace"
+
+#: src/Admin/Pages/GetProTab.php:451 src/Admin/Pages/GetProTab.php:456
+msgid "View email sending errors in your WordPress dashboard."
+msgstr "Просмотрите ошибки отправки электронной почты на панели управления WordPress."
+
+#: src/Admin/Pages/GetProTab.php:443
+msgid "Receive a detailed report of your total and previous week's metrics for emails sent, failed, and delivered, plus statistics for your top 5 popular emails."
+msgstr "Получайте подробный отчет об отправленных и доставленных письмах и ошибках отправки за все время и за предыдущую неделю, а также статистику по 5 самым популярным письмам."
+
+#: src/Admin/Pages/GetProTab.php:438
+msgid "Receive a basic report of your total emails sent including a summary of the previous week's sent emails."
+msgstr "Получите базовый отчет об общем количестве отправленных вами электронных писем, включая сводку отправленных электронных писем за предыдущую неделю."
+
+#: src/Admin/Pages/GetProTab.php:435
+msgid "Weekly Email Summaries"
+msgstr "Еженедельные сводки по электронной почте"
+
+#: src/Admin/Pages/GetProTab.php:431
+msgid "Amazon SES, Microsoft 365 / Outlook, and Zoho Mail."
+msgstr "Amazon SES, Microsoft 365/Outlook и Zoho Mail."
+
+#: src/Admin/Pages/GetProTab.php:430
+msgid "Connect your WordPress site to any of our Lite SMTP providers, as well as:"
+msgstr "Подключите свой сайт WordPress к любому SMTP-провайдеру, доступному в Lite, а также к следующим сервисам:"
+
+#: src/Admin/Pages/GetProTab.php:426
+msgid "SendLayer, SMTP.com, Brevo, Google Workspace / Gmail, Mailgun, Postmark, SendGrid, SMTP2GO, Sparkpost, and any other SMTP provider using your SMTP credentials."
+msgstr "SendLayer, SMTP.com, Brevo, Google Workspace / Gmail, Mailgun, Postmark, SendGrid, SMTP2GO, Sparkpost и любой другой SMTP-провайдер, к которому можно подключиться с вашими учетными данными SMTP."
+
+#: src/Admin/Pages/GetProTab.php:425
+msgid "Connect your WordPress site to any of the following SMTP providers:"
+msgstr "Подключите свой сайт WordPress к любому из следующих поставщиков SMTP:"
+
+#: src/Admin/Pages/GetProTab.php:400
+msgid "Connect with top providers like Amazon SES, Microsoft 365 / Outlook, and Zoho Mail."
+msgstr "Подключайтесь к ведущим поставщикам услуг, таким как Amazon SES, Microsoft 365 / Outlook и Zoho Mail."
+
+#: src/Admin/Pages/GetProTab.php:399
+msgid "Advanced mailers"
+msgstr "Дополнительные почтовые службы"
+
+#: src/Admin/Pages/GetProTab.php:395
+msgid "Use conditional logic to send emails through different providers."
+msgstr "Используйте условную логику для отправки электронных писем через разных провайдеров."
+
+#: src/Admin/Pages/GetProTab.php:390
+msgid "An easy and secure way to configure your Gmail and Outlook mailers."
+msgstr "Простой и безопасный способ подключения почтовых служб Gmail и Outlook."
+
+#: src/Admin/Pages/GetProTab.php:389
+msgid "One-Click Mailer Setups"
+msgstr "Настройка почтовых служб в один клик"
+
+#: src/Admin/Pages/GetProTab.php:385
+msgid "Set up a secondary email provider in case your primary provider fails."
+msgstr "Настройте резервный почтовый сервис на случай сбоя основного."
+
+#: src/Admin/Pages/GetProTab.php:384 src/Admin/Pages/GetProTab.php:497
+msgid "Backup Connections"
+msgstr "Резервные соединения"
+
+#: src/Admin/Pages/GetProTab.php:380
+msgid "Receive immediate alerts for email failures to quickly address issues."
+msgstr "Получайте мгновенные оповещения об ошибках отправки писем, чтобы быстро решать проблемы."
+
+#: src/Admin/Pages/GetProTab.php:379
+msgid "Email Failure Alerts"
+msgstr "Оповещения об ошибках отправки писем"
+
+#: src/Admin/Pages/GetProTab.php:375
+msgid "Save details about every email sent from your WordPress site."
+msgstr "Сохраняйте сведения о каждом электронном письме, отправленном с вашего сайта WordPress."
+
+#: src/Admin/Pages/GetProTab.php:356
+msgid "for Easy WP SMTP Lite users"
+msgstr "для пользователей Easy WP SMTP Lite"
+
+#: src/Admin/Pages/GetProTab.php:355
+msgid "$50 OFF"
+msgstr "СКИДКА 50 $"
+
+#: src/Admin/Pages/GetProTab.php:297 src/Admin/Pages/GetProTab.php:416
+msgid "Not available"
+msgstr "Недоступно"
+
+#: src/Admin/Pages/GetProTab.php:293
+msgid "Partially available"
+msgstr "Частично доступно"
+
+#: src/Admin/Pages/GetProTab.php:289
+msgid "Available"
+msgstr "Доступно"
+
+#: src/Admin/Pages/GetProTab.php:218
+msgid "Lite"
+msgstr "Lite"
+
+#: src/Admin/Pages/GetProTab.php:215
+msgid "Feature"
+msgstr "Возможности"
+
+#: src/Admin/Pages/GetProTab.php:180
+msgid "Get the most out of Easy WP SMTP by upgrading to Pro and unlocking all of the powerful features."
+msgstr "Перейдите на Pro и откройте все расширенные функции Easy WP SMTP."
+
+#: src/Admin/Pages/GetProTab.php:177
+msgid "Lite vs Pro: What's the Difference?"
+msgstr "Lite и Pro: в чем разница?"
+
+#: src/Admin/Pages/GetProTab.php:131
+msgid "Features you'll love with Pro"
+msgstr "Функции, которые вам понравятся в Pro"
+
+#: src/Admin/Pages/GetProTab.php:100
+msgid "Compare Lite vs Pro features"
+msgstr "Сравните возможности Lite и Pro"
+
+#: src/Admin/Pages/GetProTab.php:90
+msgid "Get email logs, delivery tracking, backup connections, and instant failure alerts so you catch issues before your customers do."
+msgstr "Используйте журнал писем, отслеживание доставки, резервные подключения и мгновенные оповещения о сбоях, чтобы замечать проблемы раньше ваших клиентов."
+
+#: src/Admin/Pages/GetProTab.php:86
+msgid "Take complete control of your WordPress emails"
+msgstr "Полностью контролируйте отправку писем с вашего сайта WordPress"
+
+#: src/Admin/Pages/GetProTab.php:41
+msgid "Get Pro"
+msgstr "Перейти на Pro"
+
+#: src/Admin/Pages/AiMcpTab.php:349
+msgid "Pro feature"
+msgstr "Функция Pro"
+
+#: src/Admin/Pages/AiMcpTab.php:320
+msgid "View Abilities API Documentation"
+msgstr "Посмотреть документацию по Abilities API"
+
+#: src/Admin/Pages/AiMcpTab.php:313
+msgid "Everything Easy WP SMTP Can Do With AI"
+msgstr "Все возможности Easy WP SMTP с ИИ"
+
+#: src/Admin/Pages/AiMcpTab.php:295
+msgid "Your site is configured to disallow plugin installation from the dashboard."
+msgstr "Настройки сайта запрещают установку плагинов через панель управления."
+
+#. translators: %s - WPVibe.ai inline link.
+#: src/Admin/Pages/AiMcpTab.php:271
+msgid "Connect your WordPress site and Easy WP SMTP to AI assistants like Claude, ChatGPT, Cursor, and more. Ask them to review your email logs, sending stats, and debug events in plain English. No copy-pasting, no exports. Connect them with the free %s plugin."
+msgstr "Подключите свой сайт WordPress и Easy WP SMTP к ИИ-помощникам, таким как Claude, ChatGPT и Cursor. Просите их проверять журналы писем, статистику отправки и события отладки обычными словами — без копирования и экспорта данных. Для подключения используйте бесплатный плагин %s."
+
+#: src/Admin/Pages/AiMcpTab.php:265
+msgid "Use Easy WP SMTP With Your Favorite AI"
+msgstr "Используйте Easy WP SMTP с любимым ИИ-помощником"
+
+#: src/Admin/Pages/AiMcpTab.php:264
+msgid "WordPress Abilities API + Easy WP SMTP"
+msgstr "WordPress Abilities API + Easy WP SMTP"
+
+#: src/Admin/Pages/AiMcpTab.php:251
+msgid "List recorded send errors and debug entries"
+msgstr "Просматривайте зарегистрированные ошибки отправки и отладочные записи"
+
+#: src/Admin/Pages/AiMcpTab.php:243
+msgid "Scope stats to a single mailer and check the success rate"
+msgstr "Просматривайте статистику по отдельной почтовой службе и проверяйте долю успешных отправок"
+
+#: src/Admin/Pages/AiMcpTab.php:242
+msgid "See aggregate sending stats for any period or date range"
+msgstr "Просматривайте общую статистику отправки за любой период или диапазон дат"
+
+#: src/Admin/Pages/AiMcpTab.php:240
+msgid "Email Stats"
+msgstr "Статистика по электронной почте"
+
+#: src/Admin/Pages/AiMcpTab.php:234
+msgid "Get a single email's full details and content"
+msgstr "Получите полную информацию и содержание одного электронного письма"
+
+#: src/Admin/Pages/AiMcpTab.php:233
+msgid "Browse and filter logged emails by status, mailer, date, and recipient"
+msgstr "Просматривайте журнал и фильтруйте письма по статусу, почтовой службе, дате и получателю"
+
+#: src/Admin/Pages/AiMcpTab.php:200
+msgid "Install from WordPress.org"
+msgstr "Установить с WordPress.org"
+
+#: src/Admin/Pages/AiMcpTab.php:187
+#: src/Admin/Recommendations/Pages/WPVibe.php:251
+msgid "Install & Activate WPVibe"
+msgstr "Установите и активируйте WPVibe"
+
+#: src/Admin/Pages/AiMcpTab.php:174
+#: src/Admin/Recommendations/Pages/WPVibe.php:311
+msgid "Activate WPVibe"
+msgstr "Активировать WPVibe"
+
+#: src/Admin/Pages/AiMcpTab.php:161
+msgid "Set Up WPVibe"
+msgstr "Настройте WPVibe"
+
+#: src/Admin/Pages/AiMcpTab.php:113
+msgid "Something went wrong. Please try again."
+msgstr "Что-то пошло не так. Пожалуйста, попробуйте еще раз."
+
+#: src/Admin/Pages/AiMcpTab.php:69
+#: src/Admin/Recommendations/RecommendedPlugins.php:160
+msgid "AI MCP"
+msgstr "ИИ и MCP"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1578
+msgid "Additional Connection Settings"
+msgstr "Настройки дополнительного подключения"
+
+#. translators: %s - link to the Additional Connection Settings page.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1574
+msgid "Manage it on the %s page."
+msgstr "Управляйте им на странице %s."
+
+#. translators: %s: connection display name.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1566
+msgid "The last email your site attempted to send via %s was unsuccessful."
+msgstr "Не удалось отправить последнее письмо сайта через %s."
+
+#. translators: %1$s: literal word "test", bolded. %2$s: connection display
+#. name.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1560
+msgid "The last %1$s email your site attempted to send via %2$s was unsuccessful."
+msgstr "Не удалось отправить последнее %1$s письмо сайта через %2$s."
+
+#. translators: %s: connection display name.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1555
+msgid "%s failed to send the last email. Your backup connection sent it successfully."
+msgstr "Подключение %s не смогло отправить последнее письмо. Его успешно отправило резервное подключение."
+
+#. translators: %s: connection name, bolded.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1548
+msgid "your backup connection %s"
+msgstr "ваше резервное подключение %s"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1545
+msgid "test"
+msgstr "тестовое"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1499
+msgid "Need Help?"
+msgstr "Нужна помощь?"
+
+#. translators: %1$s - wordpress.org support forum URL, %2$s - upgrade-to-Pro
+#. URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1487
+msgid "Still stuck? Get priority support by <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Upgrading to Pro</a> or <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">create a support thread</a> along with the error log on WordPress.org forums. "
+msgstr "Проблема осталась? <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Перейдите на Pro</a>, чтобы получить приоритетную поддержку, или <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">создайте тему на форуме поддержки</a> WordPress.org и приложите журнал ошибок. "
+
+#. translators: %s - EasyWPSMTP.com support URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1479
+msgid "Still stuck? Please log in to your <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Easy WP SMTP account</a> and submit a support ticket with the error log."
+msgstr "Если проблема остаётся, войдите в <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">учётную запись Easy WP SMTP</a> и отправьте запрос в поддержку, приложив журнал ошибок."
+
+#. translators: %s - White Glove Setup URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1469
+msgid "Need hands-on help? Our <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">White Glove Setup</a> handles everything for you, just share your site details and we’ll do the rest."
+msgstr "Нужна помощь с настройкой? Воспользуйтесь нашей услугой <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">White Glove Setup</a>: просто предоставьте данные сайта, а мы всё настроим за вас."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1462
+msgid "Resolve your email sending issues with <a href=\"#\" class=\"js-easy-wp-smtp-sendlayer-quick-connect-link esmtp:focus:outline-none! esmtp:focus:shadow-none!\">SendLayer</a>, and send your <strong>first 200 emails for free</strong> with just a few clicks!"
+msgstr "Решите проблемы с отправкой писем через <a href=\"#\" class=\"js-easy-wp-smtp-sendlayer-quick-connect-link esmtp:focus:outline-none! esmtp:focus:shadow-none!\">SendLayer</a> и отправьте <strong>первые 200 писем бесплатно</strong> всего за несколько кликов!"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1399
+msgid "Triple-check your plugin settings, reconfigure if needed to make sure everything is correct."
+msgstr "Внимательно проверьте настройки плагина и при необходимости исправьте их."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1344
+msgid "As a temporary workaround, you can downgrade to PHP 7.3 on your server."
+msgstr "В качестве временного решения вы можете перейти на PHP 7.3 на своем сервере."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1343
+msgid "Contact your web hosting provider and inform them you are having issues with the libpcre2 library on PHP 7.4. They should be able to resolve this."
+msgstr "Обратитесь к хостинг-провайдеру и сообщите о проблемах с библиотекой libpcre2 в PHP 7.4. Его специалисты должны помочь с решением."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1340
+msgid "Your server is running PHP 7.4.x with an outdated libpcre2 library (version 10.32 or earlier) that fails email address validation."
+msgstr "На вашем сервере используется PHP 7.4.x с устаревшей библиотекой libpcre2 (версии 10.32 или более ранней), из-за которой возникают ошибки при проверке адресов электронной почты."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1314
+msgid "Your SparkPost account region is incorrect."
+msgstr "Неправильный регион вашей учетной записи SparkPost."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1286
+msgid "Your SparkPost API key is missing the \"Transmissions: Read/Write\" permission."
+msgstr "У вашего ключа API SparkPost нет разрешения «Transmissions: Read/Write»."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1285
+msgid "Your SparkPost API key is incorrect."
+msgstr "Ваш ключ API SparkPost неверен."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1274
+msgid "If you cannot edit php.ini yourself, share the Error Log below with your hosting support and ask them to make this change."
+msgstr "Если вы не можете редактировать php.ini самостоятельно, поделитесь приведенным ниже журналом ошибок со службой поддержки хостинга и попросите их внести это изменение."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1273
+msgid "(Or) Enable allow_url_fopen by adding allow_url_fopen = On to php.ini."
+msgstr "(Или) Включите allow_url_fopen, добавив allow_url_fopen = On в php.ini."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1272
+msgid "(Recommended) Enable the cURL PHP extension by adding extension=curl to php.ini."
+msgstr "(Рекомендуется) Включите расширение cURL для PHP, добавив extension=curl в php.ini."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1271
+msgid "Edit your php.ini file on your hosting server."
+msgstr "Отредактируйте файл php.ini на своем сервере."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1268
+msgid "The allow_url_fopen PHP setting is disabled on your server."
+msgstr "На вашем сервере отключен параметр PHP allow_url_fopen."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1267
+msgid "The cURL PHP extension is disabled on your server."
+msgstr "Расширение PHP cURL отключено на вашем сервере."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1265
+msgid "GuzzleHttp requirements."
+msgstr "Требования GuzzleHttp."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1253
+msgid "Your SMTP.com Sender Name is incorrect."
+msgstr "Имя отправителя SMTP.com неверно."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1242
+msgid "In Google Cloud Console, re-enable the disabled OAuth client, or create a new OAuth client and update the plugin settings with the new Client ID/Secret."
+msgstr "В Google Cloud Console повторно включите отключенный клиент OAuth или создайте новый, затем укажите в настройках плагина новые идентификатор и секрет клиента."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1241
+msgid "Make sure your Client ID/Secret corresponds to a project that has the Gmail API enabled."
+msgstr "Убедитесь, что идентификатор и секрет клиента относятся к проекту, в котором включен Gmail API."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1238
+msgid "Your Google OAuth client has been disabled."
+msgstr "Ваш клиент Google OAuth отключен."
+
+#. translators: %s - Gmail documentation URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1217
+msgid "Follow our <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Gmail tutorial</a> to ensure your project and credentials are configured correctly."
+msgstr "Следуйте нашему <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">руководству по Gmail</a>, чтобы убедиться, что ваш проект и учетные данные настроены правильно."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1214
+msgid "Make sure the Client ID/Secret in your settings corresponds to a project that has the Gmail API enabled."
+msgstr "Убедитесь, что указанные в настройках идентификатор и секрет клиента относятся к проекту, в котором включен Gmail API."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1211
+msgid "The Gmail API is not enabled on the project."
+msgstr "API Gmail не включен в проекте."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1210
+msgid "The Google Cloud project linked to your Client ID/Secret no longer exists."
+msgstr "Проект Google Cloud, связанный с вашим идентификатором и секретом клиента, больше не существует."
+
+#. translators: %s - Google Cloud Console URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1189
+msgid "Enable the Gmail API in your project from <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Google Cloud Console</a>."
+msgstr "Включите Gmail API в своем проекте из <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Google Cloud Console</a>."
+
+#. translators: %s - Google Workspace Admin area URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1176
+msgid "In the Apps list of <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Google Workspace Admin</a>, confirm that Gmail is enabled."
+msgstr "В списке приложений <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">консоли администратора Google Workspace</a> убедитесь, что Gmail включен."
+
+#. translators: %s - Google Workspace Admin area URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1163
+msgid "Verify in <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Google Workspace Admin</a> that your trial period has not expired."
+msgstr "Проверьте в <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">консоли администратора Google Workspace</a>, не истек ли пробный период."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1158
+msgid "The Gmail API is not enabled in your Google Cloud project."
+msgstr "API Gmail не включен в вашем проекте Google Cloud."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1157
+msgid "Gmail is not enabled in your Google Workspace account."
+msgstr "Gmail не включен в вашей учетной записи Google Workspace."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1156
+msgid "Your Google Workspace trial period has expired."
+msgstr "Срок действия пробной версии Google Workspace истек."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1145
+msgid "Make sure there is no aggressive caching on admin pages, or clear the cache between attempts."
+msgstr "Убедитесь, что на страницах администратора нет агрессивного кэширования, или очищайте кеш между попытками."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1143
+msgid "Do not manually clean up the plugin options to retry the \"Allow...\" step."
+msgstr "Не очищайте параметры плагина вручную, чтобы повторить шаг «Разрешить...»."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1140
+msgid "The Google authorization code has already been used."
+msgstr "Код авторизации Google уже использован."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1125
+msgid "Access was revoked from your Google account."
+msgstr "Доступ к вашему аккаунту Google был отозван."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1124
+msgid "Your Gmail OAuth refresh token has expired."
+msgstr "Срок действия вашего токена обновления OAuth Gmail истек."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1113
+msgid "If you are generating the email yourself, make sure it includes a TO header."
+msgstr "Если вы создаете электронное письмо самостоятельно, убедитесь, что оно содержит заголовок TO."
+
+#. translators: 1 - correct email address example. 2 - incorrect email address
+#. example.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1109
+msgid "It should look like %1$s. These are invalid: %2$s."
+msgstr "Адрес должен выглядеть так: %1$s. Примеры недопустимых адресов: %2$s."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1107
+msgid "Check the \"Send To\" email address and confirm it is valid and not empty."
+msgstr "Проверьте поле «Получатель»: в нем должен быть указан корректный адрес электронной почты."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1104
+msgid "The recipient email address is empty or invalid."
+msgstr "Адрес электронной почты получателя пуст или недействителен."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1093
+msgid "On the Google authorization screen, click \"Allow\" to grant the plugin permission to send emails on your behalf."
+msgstr "На экране авторизации Google нажмите «Разрешить», чтобы предоставить плагину разрешение отправлять электронные письма от вашего имени."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1092
+msgid "Click the \"Allow plugin to send emails using your Google account\" button."
+msgstr "Нажмите кнопку «Allow plugin to send emails using your Google account»."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1088
+msgid "Gmail authorization has not been completed."
+msgstr "Авторизация Gmail не завершена."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1061
+msgid "Your Mailgun account is still on the free trial plan."
+msgstr "Ваша учетная запись Mailgun всё еще использует бесплатный пробный тариф."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1060
+msgid "Your Mailgun domain has not been verified."
+msgstr "Ваш домен Mailgun не подтвержден."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1020
+msgid "Your Mailgun region is incorrect."
+msgstr "Ваш регион Mailgun неверен."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1019
+msgid "Your Mailgun domain name is incorrect."
+msgstr "Ваше доменное имя Mailgun неверно."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1018
+msgid "Your Mailgun API key is incorrect."
+msgstr "Ваш API-ключ Mailgun неверен."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1007
+msgid "If you do not see the activation email, go to your Mailgun control panel and resend it."
+msgstr "Если вы не видите электронное письмо с активацией, перейдите в панель управления Mailgun и отправьте его повторно."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1003
+msgid "Your Mailgun account has not been activated."
+msgstr "Ваша учетная запись Mailgun не активирована."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:984
+msgid "Triple-check your SMTP settings: host, email, password, port, and security."
+msgstr "Внимательно проверьте настройки SMTP: адрес сервера, адрес электронной почты, пароль, порт и параметры безопасности."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:980
+msgid "Your web server is blocking the outbound connection."
+msgstr "Ваш веб-сервер блокирует исходящее соединение."
+
+#. translators: %s - URL to the PHP openssl manual.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:958
+msgid "Contact your hosting support and share the Error Log below along with this <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">link</a>."
+msgstr "Обратитесь в службу поддержки вашего хостинга и поделитесь журналом ошибок ниже вместе с этой <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">ссылкой</a>."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:952
+msgid "Your server's OpenSSL CA bundle is outdated."
+msgstr "Набор корневых сертификатов OpenSSL на вашем сервере устарел."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:951
+msgid "The SMTP host's SSL certificate is misconfigured or expired."
+msgstr "Сертификат SSL узла SMTP неправильно настроен или срок его действия истек."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:937
+msgid "Enable Authentication."
+msgstr "Включите аутентификацию."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:933
+msgid "Your SMTP host requires authentication, but it is disabled in the plugin settings."
+msgstr "Ваш SMTP-хост требует аутентификации, но она отключена в настройках плагина."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:920
+msgid "Install an email-logging plugin to inspect your TO, CC, and BCC recipients."
+msgstr "Установите плагин для ведения журнала электронной почты, чтобы проверять получателей TO, CC и BCC."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:919
+msgid "Reduce the recipient count per email: keep single emails to under 10 recipients."
+msgstr "Сократите количество получателей: в каждом письме должно быть менее 10 получателей."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:916
+msgid "Your message was flagged as spam by the SMTP host."
+msgstr "Ваше сообщение было помечено хостом SMTP как спам."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:915
+msgid "You are sending more emails than your SMTP host allows."
+msgstr "Вы отправляете больше писем, чем позволяет ваш SMTP-хост."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:886
+msgid "Your SMTP host requires a different authentication method."
+msgstr "Вашему хосту SMTP требуется другой метод аутентификации."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:885
+msgid "Your SMTP username or password is incorrect."
+msgstr "Ваше имя пользователя или пароль SMTP неверны."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:870
+msgid "Your hosting provider is blocking the request."
+msgstr "Ваш хостинг-провайдер блокирует запрос."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:869
+msgid "Your server is unable to make outbound HTTP connections."
+msgstr "Ваш сервер не может устанавливать исходящие HTTP-соединения."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:852
+msgid "Your SendGrid API key is invalid or has been revoked."
+msgstr "Ваш ключ API SendGrid недействителен или был отозван."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:841
+msgid "If using the \"Other SMTP\" Mailer, triple-check your SMTP settings (host, email, password) and confirm with your SMTP host that they accept outside connections using those settings."
+msgstr "Если вы используете почтовую службу «Прочие SMTP», внимательно проверьте настройки SMTP (адрес сервера, адрес электронной почты, пароль) и уточните у SMTP-провайдера, принимает ли он внешние подключения с этими настройками."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:840
+msgid "Contact your web hosting provider and ask them to verify your server can make outbound connections, and whether a firewall or security policy may be blocking them."
+msgstr "Обратитесь к хостинг-провайдеру и попросите проверить, может ли ваш сервер устанавливать исходящие соединения и не блокирует ли их межсетевой экран или политика безопасности."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:836
+msgid "Your web server is blocking outbound connections."
+msgstr "Ваш веб-сервер блокирует исходящие соединения."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:824
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:874
+msgid "Share the Error Log below with them so they can resolve the issue."
+msgstr "Поделитесь с ними журналом ошибок ниже, чтобы они могли решить проблему."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:820
+msgid "Your server's CA certificate bundle is outdated."
+msgstr "Набор корневых сертификатов на вашем сервере устарел."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:819
+msgid "Your server cannot establish secure HTTPS connections."
+msgstr "Ваш сервер не может установить безопасные соединения HTTPS."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:597
+msgid "Hide Error Log"
+msgstr "Скрыть журнал ошибок"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:596
+msgid "View Error Log"
+msgstr "Просмотр журнала ошибок"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:520
+msgid "No structured error code was recorded for this failure. The diagnostic from the mailer is below."
+msgstr "Для этого сбоя не записан структурированный код ошибки. Ниже приведены диагностические данные почтовой службы."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:482
+msgid "Open Troubleshoot Guide"
+msgstr "Открыть руководство по устранению неполадок"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:475
+msgid "We've identified your error as a known issue and have a clear, step-by-step solution ready for you! Just refer our troubleshoot guide to get started."
+msgstr "Это известная ошибка, для которой у нас есть пошаговое решение! Следуйте инструкциям в руководстве по устранению неполадок."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:393
+msgid "Heads up! The last email your site attempted to send was unsuccessful"
+msgstr "Внимание! Последнее письмо с вашего сайта не удалось отправить"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:390
+msgid "Heads up! The last test email your site attempted to send was unsuccessful"
+msgstr "Внимание! Последнее тестовое письмо с вашего сайта не удалось отправить"
+
+#. translators: %s: the additional connection name, bolded.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:384
+msgid "Heads up! The last email your site attempted to send via %s was unsuccessful"
+msgstr "Внимание! Не удалось отправить последнее письмо сайта через %s"
+
+#. translators: %s: connection name, bolded.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:380
+msgid "Heads up! The last test email your site attempted to send via %s was unsuccessful"
+msgstr "Внимание! Не удалось отправить последнее тестовое письмо сайта через %s"
+
+#. translators: %s: the connection name, bolded.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:372
+msgid "Heads up! %s failed to send the last email. Your backup connection sent it successfully"
+msgstr "Внимание! Не удалось отправить последнее письмо через %s. Его успешно отправило резервное подключение"
+
+#. translators: %s: the connection name, bolded.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:368
+msgid "Heads up! %s failed to send the last test email. Your backup connection sent it successfully"
+msgstr "Внимание! Не удалось отправить последнее тестовое письмо через %s. Его успешно отправило резервное подключение"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:362
+msgid "Heads up! Your primary connection failed to send the last email. Your backup connection sent it successfully"
+msgstr "Внимание! Основное подключение не смогло отправить последнее письмо. Его успешно отправило резервное подключение"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:361
+msgid "Heads up! Your primary connection failed to send the last test email. Your backup connection sent it successfully"
+msgstr "Внимание! Основное подключение не смогло отправить последнее тестовое письмо. Его успешно отправило резервное подключение"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:307
+msgid "Warning"
+msgstr "Предупреждение"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:284
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1524
+msgid "an additional connection"
+msgstr "дополнительное подключение"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:275
+msgid "Primary Connection"
+msgstr "Основное подключение"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:226
+msgid "Missing connection identifier."
+msgstr "Отсутствует идентификатор соединения."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:220
+msgid "You don't have permission to perform this action."
+msgstr "У вас нет разрешения на выполнение этого действия."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:216
+msgid "Security check failed. Please reload the page and try again."
+msgstr "Проверка безопасности не удалась. Пожалуйста, перезагрузите страницу и повторите попытку."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:204
+msgid "View details"
+msgstr "Посмотреть детали"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:202
+msgid "Easy WP SMTP: One or more emails recently failed to send."
+msgstr "Easy WP SMTP: недавно не удалось отправить одно или несколько писем."
+
+#: src/Admin/Area.php:530
+msgid "<p>Hiding email delivery errors means you will no longer be warned when emails fail to send. This is not recommended and should only be used on staging or development sites.</p>"
+msgstr "<p>Если скрыть ошибки доставки писем, вы больше не будете получать предупреждения о сбоях отправки. Мы не рекомендуем отключать эти предупреждения на рабочих сайтах. Используйте эту возможность только на тестовых сайтах и сайтах для разработки.</p>"
+
+#: src/Admin/Area.php:528
+msgid "Are you sure?"
+msgstr "Вы уверены?"
+
+#: src/Admin/Area.php:526
+msgid "Could not dismiss the notice. Please try again."
+msgstr "Не удалось закрыть уведомление. Пожалуйста, попробуйте еще раз."
+
+#: src/Admin/Area.php:522
+msgid "Could not install a plugin. Please download from WordPress.org and install manually."
+msgstr "Не удалось установить плагин. Скачайте его с WordPress.org и установите вручную."
+
+#: src/Admin/Area.php:521
+msgid "Setup Now"
+msgstr "Настроить сейчас"
+
+#. translators: %s - plugin name (e.g. WPConsent).
+#: src/Admin/Area.php:520
+msgid "Activate %s"
+msgstr "Активировать %s"
+
+#: src/Admin/Area.php:517
+msgid "Installed"
+msgstr "Установлен"
+
+#: src/Admin/Area.php:516
+msgid "Processing..."
+msgstr "Обработка..."
+
+#: src/Abilities/DebugEvents/GetDebugEventsAbility.php:82
+msgid "Filter events by severity."
+msgstr "Фильтрация событий по уровню важности."
+
+#: src/Abilities/DebugEvents/GetDebugEventsAbility.php:76
+msgid "Number of events to skip."
+msgstr "Количество событий, которые нужно пропустить."
+
+#: src/Abilities/DebugEvents/GetDebugEventsAbility.php:69
+msgid "Maximum number of events to return."
+msgstr "Максимальное количество возвращаемых событий."
+
+#: src/Abilities/DebugEvents/GetDebugEventsAbility.php:53
+msgid "List recorded Easy WP SMTP debug events (errors and debug entries)."
+msgstr "Показать зарегистрированные события отладки Easy WP SMTP (ошибки и отладочные записи)."
+
+#: src/Abilities/DebugEvents/GetDebugEventsAbility.php:41
+msgid "Get Debug Events"
+msgstr "Получить события отладки"
+
+#: src/Abilities/AbstractAbility.php:208
+msgid "Number of records to skip."
+msgstr "Количество записей, которые нужно пропустить."
+
+#: src/Abilities/AbstractAbility.php:190
+msgid "Maximum number of records to return."
+msgstr "Максимальное количество возвращаемых записей."
+
+#: src/Abilities/AbstractAbility.php:175
+msgid "You do not have permission to access this data."
+msgstr "У вас нет разрешения на доступ к этим данным."
+
+#: src/Abilities/AbilityRegistrar.php:131
+msgid "Read-only access to Easy WP SMTP email logs, statistics, and debug events."
+msgstr "Доступ только для чтения к журналам писем, статистике и событиям отладки Easy WP SMTP."
+
+#: src/Providers/Sendlayer/QuickConnect.php:928
+msgid "Something went wrong while connecting to SendLayer. Please try again, or contact support and provide the error code."
+msgstr "При подключении к SendLayer произошла ошибка. Повторите попытку или обратитесь в службу поддержки, указав код ошибки."
+
+#. translators: %1$s - URL to SendLayer app; %2$s - URL to documentation.
+#: src/Providers/Sendlayer/QuickConnect.php:769
+msgid "You can customize your From Email by adding your domain on <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">SendLayer dashboard</a>.<br>Check our <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">documentation</a> on how to add a custom domain."
+msgstr "Вы можете изменить адрес отправителя, добавив свой домен на <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">панели SendLayer</a>.<br>Инструкции по добавлению собственного домена есть в нашей <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">документации</a>."
+
+#: src/Providers/Sendlayer/QuickConnect.php:684
+msgid "Setup SendLayer"
+msgstr "Настройка SendLayer"
+
+#: src/Providers/Sendlayer/QuickConnect.php:660
+msgid "Seems like you don't have a mailer setup yet!"
+msgstr "Похоже, у вас ещё не настроен почтовый сервис!"
+
+#: src/Providers/Sendlayer/QuickConnect.php:566
+msgid "SendLayer disconnect failed. The nonce is invalid. Please try again."
+msgstr "Не удалось отключить SendLayer. Неверный разовый код. Повторите попытку."
+
+#: src/Providers/Sendlayer/QuickConnect.php:557
+msgid "SendLayer disconnect failed. You do not have permission to perform this action."
+msgstr "Не удалось отключить SendLayer. У вас нет прав на выполнение этого действия."
+
+#: src/Providers/Sendlayer/QuickConnect.php:527
+msgid "SendLayer connection failed. Your connection code has expired. Please try again."
+msgstr "Не удалось подключиться к SendLayer. Срок действия кода подключения истёк. Попробуйте снова."
+
+#: src/Providers/Sendlayer/QuickConnect.php:526
+msgid "SendLayer connection failed. Too many attempts. Please wait a few minutes and try again."
+msgstr "Не удалось подключиться к SendLayer. Слишком много попыток. Подождите несколько минут и повторите попытку."
+
+#. translators: %s - URL to SendLayer.
+#: src/Providers/Sendlayer/QuickConnect.php:667
+msgid "You're using the default WordPress mailer, which often lands in spam! Switch to <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">SendLayer</a>, our recommended mailer, and send your <strong>first 200 emails for free with just a few clicks!</strong>"
+msgstr "Вы используете стандартный способ отправки писем WordPress, при котором письма часто попадают в спам! Перейдите на <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">SendLayer</a>, рекомендуемый нами почтовый сервис, и отправьте <strong>первые 200 писем бесплатно всего за несколько кликов!</strong>"
+
+#: src/Providers/Sendlayer/QuickConnect.php:525
+msgid "SendLayer connection failed. Your session has expired. Please try again."
+msgstr "Не удалось подключиться к SendLayer. Срок действия сеанса истек. Попробуйте снова."
+
+#: src/Providers/Sendlayer/QuickConnect.php:524
+msgid "SendLayer connection failed. You do not have permission to perform this action."
+msgstr "Не удалось установить соединение с SendLayer. У вас нет прав на выполнение этого действия."
+
+#: src/Providers/Sendlayer/QuickConnect.php:505
+msgid "SendLayer connected successfully! You can now send emails through SendLayer."
+msgstr "SendLayer успешно подключён! Теперь вы можете отправлять письма через SendLayer."
+
+#: src/Providers/Sendlayer/QuickConnect.php:487
+msgid "SendLayer disconnected successfully."
+msgstr "SendLayer успешно отключился."
+
+#: src/Providers/Sendlayer/QuickConnect.php:89
+#: src/Providers/Sendlayer/QuickConnect.php:605
+msgid "You do not have permission to perform this action."
+msgstr "У вас нет разрешения на выполнение этого действия."
+
+#. translators: %1$s - URL to SendLayer app domains page; %2$s - URL to
+#. documentation about custom domains.
+#: src/Providers/Sendlayer/Options.php:153
+msgid "This is a shared domain created for you via SendLayer Connect. You will need to register your own domain first on the <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">SendLayer dashboard</a> to change it here. Check our <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">documentation</a> on how to add a custom domain."
+msgstr "Этот общий домен создан для вас через SendLayer Connect. Чтобы изменить его здесь, сначала зарегистрируйте свой домен на <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">панели SendLayer</a>. Инструкции по добавлению собственного домена есть в нашей <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">документации</a>."
+
+#: src/Providers/Sendlayer/Options.php:128
+msgid "Connect manually with API Key"
+msgstr "Подключиться вручную с помощью API-ключа"
+
+#: src/Providers/Sendlayer/Options.php:105
+msgid "Please save this additional connection first to use Quick Connect or enter an API Key manually."
+msgstr "Сначала сохраните это дополнительное подключение, чтобы использовать функцию быстрого подключения, или введите ключ API вручную."
+
+#. translators: %1$s - URL to sendlayer.com; %2$s - URL to SendLayer
+#. documentation on easywpsmtp.com.
+#: src/Providers/Sendlayer/Options.php:42
+msgid "<p><strong><a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">SendLayer</a> is our #1 recommended mailer.</strong> It offers affordable pricing and is easy to set up, which makes it an excellent option for WordPress sites. With SendLayer, your domain will be authenticated so all your outgoing emails reach your customers' inboxes. Our detailed <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">documentation</a> will walk you through the entire process, start to finish. <span class=\"easy-wp-smtp-text-primary\">When you sign up for a free trial, you can send your first emails at no charge.</span></p>"
+msgstr "<p><strong><a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">SendLayer</a> — рекомендуемый нами почтовый сервис #1.</strong> Он доступен по цене и прост в настройке, поэтому отлично подходит для сайтов WordPress. SendLayer аутентифицирует ваш домен, чтобы исходящие письма попадали в почтовые ящики клиентов. Наша подробная <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">документация</a> проведёт вас через весь процесс настройки. <span class=\"easy-wp-smtp-text-primary\">Во время бесплатного пробного периода первые письма можно отправить бесплатно.</span></p>"
+
+#: inc/deprecated/class-easywpsmtp.php:389
+msgid "You are not allowed to do that."
+msgstr "У вас нет прав на это действие."
+
+#: assets/languages/easy-wp-smtp-vue.php:1007
+msgid "Your site was successfully connected to SendLayer. This site will now send emails via your SendLayer account."
+msgstr "Ваш сайт успешно подключён к SendLayer. Теперь письма будут отправляться через вашу учётную запись SendLayer."
+
+#: assets/languages/easy-wp-smtp-vue.php:1004
+msgid "Your site was successfully connected your site to SendLayer. This site will now send emails via your SendLayer account."
+msgstr "Ваш сайт успешно подключён к SendLayer. Теперь письма будут отправляться через вашу учётную запись SendLayer."
+
+#: assets/languages/easy-wp-smtp-vue.php:1001
+#: src/Providers/Sendlayer/Options.php:202
+msgid "Disconnect"
+msgstr "Отключить"
+
+#. Translators: %1$s/%2$s - link open/close for SendLayer dashboard; %3$s/%4$s
+#. - link open/close for documentation.
+#: assets/languages/easy-wp-smtp-vue.php:998
+msgid "This is a shared domain created for you via SendLayer Connect. You will need to register your own domain first on the %1$sSendLayer dashboard%2$s to change it here. Check our %3$sdocumentation%4$s on how to add a custom domain."
+msgstr "Это общий домен, созданный для вас с помощью SendLayer Connect. Чтобы изменить его здесь, вам нужно сначала зарегистрировать собственный домен на панели управления %1$sSendLayer%2$s. Ознакомьтесь с %3$sдокументацией%4$s о том, как добавить собственный домен."
+
+#: assets/languages/easy-wp-smtp-vue.php:994
+#: src/Providers/Sendlayer/Options.php:145
+msgid "Change"
+msgstr "Изменить"
+
+#: assets/languages/easy-wp-smtp-vue.php:991
+msgid "Connected to"
+msgstr "Подключено к"
+
+#: assets/languages/easy-wp-smtp-vue.php:988
+#: src/Providers/Sendlayer/Options.php:139
+msgid "Domain"
+msgstr "Домен"
+
+#: assets/languages/easy-wp-smtp-vue.php:985 src/WP.php:218
+msgid "Copy error code"
+msgstr "Скопировать код ошибки"
+
+#: assets/languages/easy-wp-smtp-vue.php:979
+msgid "Error code"
+msgstr "Код ошибки"
+
+#. Translators: %1$s/%2$s - link open/close for SendLayer dashboard; %3$s/%4$s
+#. - link open/close for documentation.
+#: assets/languages/easy-wp-smtp-vue.php:976
+msgid "The email address that emails are sent from. You can customize your From Email by adding your domain on %1$sSendLayer dashboard%2$s. Check our %3$sdocumentation%4$s on how to add a custom domain."
+msgstr "Адрес, с которого отправляются письма. Можете настроить адрес отправителя, добавив свой домен на %1$sпанели управления SendLayer%2$s. О том, как добавить собственный домен, читайте в %3$sдокументации%4$s."
+
+#. Translators: %1$s/%2$s - link open/close for documentation.
+#: assets/languages/easy-wp-smtp-vue.php:972
+msgid "The email address that emails are sent from. You can customize your From Email by changing your domain later on SendLayer. %1$sLearn More%2$s"
+msgstr "Адрес, с которого отправляются письма. Позже вы сможете изменить адрес отправителя, сменив домен в SendLayer. %1$sПодробнее%2$s"
+
+#: assets/languages/easy-wp-smtp-vue.php:968
+msgid "Please configure other mailer settings before getting started."
+msgstr "Перед началом настройте другие параметры почтового сервиса."
+
+#: assets/languages/easy-wp-smtp-vue.php:965
+msgid "Please configure other mailer settings before getting start"
+msgstr "Перед началом настройте другие параметры почтового сервиса"
+
+#: assets/languages/easy-wp-smtp-vue.php:962
+msgid "Your site was successfully connected to SendLayer."
+msgstr "Ваш сайт успешно подключён к SendLayer."
+
+#: assets/languages/easy-wp-smtp-vue.php:959
+msgid "Read how to setup manually"
+msgstr "Прочитайте, как выполнить настройку вручную"
+
+#: assets/languages/easy-wp-smtp-vue.php:956
+msgid "Retry Connecting"
+msgstr "Повторить попытку подключения"
+
+#: assets/languages/easy-wp-smtp-vue.php:953
+msgid "Your site was not connected to SendLayer. You can retry or connect manually with API key. Our detailed documentation for manually connecting will walk you through the entire process."
+msgstr "Ваш сайт не подключен к SendLayer. Вы можете повторить попытку или подключиться вручную с помощью ключа API. В нашей подробной документации описан весь процесс подключения вручную."
+
+#: assets/languages/easy-wp-smtp-vue.php:950
+msgid "SendLayer Connection Failed!"
+msgstr "Не удалось подключиться к SendLayer!"
+
+#: assets/languages/easy-wp-smtp-vue.php:947
+msgid "Your site was successfully connected to SendLayer. Please configure other mailer settings before getting started."
+msgstr "Ваш сайт успешно подключён к SendLayer. Перед началом настройте другие параметры почтового сервиса."
+
+#: assets/languages/easy-wp-smtp-vue.php:944
+msgid "SendLayer connected!"
+msgstr "SendLayer подключён!"
+
+#: assets/languages/easy-wp-smtp-vue.php:941 src/Admin/Area.php:512
+msgid "A server error occurred. Please try again."
+msgstr "Произошла ошибка сервера. Повторите попытку."
+
+#: assets/languages/easy-wp-smtp-vue.php:938 src/Admin/Area.php:511
+msgid "An error occurred. Please try again."
+msgstr "Произошла ошибка. Повторите попытку."
+
+#. Translators: %1$s and %2$s are bold tag open/close.
+#: assets/languages/easy-wp-smtp-vue.php:935
+msgid "Easily start sending emails from your site in just a few clicks and enjoy your %1$sfirst 200 emails absolutely free!%2$s"
+msgstr "Начните отправлять письма с сайта всего за несколько кликов и получите %1$sпервые 200 писем совершенно бесплатно!%2$s"
+
+#: assets/languages/easy-wp-smtp-vue.php:931
+#: src/Providers/Sendlayer/Options.php:116
+#: src/Providers/Sendlayer/QuickConnect.php:689
+msgid "Takes about 2 mins"
+msgstr "Занимает около пары минут"
+
+#: assets/languages/easy-wp-smtp-vue.php:928 src/Admin/Area.php:513
+msgid "Connecting..."
+msgstr "Подключение..."
+
+#: assets/languages/easy-wp-smtp-vue.php:925
+#: src/Providers/Sendlayer/Options.php:110
+msgid "Quick Connect"
+msgstr "Быстрое подключение"
+
+#: assets/languages/easy-wp-smtp-vue.php:922
+msgid "first 200 emails absolutely free!"
+msgstr "первые 200 писем совершенно бесплатно!"
+
+#: assets/languages/easy-wp-smtp-vue.php:919
+msgid "Easily start sending emails from your site in just a few clicks and enjoy your "
+msgstr "Начните отправлять письма с сайта всего за несколько кликов и получите "
+
+#: src/Admin/ConnectionSettings.php:449
+msgid "If this option is disabled, bounce messages may not reach you."
+msgstr "Если отключить этот параметр, уведомления о недоставке могут до вас не дойти."
+
+#: src/Admin/ConnectionSettings.php:448
+msgid "Return Path specifies the address that should receive non-delivery notices (bounce messages)."
+msgstr "Return Path задаёт адрес для получения уведомлений о недоставке писем."
+
+#: src/Admin/ConnectionSettings.php:431
+msgid "Return Path"
+msgstr "Адрес возврата (return-path)"
+
+#: src/Providers/Resend/Options.php:123
+msgid "API Keys"
+msgstr "Ключи API"
+
+#. translators: %s - link to get an API Key.
+#: src/Providers/Resend/Options.php:121
+msgid "Follow this link to get the API key from Resend: %s."
+msgstr "Перейдите по этой ссылке, чтобы получить ключ API от Resend: %s."
+
+#. translators: %2$s - URL to easywpsmtp.com doc.
+#: src/Providers/Resend/Options.php:41
+msgid "To get started, read our <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Resend documentation</a>."
+msgstr "Чтобы начать, ознакомьтесь с нашей <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">документацией по Resend</a>."
+
+#. translators: %1$s - URL to resend.com site.
+#: src/Providers/Resend/Options.php:38
+msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Resend</a> is an email delivery platform that helps developers send transactional and marketing emails efficiently and reliably. New users can send up to 3,000 emails per month without needing to provide a credit card."
+msgstr "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Resend</a> — платформа для надёжной и эффективной отправки транзакционных и маркетинговых писем. Новые пользователи могут отправлять до 3000 писем в месяц без указания банковской карты."
+
+#: src/Admin/Pages/AlertsTab.php:465
+msgid "Phone Number ID"
+msgstr "Идентификатор номера телефона"
+
+#: src/Admin/Pages/AlertsTab.php:459
+msgid "WhatsApp Business Account ID"
+msgstr "Идентификатор бизнес-аккаунта WhatsApp"
+
+#: src/Admin/Pages/AlertsTab.php:453
+msgid "Access Token"
+msgstr "Токен доступа"
+
+#: src/Admin/Pages/AlertsTab.php:436
+msgid "WhatsApp Alerts"
+msgstr "Оповещения WhatsApp"
+
+#: src/Admin/Pages/AlertsTab.php:430
+msgid "Enter your WhatsApp Cloud API credentials to receive alerts when email sending fails. You'll need to create a Meta developer account and set up WhatsApp Business Platform."
+msgstr "Введите свои учетные данные WhatsApp Cloud API, чтобы получать уведомления о сбоях при отправке электронной почты. Вам потребуется создать учетную запись разработчика Meta и настроить WhatsApp Business Platform."
+
+#: src/Admin/Pages/AlertsTab.php:427
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#: assets/languages/easy-wp-smtp-vue.php:916
+msgid "Read how to set up Resend"
+msgstr "Прочитайте, как настроить Resend"
+
+#. Translators: Link to the Resend API settings.
+#: assets/languages/easy-wp-smtp-vue.php:913
+msgid "%1$sFollow this link%2$s to get an API Key for Resend."
+msgstr "%1$sПерейдите по этой ссылке%2$s, чтобы получить API-ключ для Resend."
 
 #: src/Providers/Mandrill/Options.php:60
 msgid "Mandrill"
@@ -20,24 +2272,43 @@ msgstr "Mandrill"
 msgid "To get started, read our <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Mandrill documentation</a>."
 msgstr "Для начала ознакомьтесь с нашей <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">документацией Mailjet</a>."
 
+#. translators: %s - API key link.
+#: src/Providers/Mandrill/Options.php:116
+msgid "Follow this link to get an API Key from Mandrill: %s."
+msgstr "Перейдите по этой ссылке, чтобы получить API-ключ от Mandrill: %s."
+
+#. translators: %s - The reason the email was rejected.
+#: src/Providers/Mandrill/Mailer.php:416
+msgid "The email failed to be sent. Reason: %s"
+msgstr "Письмо не удалось отправить. Причина: %s"
+
+#: assets/languages/easy-wp-smtp-vue.php:906
+msgid "Follow this link to get an API Key from Mandrill."
+msgstr "Перейдите по этой ссылке, чтобы получить API-ключ от Mandrill."
+
+#. translators: %1$s - URL to Mandrill website.
+#: src/Providers/Mandrill/Options.php:38
+msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Mandrill</a> is MailChimp’s transactional email API, designed to deliver transactional emails with reliability, scalability, and security. To use the service for sending emails, a paid monthly subscription is required."
+msgstr "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Mandrill</a> — API Mailchimp для надёжной, масштабируемой и безопасной отправки транзакционных писем. Для отправки писем через этот сервис нужна платная ежемесячная подписка."
+
 #: src/Providers/MailerSend/Options.php:129
 msgid "Professional Plan"
 msgstr "План Professional"
 
-#: assets/languages/easy-wp-smtp-vue.php:887
+#: assets/languages/easy-wp-smtp-vue.php:893
 msgid "Pro Plan Features"
 msgstr "Функции плана Pro"
 
 #. Translators: Link to the MailerSend API settings.
-#: assets/languages/easy-wp-smtp-vue.php:891
+#: assets/languages/easy-wp-smtp-vue.php:897
 msgid "%1$sFollow this link%2$s to get an API Key for MailerSend."
 msgstr "%1$sПерейдите по этой ссылке%2$s, чтобы получить ключ API для MailerSend."
 
-#: assets/languages/easy-wp-smtp-vue.php:894
+#: assets/languages/easy-wp-smtp-vue.php:900
 msgid "Enable if you have a Pro plan or higher to use advanced features like custom headers."
 msgstr "Активируйте в тарифном плане Pro или выше для доступа к расширенным функциям, таким как произвольные заголовки."
 
-#: assets/languages/easy-wp-smtp-vue.php:897
+#: assets/languages/easy-wp-smtp-vue.php:903
 msgid "Read how to set up MailerSend"
 msgstr "Узнайте, как настроить MailerSend"
 
@@ -85,7 +2356,7 @@ msgstr "Всплывающие уведомления"
 msgid "To receive push notifications on this device, you'll need to allow our plugin to send notifications via this browser. Read our documentation on setting up Push Notification alerts."
 msgstr "Для получения всплывающих уведомлений на этом устройстве разрешите плагину отправлять уведомления через этот браузер. Прочтите нашу документацию по настройке оповещений через всплывающие уведомления."
 
-#: assets/languages/easy-wp-smtp-vue.php:875
+#: assets/languages/easy-wp-smtp-vue.php:881
 msgid "Disabled"
 msgstr "Отключено"
 
@@ -98,19 +2369,19 @@ msgstr "Elastic Email"
 msgid "Follow this link to get an API Key from Elastic Email: %s."
 msgstr "Перейдите по этой ссылке для получения ключа API от Elastic Email: %s."
 
-#: assets/languages/easy-wp-smtp-vue.php:878
+#: assets/languages/easy-wp-smtp-vue.php:884
 msgid "One-Click Setup for Microsoft Outlook requires an active license. Verify your license to proceed with this One-Click Setup, please."
 msgstr "Для быстрой настройки Microsoft Outlook требуется активная лицензия. Подтвердите свою лицензию, чтобы продолжить быструю настройку."
 
-#: assets/languages/easy-wp-smtp-vue.php:869
+#: assets/languages/easy-wp-smtp-vue.php:875
 msgid "Provides a quick and easy way to connect to Outlook that doesn't require creating your own app."
 msgstr "Предоставляет быстрый и простой способ подключения к Outlook, не требующий создания собственного приложения."
 
-#: assets/languages/easy-wp-smtp-vue.php:863
+#: assets/languages/easy-wp-smtp-vue.php:869
 msgid "Read how to set up Elastic Email"
 msgstr "Узнайте, как настроить Elastic Email"
 
-#: assets/languages/easy-wp-smtp-vue.php:884
+#: assets/languages/easy-wp-smtp-vue.php:890
 msgid "Sign in with Outlook"
 msgstr "Войти через Outlook"
 
@@ -119,19 +2390,19 @@ msgstr "Войти через Outlook"
 msgid "To get started, read our <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Elastic Email documentation</a>."
 msgstr "Для начала ознакомьтесь с нашей <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">документацией по Elastic Email</a>."
 
-#: assets/languages/easy-wp-smtp-vue.php:856
+#: assets/languages/easy-wp-smtp-vue.php:862
 msgid "Your mailer is already configured in a Easy WP SMTP constant, so the options below have been disabled. To change your mailer, please edit or remove the <code>EASY_WP_SMTP_MAILER</code> constant in your <code>wp-config.php</code> file."
 msgstr "Ваша почтовая программа уже настроена на константу Easy WP SMTP, поэтому приведенные ниже опции отключены. Чтобы изменить почтовую программу, отредактируйте или удалите константу <code>EasyWPSMTP_MAILER</code> в файле <code>wp-config.php</code>."
 
-#: assets/languages/easy-wp-smtp-vue.php:866
+#: assets/languages/easy-wp-smtp-vue.php:872
 msgid "One-Click Setup"
 msgstr "Быстрая настройка"
 
-#: assets/languages/easy-wp-smtp-vue.php:872
+#: assets/languages/easy-wp-smtp-vue.php:878
 msgid "Enabled"
 msgstr "Включено"
 
-#: assets/languages/easy-wp-smtp-vue.php:881
+#: assets/languages/easy-wp-smtp-vue.php:887
 msgid "You have successfully connected your site with your Outlook account. Now you can start sending emails through Outlook."
 msgstr "Вы подключили свой сайт к учетной записи Outlook. Теперь вы можете отправлять электронные письма через Outlook."
 
@@ -158,7 +2429,7 @@ msgstr "Discord"
 msgid "Mailjet"
 msgstr "Mailjet"
 
-#: assets/languages/easy-wp-smtp-vue.php:847
+#: assets/languages/easy-wp-smtp-vue.php:853
 #: src/Providers/Mailjet/Options.php:132
 msgid "Secret Key"
 msgstr "Секретный ключ"
@@ -172,7 +2443,7 @@ msgstr "Управление ключами API"
 msgid "Follow this link to get the API key from Mailjet: %s."
 msgstr "Перейдите по этой ссылке, чтобы получить ключ API от Mailjet: %s."
 
-#: assets/languages/easy-wp-smtp-vue.php:850
+#: assets/languages/easy-wp-smtp-vue.php:856
 msgid "Follow this link to get the Secret key from Mailjet: %1$sAPI Key Management%2$s."
 msgstr "Перейдите по этой ссылке, чтобы получить секретный ключ от Mailjet: %1$sУправление ключами API%2$s."
 
@@ -185,7 +2456,7 @@ msgstr "Перейдите по этой ссылке, чтобы получит
 msgid "Paste in the Discord webhook URL you’d like to use to receive alerts when email sending fails. Read our documentation on setting up Discord alerts."
 msgstr "Вставьте URL-адрес вебхука для Discord для получения оповещений о сбоях в отправке писем. Прочтите нашу документацию по настройке оповещений в Discord."
 
-#: assets/languages/easy-wp-smtp-vue.php:853
+#: assets/languages/easy-wp-smtp-vue.php:859
 msgid "Read how to set up Mailjet"
 msgstr "Узнайте, как настроить Mailjet"
 
@@ -194,7 +2465,7 @@ msgid "Remove Secret Key"
 msgstr "Удалить секретный ключ"
 
 #. Translators: Link to the SMTP2GO API settings.
-#: assets/languages/easy-wp-smtp-vue.php:844
+#: assets/languages/easy-wp-smtp-vue.php:850
 msgid "Follow this link to get the API key from Mailjet: %1$sAPI Key Management%2$s."
 msgstr "Перейдите по этой ссылке, чтобы получить ключ API от Mailjet: %1$sУправление ключами API%2$s."
 
@@ -208,7 +2479,7 @@ msgstr "Для начала ознакомьтесь с нашей <a href=\"%2$
 msgid "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Mailjet</a> is a cloud-based email solution that allows businesses to send marketing and transactional emails. With features like automated email campaigns, real-time reporting, and responsive templates, it’s an ideal platform for email communication. As a new user, you can send up to 200 emails per day without a credit card."
 msgstr "<a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">Mailjet</a> — это облачное решение для электронной почты, позволяющее компаниям отправлять маркетинговые и транзакционные письма. Это идеальная платформа для коммуникации по электронной почте благодаря таким функциям, как автоматизированные рассылки, отчетность в режиме реального времени и адаптивные шаблоны. Как новый пользователь вы можете отправлять до 200 писем в день без предоставления данных кредитной карты."
 
-#: assets/languages/easy-wp-smtp-vue.php:825
+#: assets/languages/easy-wp-smtp-vue.php:831
 msgid "Client ID"
 msgstr "ID клиента"
 
@@ -221,9 +2492,9 @@ msgstr "Мультисайт"
 #: src/Providers/Mailgun/Options.php:78 src/Providers/Mailjet/Options.php:110
 #: src/Providers/Mandrill/Options.php:107 src/Providers/Resend/Options.php:112
 #: src/Providers/Sendgrid/Options.php:85
-#: src/Providers/Sendinblue/Options.php:116
+#: src/Providers/Sendinblue/Options.php:130
 #: src/Providers/Sendlayer/Options.php:198
-#: src/Providers/SMTP2GO/Options.php:111 src/Providers/SMTPcom/Options.php:111
+#: src/Providers/SMTP2GO/Options.php:111 src/Providers/SMTPcom/Options.php:125
 #: src/Providers/SparkPost/Options.php:103
 msgid "Remove API Key"
 msgstr "Удалить ключ API"
@@ -232,7 +2503,7 @@ msgstr "Удалить ключ API"
 msgid "Remove Server API Token"
 msgstr "Удалить токен API сервера"
 
-#: assets/languages/easy-wp-smtp-vue.php:822
+#: assets/languages/easy-wp-smtp-vue.php:828
 msgid "The data center location used by your Zoho account."
 msgstr "Местоположение центра обработки данных, используемое вашей учетной записью Zoho."
 
@@ -240,19 +2511,19 @@ msgstr "Местоположение центра обработки данны�
 msgid "Zoho Mail"
 msgstr "Zoho Mail"
 
-#: assets/languages/easy-wp-smtp-vue.php:828
+#: assets/languages/easy-wp-smtp-vue.php:834
 msgid "Client Secret"
 msgstr "Секретный код клиента"
 
-#: assets/languages/easy-wp-smtp-vue.php:831
+#: assets/languages/easy-wp-smtp-vue.php:837
 msgid "Read how to set up Zoho Mail"
 msgstr "Узнайте, как настроить Zoho Mail"
 
-#: assets/languages/easy-wp-smtp-vue.php:834
+#: assets/languages/easy-wp-smtp-vue.php:840
 msgid "There was an error while processing the authentication request. Please try again."
 msgstr "Возникла ошибка обработки запроса аутентификации. Повторите попытку."
 
-#: assets/languages/easy-wp-smtp-vue.php:837
+#: assets/languages/easy-wp-smtp-vue.php:843
 msgid "There was an error while processing the authentication request. Please recheck your Region, Client ID and Client Secret and try again."
 msgstr "При обработке запроса на аутентификацию произошла ошибка. Проверьте свой регион, ID клиента и его секретный код и повторите попытку."
 
@@ -776,7 +3047,7 @@ msgid "Smart Routing - set specific conditions for how your emails are sent"
 msgstr "Умная маршрутизация: устанавливайте конкретные условия отправки писем"
 
 #. Translators: Link to the SMTP2GO API settings.
-#: assets/languages/easy-wp-smtp-vue.php:810
+#: assets/languages/easy-wp-smtp-vue.php:816
 msgid "Generate an API key on the Sending → API Keys page in your %1$scontrol panel%2$s."
 msgstr "В %1$sпанели управления%2$s сгенерируйте ключ API на странице «Отправка» → «Ключи API»."
 
@@ -785,16 +3056,16 @@ msgstr "В %1$sпанели управления%2$s сгенерируйте к
 msgid "Route emails through different additional connections depending on your set conditions. Any emails that don't meet these conditions will be sent through your Primary Connection. <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Upgrade to Easy WP SMTP Pro</a>."
 msgstr "Направляйте письма через различные дополнительные подключения в зависимости от установленных вами условий. Любые письма, которые не соответствуют этим условиям, будут отправлены через ваше основное подключение. <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Перейти на Easy WP SMTP Pro</a>."
 
-#: assets/languages/easy-wp-smtp-vue.php:813
+#: assets/languages/easy-wp-smtp-vue.php:819
 msgid "Read how to set up SMTP2GO"
 msgstr "Узнать, как настроить SMTP2GO"
 
 #. Translators: Link to the SparkPost documentation.
-#: assets/languages/easy-wp-smtp-vue.php:799
+#: assets/languages/easy-wp-smtp-vue.php:805
 msgid "Select your SparkPost account region. %1$sMore information%2$s on SparkPost."
 msgstr "Выберите регион вашей учётной записи SparkPost. %1$sБолее подробная информация%2$s о SparkPost."
 
-#: assets/languages/easy-wp-smtp-vue.php:802
+#: assets/languages/easy-wp-smtp-vue.php:808
 msgid "Read how to set up SparkPost"
 msgstr "Читайте, как настроить SparkPost"
 
@@ -982,11 +3253,11 @@ msgstr "Вставьте URL вебхука Microsoft Teams для получе�
 msgid "Paste in the webhook URL you’d like to use to receive alerts when email sending fails. Read our documentation on setting up webhook alerts."
 msgstr "Вставьте URL-адрес вебхука для получения оповещений о сбоях в отправке писем. Прочтите нашу документацию по настройке оповещений вебхуков."
 
-#: assets/languages/easy-wp-smtp-vue.php:819
+#: assets/languages/easy-wp-smtp-vue.php:825
 msgid "Get notifications via email, SMS, Slack, or webhook when emails fail to send."
 msgstr "Получайте уведомления с помощью электронной почты, SMS, Slack или вебхука, если электронные письма не отправляются."
 
-#: assets/languages/easy-wp-smtp-vue.php:816 src/Admin/Pages/GetProTab.php:488
+#: assets/languages/easy-wp-smtp-vue.php:822 src/Admin/Pages/GetProTab.php:488
 msgid "Instant Email Alerts"
 msgstr "Мгновенные оповещения по эл. почте"
 
@@ -998,27 +3269,27 @@ msgstr "Удалить"
 msgid "Remove Password"
 msgstr "Удалить пароль"
 
-#: assets/languages/easy-wp-smtp-vue.php:171
+#: assets/languages/easy-wp-smtp-vue.php:169
 #: src/Providers/Postmark/Options.php:88
 msgid "Server API Token"
 msgstr "API-токен сервера"
 
-#: assets/languages/easy-wp-smtp-vue.php:174
+#: assets/languages/easy-wp-smtp-vue.php:172
 #: src/Providers/Postmark/Options.php:126
 msgid "Message Stream ID"
 msgstr "ID потока сообщений"
 
 #. Translators: Link to the Postmark API settings.
-#: assets/languages/easy-wp-smtp-vue.php:178
+#: assets/languages/easy-wp-smtp-vue.php:176
 msgid "%1$sFollow this link%2$s to get a Server API Token for Postmark."
 msgstr "%1$sПерейдите по этой ссылке%2$s, чтобы получить API-токен сервера для Postmark."
 
 #. Translators: Link to the Postmark Message Stream ID settings.
-#: assets/languages/easy-wp-smtp-vue.php:182
+#: assets/languages/easy-wp-smtp-vue.php:180
 msgid "Message Stream ID is <strong>optional</strong>. By default <strong>outbound</strong> (Default Transactional Stream) will be used. More information can be found in our %1$sPostmark documentation%2$s."
 msgstr "ID потока сообщений является <strong>необязательным</strong>. По умолчанию будет использоваться <strong>исходящий</strong> поток (поток транзакционных сообщений по умолчанию). Более подробную информацию можно найти в нашей %1$sдокументации Postmark%2$s."
 
-#: assets/languages/easy-wp-smtp-vue.php:215
+#: assets/languages/easy-wp-smtp-vue.php:220
 msgid "Read how to set up Postmark"
 msgstr "Прочтите, как настроить Postmark"
 
@@ -1064,77 +3335,77 @@ msgstr "Получить API-токен сервера"
 msgid "Message Stream ID is <strong>optional</strong>. By default <strong>outbound</strong> (Default Transactional Stream) will be used. More information can be found in our <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Postmark documentation</a>."
 msgstr "ID потока сообщений указывать <strong>необязательно</strong>. По умолчанию будет использоваться <strong>исходящий</strong> поток (поток транзакционных сообщений по умолчанию). Более подробную информацию можно найти в нашей <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">документации Postmark</a>."
 
-#: assets/languages/easy-wp-smtp-vue.php:305
+#: assets/languages/easy-wp-smtp-vue.php:311
 msgid "Install the WPForms plugin and create beautiful contact forms with just a few clicks."
 msgstr "Установите плагин WPForms и создавайте красивые контактные формы буквально парой щелчков мышью."
 
 #. Translators: Link to the SendGrid API settings.
-#: assets/languages/easy-wp-smtp-vue.php:228
+#: assets/languages/easy-wp-smtp-vue.php:234
 msgid "%1$sFollow this link%2$s to get an API Key for SendGrid."
 msgstr "%1$sПерейдите по этой ссылке%2$s, чтобы получить ключ API для SendGrid."
 
 #. Translators: italic styling.
-#: assets/languages/easy-wp-smtp-vue.php:232
+#: assets/languages/easy-wp-smtp-vue.php:238
 msgid "To send emails you will need only a %1$sMail Send%2$s access level for this API key."
 msgstr "Для отправки электронных писем вам потребуется только уровень доступа %1$sMail Send%2$s для этого ключа API."
 
 #. Translators: Link to the SendGrid doc page on easywpsmtp.com.
-#: assets/languages/easy-wp-smtp-vue.php:236
+#: assets/languages/easy-wp-smtp-vue.php:242
 msgid "Please input the sending domain/subdomain you configured in your SendGrid dashboard. More information can be found in our %1$sSendGrid documentation%2$s"
 msgstr "Пожалуйста, введите отправляющий домен/поддомен, который вы настроили в своей консоли SendGrid. Более подробную информацию можно найти в нашей %1$sдокументации SendGrid%2$s"
 
-#: assets/languages/easy-wp-smtp-vue.php:239
+#: assets/languages/easy-wp-smtp-vue.php:245
 msgid "Read how to set up SendGrid"
 msgstr "Узнайте, как настроить SendGrid"
 
-#: assets/languages/easy-wp-smtp-vue.php:284
+#: assets/languages/easy-wp-smtp-vue.php:290
 msgid "The following plugin will be installed for free:"
 msgstr "Следующий плагин будет установлен бесплатно:"
 
-#: assets/languages/easy-wp-smtp-vue.php:317
+#: assets/languages/easy-wp-smtp-vue.php:323
 msgid "View your emails’ delivery status, open & click tracking, and deliverability charts."
 msgstr "Просматривайте статус доставки ваших писем, отслеживайте просмотры и нажатия, а также графики доставляемости."
 
-#: assets/languages/easy-wp-smtp-vue.php:329
+#: assets/languages/easy-wp-smtp-vue.php:335
 msgid "We tried sending a test email, but we’re not able to do so. For more details about the issue we’ve found, as well as steps for resolving it, please begin troubleshooting."
 msgstr "Мы пытались отправить тестовое письмо, но произошла ошибка. Чтобы узнать подробнее об обнаруженной проблеме, а также о шагах по ее устранению, начните процесс устранения неполадок."
 
-#: assets/languages/easy-wp-smtp-vue.php:435
+#: assets/languages/easy-wp-smtp-vue.php:442
 msgid "Read how to set up the Gmail mailer"
 msgstr "Читайте, как настроить почтовую программу Gmail"
 
-#: assets/languages/easy-wp-smtp-vue.php:438
+#: assets/languages/easy-wp-smtp-vue.php:445
 msgid "Gmail mailer requires a valid Easy WP SMTP Pro license. Please activate your license key."
 msgstr "Для почтовой программы Gmail требуется действующая лицензия Easy WP SMTP Pro. Активируйте свой лицензионный ключ."
 
-#: assets/languages/easy-wp-smtp-vue.php:456
+#: assets/languages/easy-wp-smtp-vue.php:463
 msgid "Now you can continue mailer configuration."
 msgstr "Теперь можно продолжить настройку почтовой программы."
 
-#: assets/languages/easy-wp-smtp-vue.php:630
+#: assets/languages/easy-wp-smtp-vue.php:637
 #: src/Providers/Mailgun/Options.php:60
 msgid "Mailgun API Key"
 msgstr "Ключ API Mailgun"
 
 #. Translators: Link to the Mailgun API settings.
-#: assets/languages/easy-wp-smtp-vue.php:637
+#: assets/languages/easy-wp-smtp-vue.php:644
 msgid "%1$sFollow this link%2$s to get a Mailgun API Key. Generate a key in the \"Mailgun API Keys\" section."
 msgstr "Чтобы получить ключ API Mailgun, %1$sперейдите по этой ссылке%2$s. Сгенерируйте ключ в разделе «Ключи API Mailgun»."
 
-#: assets/languages/easy-wp-smtp-vue.php:740
+#: assets/languages/easy-wp-smtp-vue.php:746
 msgid "There was an error while processing the authentication request."
 msgstr "При обработке запроса на аутентификацию произошла ошибка."
 
-#: assets/languages/easy-wp-smtp-vue.php:752
+#: assets/languages/easy-wp-smtp-vue.php:758
 msgid "You have successfully connected your site with your Gmail account. This site will now send emails via your Gmail account."
 msgstr "Вы подключили сайт к своей учетной записи Gmail. Теперь этот сайт будет отправлять электронные письма через вашу учетную запись Gmail."
 
-#: assets/languages/easy-wp-smtp-vue.php:768
+#: assets/languages/easy-wp-smtp-vue.php:774
 msgid "Sign in with Google"
 msgstr "Войти через Google"
 
 #. Translators: link to the Google documentation page.
-#: assets/languages/easy-wp-smtp-vue.php:778
+#: assets/languages/easy-wp-smtp-vue.php:784
 msgid "If you want to use a different From Email address you can setup a Google email alias. %1$sFollow these instructions%2$s, then input the alias address in the From Email section below."
 msgstr "Если вы хотите использовать другой адрес электронной почты отправителя, вы можете настроить псевдоним электронной почты Google. %1$sСледуйте этим инструкциям%2$s, затем введите псевдоним в поле отправителя ниже."
 
@@ -1208,41 +3479,62 @@ msgid "<p><a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">SendGri
 msgstr "<p><a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">SendGrid</a> — популярный поставщик транзакционной электронной почты, которым ежемесячно отправляется более 35 миллиардов электронных писем. Для начала бесплатный план позволит вам отправлять до 100 электронных писем ежедневно без указания данных вашей банковской карты.</p><p>Чтобы начать, ознакомьтесь с нашей <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">документацией по SendGrid</a>.</p>"
 
 #. Translators: Link to the SparkPost Account API section.
-#: assets/languages/easy-wp-smtp-vue.php:806
+#: assets/languages/easy-wp-smtp-vue.php:812
 msgid "%1$sFollow this link%2$s to get an API Key for SparkPost."
 msgstr "%1$sПерейдите по этой ссылке%2$s для получения API ключа SparkPost."
 
-#: assets/languages/easy-wp-smtp-vue.php:201
+#: assets/languages/easy-wp-smtp-vue.php:204
 msgid "If enabled, the From Name setting above will be used for all emails, ignoring values set by other plugins."
 msgstr "Если этот параметр включен, указанный выше параметр \"Имя отправителя\" будет использоваться для всех писем, игнорируя значения, установленные другими плагинами."
 
-#: assets/languages/easy-wp-smtp-vue.php:840
+#: assets/languages/easy-wp-smtp-vue.php:846
 msgid "You have successfully linked the current site with your Zoho Mail API project. Now you can start sending emails through Zoho Mail."
 msgstr "Вы подключили сайт с помощью Zoho Mail API. Теперь вам доступна отправка сообщений через Zoho Mail."
 
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1144
+msgid "Reinstall the plugin with clean plugin data enabled on the Misc page. This will remove all plugin options so you can safely retry."
+msgstr "На вкладке «Разное» включите параметр «Удалить Easy WP SMTP полностью» и переустановите плагин. Это удалит все настройки плагина, после чего можно безопасно повторить попытку."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1129
+msgid "Then click the \"Allow plugin to send emails using your Google account\" button and re-enable access."
+msgstr "Затем нажмите кнопку «Allow plugin to send emails using your Google account» и снова предоставьте доступ."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1128
+msgid "Go to the Easy WP SMTP plugin Settings page and click the \"Remove OAuth Connection\" button."
+msgstr "Перейдите на страницу «Настройки» плагина Easy WP SMTP и нажмите кнопку «Удалить подключение к протоколу OAuth»."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:850
+msgid "Invalid SendGrid API key."
+msgstr "Неверный ключ API SendGrid."
+
+#: assets/languages/easy-wp-smtp-vue.php:909
+msgid "Read how to set up Mandrill"
+msgstr "Читайте, как настроить Mandrill"
+
 #. Translators: Link to the Brevo API settings.
-#: assets/languages/easy-wp-smtp-vue.php:614
+#: assets/languages/easy-wp-smtp-vue.php:621
 msgid "%1$sFollow this link%2$s to get an API Key for Brevo."
 msgstr "%1$sПерейдите по этой ссылке%2$s, чтобы получить ключ API для Brevo."
 
-#: src/Providers/Sendinblue/Options.php:65
+#: src/Providers/Sendinblue/Options.php:78
 msgid "Brevo"
 msgstr "Brevo"
 
 #. Translators: Link to the Brevo doc page on easywpsmtp.com.
-#: assets/languages/easy-wp-smtp-vue.php:618
+#: assets/languages/easy-wp-smtp-vue.php:625
 msgid "Please input the sending domain/subdomain you configured in your Brevo dashboard. More information can be found in our %1$sBrevo documentation%2$s"
 msgstr "Введите домен/поддомен отправки, настроенный в панели управления Brevo. Дополнительную информацию можно найти в нашей %1$sдокументации к плагину Brevo%2$s"
 
-#: assets/languages/easy-wp-smtp-vue.php:621
+#: assets/languages/easy-wp-smtp-vue.php:628
+#: src/Providers/Sendinblue/Options.php:64
 msgid "Get Started with Brevo"
 msgstr "Начать работу с Brevo"
 
-#: assets/languages/easy-wp-smtp-vue.php:624
+#: assets/languages/easy-wp-smtp-vue.php:631
 msgid "Read how to set up Brevo"
 msgstr "Узнайте, как настроить Brevo"
 
-#: assets/languages/easy-wp-smtp-vue.php:627
+#: assets/languages/easy-wp-smtp-vue.php:634
 msgid "We believe in full transparency. The Brevo links above are tracking links as part of our partnership with Brevo. We can recommend just about any SMTP service, but we only recommend products that we believe will add value to our users."
 msgstr "Мы высоко ценим прозрачность и открытость, поэтому не скрываем, что приведенные выше ссылки на Brevo являются трекинг-ссылками в рамках нашего партнерства с компанией Brevo. Мы могли бы рекомендовать вам любой SMTP-сервис, но рекомендуем только те продукты, которые, на наш взгляд, действительно будут полезны нашим пользователям."
 
@@ -1252,7 +3544,7 @@ msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
 #. Translators: Link to the Mailgun Domain settings.
-#: assets/languages/easy-wp-smtp-vue.php:641
+#: assets/languages/easy-wp-smtp-vue.php:648
 msgid "%1$sFollow this link%2$s to get a Domain Name from Mailgun."
 msgstr "%1$sПерейдите по этой ссылке%2$s для получения доменного имени от Mailgun."
 
@@ -1273,15 +3565,15 @@ msgstr "Все время"
 msgid "Attachments"
 msgstr "Вложения"
 
-#: assets/languages/easy-wp-smtp-vue.php:589
+#: assets/languages/easy-wp-smtp-vue.php:596
 msgid "Authentication"
 msgstr "Аутентификация"
 
-#: assets/languages/easy-wp-smtp-vue.php:413
+#: assets/languages/easy-wp-smtp-vue.php:420
 msgid "Authorization"
 msgstr "Авторизация"
 
-#: assets/languages/easy-wp-smtp-vue.php:761
+#: assets/languages/easy-wp-smtp-vue.php:767
 msgid "Authorization Error!"
 msgstr "Ошибка авторизации!"
 
@@ -1297,11 +3589,11 @@ msgstr "Подробности ошибки"
 msgid "Body"
 msgstr "Основная часть"
 
-#: assets/languages/easy-wp-smtp-vue.php:574
+#: assets/languages/easy-wp-smtp-vue.php:581
 msgid "Encryption"
 msgstr "Шифрование"
 
-#: assets/languages/easy-wp-smtp-vue.php:485 src/SiteHealth.php:352
+#: assets/languages/easy-wp-smtp-vue.php:492 src/SiteHealth.php:352
 msgid "Send a Test Email"
 msgstr "Отправить тестовое письмо"
 
@@ -1313,7 +3605,7 @@ msgstr "Версия"
 msgid "Status"
 msgstr "Статус"
 
-#: assets/languages/easy-wp-smtp-vue.php:601
+#: assets/languages/easy-wp-smtp-vue.php:608
 msgid "For most servers TLS is the recommended option. If your SMTP provider offers both SSL and TLS options, we recommend using TLS."
 msgstr "Для большинства серверов рекомендуется TLS. Если SMTP-провайдер поддерживает и то и другое, мы рекомендуем использовать TLS."
 
@@ -1381,7 +3673,8 @@ msgstr "Сообщения отладки не найдены."
 msgid "Test email sending"
 msgstr "Отправьте тестовое письмо"
 
-#: assets/languages/easy-wp-smtp-vue.php:470
+#: assets/languages/easy-wp-smtp-vue.php:477
+#: src/Providers/SMTPcom/Options.php:70
 msgid "Get Started with SMTP.com"
 msgstr "Начать работу с SMTP.com"
 
@@ -1489,7 +3782,7 @@ msgstr "Что-то пошло не так. Попробуйте еще раз."
 msgid "Paste license key here"
 msgstr "Вставьте лицензионный ключ сюда"
 
-#: assets/languages/easy-wp-smtp-vue.php:556
+#: assets/languages/easy-wp-smtp-vue.php:563
 #: src/Admin/Pages/SettingsTab.php:207
 msgid "Connect"
 msgstr "Подключить"
@@ -1518,66 +3811,66 @@ msgstr "Похоже, что-то пошло не так..."
 msgid "Let's Get Started"
 msgstr "Давайте начнем"
 
-#: assets/languages/easy-wp-smtp-vue.php:218
+#: assets/languages/easy-wp-smtp-vue.php:223
 msgid "Close and exit the Setup Wizard"
 msgstr "Закрыть и выйти из мастера установки"
 
-#: assets/languages/easy-wp-smtp-vue.php:263
+#: assets/languages/easy-wp-smtp-vue.php:269
 msgid "Skip this Step"
 msgstr "Пропустить этот шаг"
 
-#: assets/languages/easy-wp-smtp-vue.php:156
+#: assets/languages/easy-wp-smtp-vue.php:154
 msgid "Previous Step"
 msgstr "Предыдущий шаг"
 
-#: assets/languages/easy-wp-smtp-vue.php:332
+#: assets/languages/easy-wp-smtp-vue.php:338
 msgid "Start Troubleshooting"
 msgstr "Начать поиск и устранение неисправностей"
 
-#: assets/languages/easy-wp-smtp-vue.php:335
+#: assets/languages/easy-wp-smtp-vue.php:341
 msgid "Send us Feedback"
 msgstr "Отправьте нам отзыв"
 
-#: assets/languages/easy-wp-smtp-vue.php:338
+#: assets/languages/easy-wp-smtp-vue.php:344
 msgid "Finish Setup"
 msgstr "Завершить настройку"
 
 #. Translators: Link to the SMTP.com API settings.
-#: assets/languages/easy-wp-smtp-vue.php:463
+#: assets/languages/easy-wp-smtp-vue.php:470
 msgid "%1$sFollow this link%2$s to get an API Key for SMTP.com."
 msgstr "%1$sПерейдите по этой ссылке%2$s для получения API ключа SMTP.com."
 
 #. Translators: Link to the SMTP.com Senders/Channel settings.
-#: assets/languages/easy-wp-smtp-vue.php:467
+#: assets/languages/easy-wp-smtp-vue.php:474
 msgid "%1$sFollow this link%2$s to get a Sender Name for SMTP.com."
 msgstr "%1$sПерейдите по этой ссылке%2$s, чтобы получить имя отправителя от SMTP.com."
 
-#: assets/languages/easy-wp-smtp-vue.php:204
+#: assets/languages/easy-wp-smtp-vue.php:207
 msgid "If enabled, the From Email setting above will be used for all emails, ignoring values set by other plugins."
 msgstr "Если этот параметр включен, то вышеприведенный параметр \"От (Email)\" будет использоваться для всех писем, игнорируя значения, установленные другими плагинами."
 
-#: assets/languages/easy-wp-smtp-vue.php:473
+#: assets/languages/easy-wp-smtp-vue.php:480
 msgid "Read how to set up SMTP.com"
 msgstr "Прочтите, как настроить SMTP.com"
 
-#: assets/languages/easy-wp-smtp-vue.php:410
+#: assets/languages/easy-wp-smtp-vue.php:417
 msgid "Redirect URI"
 msgstr "URI перенаправления"
 
 #. Translators: Link to the Mailgun documentation.
-#: assets/languages/easy-wp-smtp-vue.php:645
+#: assets/languages/easy-wp-smtp-vue.php:652
 msgid "Define which endpoint you want to use for sending messages. If you are operating under EU laws, you may be required to use EU region. %1$sMore information%2$s on Mailgun.com."
 msgstr "Определите, какую конечную точку вы хотите использовать для отправки сообщений. Если вы работаете в соответствии с законодательством ЕС, от вас может потребоваться использовать регион ЕС. %1$sБольшая информация %2$s на Mailgun.com."
 
-#: assets/languages/easy-wp-smtp-vue.php:648
+#: assets/languages/easy-wp-smtp-vue.php:655
 msgid "Read how to set up Mailgun"
 msgstr "Прочтите, как настроить Mailgun"
 
-#: assets/languages/easy-wp-smtp-vue.php:404
+#: assets/languages/easy-wp-smtp-vue.php:411
 msgid "Application ID"
 msgstr "ID приложения"
 
-#: assets/languages/easy-wp-smtp-vue.php:407
+#: assets/languages/easy-wp-smtp-vue.php:414
 msgid "Application Password"
 msgstr "Пароль приложения"
 
@@ -1589,92 +3882,92 @@ msgstr "Я понимаю, продолжить"
 msgid "Choose a Different Mailer"
 msgstr "Выберите другую почтовую программу"
 
-#: assets/languages/easy-wp-smtp-vue.php:162
+#: assets/languages/easy-wp-smtp-vue.php:160
 msgid "is a PRO Feature"
 msgstr "это PRO функция"
 
-#: assets/languages/easy-wp-smtp-vue.php:152
+#: assets/languages/easy-wp-smtp-vue.php:151
 msgid "Save and Continue"
 msgstr "Сохранить и продолжить"
 
-#: assets/languages/easy-wp-smtp-vue.php:371
+#: assets/languages/easy-wp-smtp-vue.php:377
 msgid "Access Key ID"
 msgstr "Access Key ID"
 
-#: assets/languages/easy-wp-smtp-vue.php:374
+#: assets/languages/easy-wp-smtp-vue.php:380
 msgid "Secret Access Key"
 msgstr "Secret Access Key"
 
-#: assets/languages/easy-wp-smtp-vue.php:380
+#: assets/languages/easy-wp-smtp-vue.php:386
 msgid "SES Identities"
 msgstr "Идентификаторы SES"
 
-#: assets/languages/easy-wp-smtp-vue.php:383
+#: assets/languages/easy-wp-smtp-vue.php:389
 msgid "Please select the Amazon SES API region which is the closest to where your website is hosted. This can help to decrease network latency between your site and Amazon SES, which will speed up email sending."
 msgstr "Выберите регион Amazon SES API, ближайший к месту размещения вашего веб-сайта. Это может помочь уменьшить сетевую задержку между вашим сайтом и Amazon SES, что ускорит отправку электронной почты."
 
-#: assets/languages/easy-wp-smtp-vue.php:392
+#: assets/languages/easy-wp-smtp-vue.php:399
 msgid "Read how to set up Amazon SES"
 msgstr "Прочтите, как настроить Amazon SES"
 
 #. Translators: %1$s - the number of current step, %2$s - number of all steps.
-#: assets/languages/easy-wp-smtp-vue.php:661
+#: assets/languages/easy-wp-smtp-vue.php:668
 msgid "Step %1$s of %2$s"
 msgstr "Шаг %1$s из %2$s"
 
-#: assets/languages/easy-wp-smtp-vue.php:675
+#: assets/languages/easy-wp-smtp-vue.php:681
 #: src/Admin/EmailSendingErrors/EmailSendingErrors.php:647
 msgid "Copied!"
 msgstr "Скопировано!"
 
-#: assets/languages/easy-wp-smtp-vue.php:678
+#: assets/languages/easy-wp-smtp-vue.php:684
 msgid "The value entered does not match the required format"
 msgstr "Введенное значение не соответствует требуемому формату"
 
 #. Translators: name of the oAuth provider (Google, Microsoft, ...).
-#: assets/languages/easy-wp-smtp-vue.php:765
+#: assets/languages/easy-wp-smtp-vue.php:771
 msgid "Connect to %s"
 msgstr "Подключиться к %s"
 
-#: assets/languages/easy-wp-smtp-vue.php:785
+#: assets/languages/easy-wp-smtp-vue.php:791
 msgid "Connected as"
 msgstr "Подключен как"
 
-#: assets/languages/easy-wp-smtp-vue.php:706
+#: assets/languages/easy-wp-smtp-vue.php:712
 msgid "View DNS"
 msgstr "Просмотр DNS"
 
-#: assets/languages/easy-wp-smtp-vue.php:709
+#: assets/languages/easy-wp-smtp-vue.php:715
 #: src/Providers/Resend/Options.php:60
 msgid "Resend"
 msgstr "Переотправка"
 
-#: assets/languages/easy-wp-smtp-vue.php:718
+#: assets/languages/easy-wp-smtp-vue.php:724
 msgid "Add New SES Identity"
 msgstr "Добавить новый идентификатор SES"
 
-#: assets/languages/easy-wp-smtp-vue.php:724
+#: assets/languages/easy-wp-smtp-vue.php:730
 msgid "Value"
 msgstr "Значение"
 
 #. Translators: Link to Amazon SES documentation.
-#: assets/languages/easy-wp-smtp-vue.php:728
+#: assets/languages/easy-wp-smtp-vue.php:734
 msgid "Please add these CNAME records to your domain's DNS settings. For information on how to add CNAME DNS records, please refer to the %1$sAmazon SES documentation%2$s."
 msgstr "Пожалуйста, добавьте эти записи CNAME в настройки DNS вашего домена. Информацию о том, как добавить записи CNAME DNS, можно найти в документации %1$sAmazon SES%2$s."
 
-#: assets/languages/easy-wp-smtp-vue.php:731
+#: assets/languages/easy-wp-smtp-vue.php:737
 msgid "Verify Domain"
 msgstr "Подтвердить домен"
 
-#: assets/languages/easy-wp-smtp-vue.php:734
+#: assets/languages/easy-wp-smtp-vue.php:740
 msgid "Verify Email Address"
 msgstr "Проверьте адрес электронной почты"
 
-#: assets/languages/easy-wp-smtp-vue.php:681
+#: assets/languages/easy-wp-smtp-vue.php:687
 msgid "Please enter a domain"
 msgstr "Пожалуйста, введите домен"
 
-#: assets/languages/easy-wp-smtp-vue.php:684
+#: assets/languages/easy-wp-smtp-vue.php:690
 msgid "Please enter a valid email address"
 msgstr "Введите действительный адрес электронной почты"
 
@@ -1690,80 +3983,80 @@ msgstr "Похоже, установка плагина не удалась!"
 msgid "You appear to be offline. Plugin not installed."
 msgstr "Похоже, что вы не в сети. Плагин не установлен."
 
-#: assets/languages/easy-wp-smtp-vue.php:248
+#: assets/languages/easy-wp-smtp-vue.php:254
 msgid "Checking Mailer Configuration"
 msgstr "Проверка конфигурации почтовой программы"
 
-#: assets/languages/easy-wp-smtp-vue.php:266
+#: assets/languages/easy-wp-smtp-vue.php:272
 msgid "Your Email Address"
 msgstr "Ваш адрес электронной почты"
 
-#: assets/languages/easy-wp-smtp-vue.php:275
+#: assets/languages/easy-wp-smtp-vue.php:281
 msgid "Yes, count me in"
 msgstr "Да, рассчитывайте на меня"
 
-#: assets/languages/easy-wp-smtp-vue.php:583
+#: assets/languages/easy-wp-smtp-vue.php:590
 msgid "Enable Auto TLS"
 msgstr "Включить Auto TLS"
 
-#: assets/languages/easy-wp-smtp-vue.php:281
+#: assets/languages/easy-wp-smtp-vue.php:287
 msgid "Which email features do you want to enable?"
 msgstr "Какие функции электронной почты вы хотите включить?"
 
-#: assets/languages/easy-wp-smtp-vue.php:290 src/Admin/Pages/GetProTab.php:422
+#: assets/languages/easy-wp-smtp-vue.php:296 src/Admin/Pages/GetProTab.php:422
 msgid "Improved Email Deliverability"
 msgstr "Улучшенная доставка почты"
 
-#: assets/languages/easy-wp-smtp-vue.php:296 src/Admin/Pages/GetProTab.php:448
+#: assets/languages/easy-wp-smtp-vue.php:302 src/Admin/Pages/GetProTab.php:448
 msgid "Email Error Tracking"
 msgstr "Отслеживание ошибок почты"
 
-#: assets/languages/easy-wp-smtp-vue.php:302
+#: assets/languages/easy-wp-smtp-vue.php:308
 msgid "Smart Contact Form"
 msgstr "Умные формы контактов"
 
-#: assets/languages/easy-wp-smtp-vue.php:308
+#: assets/languages/easy-wp-smtp-vue.php:314
 msgid "Detailed Email Logs"
 msgstr "Подробные журналы"
 
-#: assets/languages/easy-wp-smtp-vue.php:502
+#: assets/languages/easy-wp-smtp-vue.php:509
 msgid "What could we do to improve?"
 msgstr "Что мы можем улучшить?"
 
-#: assets/languages/easy-wp-smtp-vue.php:511
+#: assets/languages/easy-wp-smtp-vue.php:518
 msgid "Submit Feedback"
 msgstr "Оставить отзыв"
 
-#: assets/languages/easy-wp-smtp-vue.php:517
+#: assets/languages/easy-wp-smtp-vue.php:524
 msgid "Our goal is to make your SMTP setup as simple and straightforward as possible. We'd love to know how this process went for you!"
 msgstr "Наша цель - сделать настройку SMTP максимально простой и понятной. Мы будем рады узнать, как прошел этот процесс для вас!"
 
 #. Translators: Different bold styles and discount value (%5$s).
-#: assets/languages/easy-wp-smtp-vue.php:489
+#: assets/languages/easy-wp-smtp-vue.php:496
 msgid "Star icon"
 msgstr "Значок звездочки"
 
-#: assets/languages/easy-wp-smtp-vue.php:492
+#: assets/languages/easy-wp-smtp-vue.php:499
 msgid "Thanks for the feedback!"
 msgstr "Спасибо за обратную связь!"
 
-#: assets/languages/easy-wp-smtp-vue.php:499
+#: assets/languages/easy-wp-smtp-vue.php:506
 msgid "Rate on WordPress.org"
 msgstr "Оценить на WordPress.org"
 
-#: assets/languages/easy-wp-smtp-vue.php:536
+#: assets/languages/easy-wp-smtp-vue.php:543
 msgid "Purchase Now"
 msgstr "Купить сейчас"
 
-#: assets/languages/easy-wp-smtp-vue.php:539
+#: assets/languages/easy-wp-smtp-vue.php:546
 msgid "I'll do it later"
 msgstr "Я сделаю это позже"
 
-#: assets/languages/easy-wp-smtp-vue.php:450
+#: assets/languages/easy-wp-smtp-vue.php:457
 msgid "The License Key format is incorrect. Please enter a valid key and try again."
 msgstr "Неверный формат лицензионного ключа. Пожалуйста, введите действующий ключ и попробуйте еще раз."
 
-#: assets/languages/easy-wp-smtp-vue.php:559
+#: assets/languages/easy-wp-smtp-vue.php:566
 msgid "Your license was successfully verified! You are ready for the next step."
 msgstr "Ваша лицензия успешно подтверждена! Вы готовы к следующему шагу."
 
@@ -1772,11 +4065,11 @@ msgid "Network error encountered. Settings not saved."
 msgstr "Возникла ошибка сети. Настройки не сохранены."
 
 #. Translators: Minimum and maximum number that can be used.
-#: assets/languages/easy-wp-smtp-vue.php:789
+#: assets/languages/easy-wp-smtp-vue.php:795
 msgid "Please enter a value between %1$s and %2$s"
 msgstr "Введите значение между %1$s и %2$s"
 
-#: assets/languages/easy-wp-smtp-vue.php:792
+#: assets/languages/easy-wp-smtp-vue.php:798
 msgid "Value has to be a round number"
 msgstr "Значение должно быть округлым числом"
 
@@ -1788,23 +4081,23 @@ msgstr "Пожалуйста, заполните все необходимые �
 msgid "Error Message:"
 msgstr "Сообщение об ошибке:"
 
-#: assets/languages/easy-wp-smtp-vue.php:758
+#: assets/languages/easy-wp-smtp-vue.php:764
 msgid "Successful Authorization"
 msgstr "Успешная авторизация"
 
-#: assets/languages/easy-wp-smtp-vue.php:453
+#: assets/languages/easy-wp-smtp-vue.php:460
 msgid "Successful Verification!"
 msgstr "Успешная проверка!"
 
-#: assets/languages/easy-wp-smtp-vue.php:432
+#: assets/languages/easy-wp-smtp-vue.php:439
 msgid "Verification Error!"
 msgstr "Ошибка проверки!"
 
-#: assets/languages/easy-wp-smtp-vue.php:565
+#: assets/languages/easy-wp-smtp-vue.php:572
 msgid "Successful Upgrade!"
 msgstr "Успешное обновление!"
 
-#: assets/languages/easy-wp-smtp-vue.php:568
+#: assets/languages/easy-wp-smtp-vue.php:575
 msgid "Upgrade Failed!"
 msgstr "Обновление не удалось!"
 
@@ -1812,15 +4105,15 @@ msgstr "Обновление не удалось!"
 msgid "Return to Plugin Settings"
 msgstr "Вернуться к настройкам плагина"
 
-#: assets/languages/easy-wp-smtp-vue.php:771
+#: assets/languages/easy-wp-smtp-vue.php:777
 msgid "Before continuing, you'll need to allow this plugin to send emails using your %s account."
 msgstr "Прежде чем продолжить, вам нужно разрешить этому плагину отправлять электронные письма, используя вашу учетную запись %s."
 
-#: assets/languages/easy-wp-smtp-vue.php:527
+#: assets/languages/easy-wp-smtp-vue.php:534
 msgid "Continue"
 msgstr "Продолжить"
 
-#: assets/languages/easy-wp-smtp-vue.php:755
+#: assets/languages/easy-wp-smtp-vue.php:761
 msgid "You have successfully linked the current site with your Microsoft API project. Now you can start sending emails through Outlook."
 msgstr "Вы успешно связали текущий сайт с проектом Microsoft API. Теперь вы можете начать отправлять электронные письма через Outlook."
 
@@ -1922,15 +4215,15 @@ msgstr "Email-адреса"
 msgid "Hide Dashboard Widget"
 msgstr "Скрыть виджет консоли"
 
-#: assets/languages/easy-wp-smtp-vue.php:416
+#: assets/languages/easy-wp-smtp-vue.php:423
 msgid "Read how to set up Microsoft Outlook / 365"
 msgstr "Читайте, как настроить Microsoft Outlook / 365"
 
-#: assets/languages/easy-wp-smtp-vue.php:320
+#: assets/languages/easy-wp-smtp-vue.php:326
 msgid "Weekly Email Summary"
 msgstr "Еженедельная сводка по электронной почте"
 
-#: assets/languages/easy-wp-smtp-vue.php:546
+#: assets/languages/easy-wp-smtp-vue.php:553
 msgid "Enhanced Weekly Email Summary"
 msgstr "Улучшенная еженедельная сводка по электронной почте"
 
@@ -1958,7 +4251,7 @@ msgstr "как отключить это"
 msgid "Total Emails"
 msgstr "Всего писем"
 
-#: assets/languages/easy-wp-smtp-vue.php:398
+#: assets/languages/easy-wp-smtp-vue.php:405
 msgid "WPBeginner's tutorial on how to set up SSL"
 msgstr "Инструкция WPBeginner о том, как настроить SSL"
 
@@ -1966,7 +4259,7 @@ msgstr "Инструкция WPBeginner о том, как настроить SSL
 msgid "Export logs to CSV, XLSX, or EML"
 msgstr "Экспорт журналов в CSV, XLSX, или EML"
 
-#: assets/languages/easy-wp-smtp-vue.php:168
+#: assets/languages/easy-wp-smtp-vue.php:166
 msgid "Microsoft 365 / Outlook"
 msgstr "Microsoft 365 / Outlook"
 
@@ -2003,7 +4296,7 @@ msgid "Don't see what you're looking for? <a href=\"%s\" target=\"_blank\" rel=\
 msgstr "Не нашли то, что ищете? <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Предложите почтовую рассылку</a>."
 
 #. Translators: name of the oAuth provider (Google, Microsoft, ...).
-#: assets/languages/easy-wp-smtp-vue.php:782
+#: assets/languages/easy-wp-smtp-vue.php:788
 msgid "Removing this OAuth connection will give you the ability to redo the OAuth connection or connect to different %s account."
 msgstr "Удаление этого соединения OAuth позволит вам повторно установить соединение OAuth или подключиться к другой учётной записи %s."
 
@@ -2059,7 +4352,7 @@ msgstr "Журналы почты"
 msgid "Detailed Email Log"
 msgstr "Подробный журнал почты"
 
-#: assets/languages/easy-wp-smtp-vue.php:672
+#: assets/languages/easy-wp-smtp-vue.php:678
 msgid "Copy input value"
 msgstr "Скопировать значение ввода"
 
@@ -2140,40 +4433,40 @@ msgstr "Похоже, мы не можем зарегистрировать ид
 msgid "It looks like we can't load oAuth redirect."
 msgstr "Похоже, что мы не можем загрузить перенаправление oAuth."
 
-#: assets/languages/easy-wp-smtp-vue.php:743
+#: assets/languages/easy-wp-smtp-vue.php:749
 msgid "There was an error while processing the authentication request. Please recheck your Client ID and Client Secret and try again."
 msgstr "При обработке запроса на аутентификацию произошла ошибка. Пожалуйста, перепроверьте ID клиента и Client Secret и повторите попытку."
 
 #. Translators: Email address.
-#: assets/languages/easy-wp-smtp-vue.php:694
+#: assets/languages/easy-wp-smtp-vue.php:700
 msgid "Please check the inbox of <b>%s</b> for a confirmation email."
 msgstr "Пожалуйста, проверьте входящие сообщения на почте <b>%s</b> для получения письма с подтверждением."
 
-#: assets/languages/easy-wp-smtp-vue.php:697
+#: assets/languages/easy-wp-smtp-vue.php:703
 msgid "Verify Email"
 msgstr "Подтвердить Email"
 
-#: assets/languages/easy-wp-smtp-vue.php:700
+#: assets/languages/easy-wp-smtp-vue.php:706
 msgid "No registered domains or emails."
 msgstr "Нет зарегистрированных доменов или электронных писем."
 
-#: assets/languages/easy-wp-smtp-vue.php:703
+#: assets/languages/easy-wp-smtp-vue.php:709
 msgid "You will not be able to send emails until you verify at least one domain or email address for the selected Amazon SES Region."
 msgstr "Вы не сможете отправлять электронные письма, пока не подтвердите хотя бы один домен или адрес электронной почты для выбранного региона Amazon SES."
 
-#: assets/languages/easy-wp-smtp-vue.php:712
+#: assets/languages/easy-wp-smtp-vue.php:718
 msgid "Here are the domains and email addresses that have been verified and can be used as the From Email."
 msgstr "Вот домены и адреса электронной почты, которые были проверены и могут быть использованы в качестве адреса отправителя."
 
-#: assets/languages/easy-wp-smtp-vue.php:715
+#: assets/languages/easy-wp-smtp-vue.php:721
 msgid "Verify SES Identity"
 msgstr "Проверить идентификацию SES"
 
-#: assets/languages/easy-wp-smtp-vue.php:687
+#: assets/languages/easy-wp-smtp-vue.php:693
 msgid "Enter the domain name to verify it on Amazon SES and generate the required DNS CNAME records."
 msgstr "Введите имя домена для его проверки в Amazon SES и создания необходимых DNS CNAME записей."
 
-#: assets/languages/easy-wp-smtp-vue.php:690
+#: assets/languages/easy-wp-smtp-vue.php:696
 msgid "Enter a valid email address. A verification email will be sent to the email address you entered."
 msgstr "Введите действительный адрес электронной почты. Письмо с подтверждением будет отправлено на указанный вами адрес электронной почты."
 
@@ -2201,31 +4494,31 @@ msgstr "Похоже, мы не можем получить информацию
 msgid "You appear to be offline. Plugin information not retrieved."
 msgstr "Похоже, что вы не в сети. Информация о плагине не получена."
 
-#: assets/languages/easy-wp-smtp-vue.php:251
+#: assets/languages/easy-wp-smtp-vue.php:257
 msgid "We're running some tests in the background to make sure everything is set up properly."
 msgstr "Мы проводим несколько тестов в фоновом режиме, чтобы убедиться, что все настроено правильно."
 
-#: assets/languages/easy-wp-smtp-vue.php:254
+#: assets/languages/easy-wp-smtp-vue.php:260
 msgid "Checking mailer configuration image"
 msgstr "Проверка изображения конфигурации почтовой программы"
 
-#: assets/languages/easy-wp-smtp-vue.php:242
+#: assets/languages/easy-wp-smtp-vue.php:248
 msgid "Configure Mailer Settings"
 msgstr "Настройка параметров почтовой программы"
 
-#: assets/languages/easy-wp-smtp-vue.php:505
+#: assets/languages/easy-wp-smtp-vue.php:512
 msgid "We're sorry things didn't go smoothly for you, and want to keep improving. Please let us know any specific parts of this process that you think could be better. We really appreciate any details you're willing to share!"
 msgstr "Мы сожалеем, что у вас не все прошло гладко, и хотим продолжать совершенствоваться. Пожалуйста, дайте нам знать, какие конкретные части этого процесса, по вашему мнению, могут быть улучшены. Мы очень ценим любые детали, которыми вы готовы поделиться!"
 
-#: assets/languages/easy-wp-smtp-vue.php:530
+#: assets/languages/easy-wp-smtp-vue.php:537
 msgid "Would you like to purchase the following features now?"
 msgstr "Хотели бы вы приобрести следующие функции сейчас?"
 
-#: assets/languages/easy-wp-smtp-vue.php:562
+#: assets/languages/easy-wp-smtp-vue.php:569
 msgid "Pro badge"
 msgstr "Профессиональный бейдж"
 
-#: assets/languages/easy-wp-smtp-vue.php:444
+#: assets/languages/easy-wp-smtp-vue.php:451
 msgid "License key input"
 msgstr "Ввод лицензионного ключа"
 
@@ -2329,32 +4622,32 @@ msgstr "Это письмо было автоматически сгенерир
 msgid "Want More Stats?"
 msgstr "Хотите больше статистики?"
 
-#: assets/languages/easy-wp-smtp-vue.php:395
+#: assets/languages/easy-wp-smtp-vue.php:402
 msgid "Amazon SES requires an SSL certificate, and so is not currently compatible with your site. Please contact your host to request a SSL certificate, or check out "
 msgstr "Amazon SES требует наличия SSL-сертификата и в настоящее время несовместим с вашим сайтом. Пожалуйста, свяжитесь с вашим хостинг-провайдером, чтобы запросить SSL-сертификат, или ознакомьтесь с "
 
-#: assets/languages/easy-wp-smtp-vue.php:401
+#: assets/languages/easy-wp-smtp-vue.php:408
 msgid "If you'd prefer not to set up SSL, or need an SMTP solution in the meantime, please go back and select a different mailer option."
 msgstr "Если вы предпочитаете не устанавливать SSL или нуждаетесь в SMTP-решении, вернитесь назад и выберите другой вариант почтовой программы."
 
-#: assets/languages/easy-wp-smtp-vue.php:419
+#: assets/languages/easy-wp-smtp-vue.php:426
 msgid "Outlook / 365 requires an SSL certificate, and so is not currently compatible with your site. Please contact your host to request a SSL certificate, or check out "
 msgstr "Outlook / 365 требует наличия SSL-сертификата и в настоящее время несовместим с вашим сайтом. Пожалуйста, свяжитесь с вашим хостинг-провайдером, чтобы запросить SSL-сертификат, или ознакомьтесь с "
 
 #. Translators: Link to the SendLayer API settings.
-#: assets/languages/easy-wp-smtp-vue.php:423
+#: assets/languages/easy-wp-smtp-vue.php:430
 msgid "%1$sFollow this link%2$s to get an API Key for SendLayer."
 msgstr "%1$sПерейдите по этой ссылке%2$s для получения API ключа SendLayer."
 
-#: assets/languages/easy-wp-smtp-vue.php:429
+#: assets/languages/easy-wp-smtp-vue.php:436
 msgid "Read how to set up SendLayer"
 msgstr "Прочтите, как настроить SendLayer."
 
-#: assets/languages/easy-wp-smtp-vue.php:426
+#: assets/languages/easy-wp-smtp-vue.php:433
 msgid "Get Started with SendLayer"
 msgstr "Начните работать с SendLayer"
 
-#: assets/languages/easy-wp-smtp-vue.php:341
+#: assets/languages/easy-wp-smtp-vue.php:347
 msgid "Configure Email Logs"
 msgstr "Настроить журналы электронной почты"
 
@@ -2367,7 +4660,7 @@ msgstr "Невозможно записать в каталог загрузки
 msgid "Sent"
 msgstr "Отправлено"
 
-#: assets/languages/easy-wp-smtp-vue.php:657 src/Admin/SetupWizard.php:495
+#: assets/languages/easy-wp-smtp-vue.php:664 src/Admin/SetupWizard.php:495
 msgid "Easy WP SMTP logo"
 msgstr "Логотип Easy WP SMTP"
 
@@ -2379,7 +4672,7 @@ msgstr "Откройте и отслеживайте клики"
 msgid "<strong>Easy WP SMTP plugin is disabled</strong> on your site until WordPress is updated to the required version."
 msgstr "<strong>Плагин Easy WP SMTP отключен</strong> на вашем сайте, пока WordPress не будет обновлен до необходимой версии."
 
-#: assets/languages/easy-wp-smtp-vue.php:441
+#: assets/languages/easy-wp-smtp-vue.php:448
 msgid "Paste your license key here"
 msgstr "Вставьте ваш лицензионный ключ сюда"
 
@@ -2414,7 +4707,7 @@ msgstr "Пожалуйста, введите свой лицензионный �
 msgid "Dismiss"
 msgstr "Закрыть"
 
-#: assets/languages/easy-wp-smtp-vue.php:447
+#: assets/languages/easy-wp-smtp-vue.php:454
 msgid "Verify License Key"
 msgstr "Проверить лицензионный ключ"
 
@@ -2436,161 +4729,161 @@ msgstr "Мы шаг за шагом проведем вас через наст�
 msgid "Select the mailer you would like to use to send emails. Need more information on our mailers? See our %1$scomplete mailer guide%2$s for additional details."
 msgstr "Выберите почтовую программу для отправки электронных писем. Подробнее о наших программах можно узнать в %1$sполном руководстве по почтовым программам%2$s."
 
-#: assets/languages/easy-wp-smtp-vue.php:159
+#: assets/languages/easy-wp-smtp-vue.php:157
 msgid "Your mailer is already configured in a Easy WP SMTP constant, so the options below have been disabled. To change your mailer, please edit or remove the <code>EasyWPSMTP_MAILER</code> constant in your <code>wp-config.php</code> file."
 msgstr "Ваша почтовая программа уже настроена на константу Easy WP SMTP, поэтому приведенные ниже опции отключены. Чтобы изменить почтовую программу, отредактируйте или удалите константу <code>EasyWPSMTP_MAILER</code> в файле <code>wp-config.php</code>."
 
-#: assets/languages/easy-wp-smtp-vue.php:165
+#: assets/languages/easy-wp-smtp-vue.php:163
 msgid " - Send your first 200 emails for free."
 msgstr " - Отправка первых 200 писем бесплатно."
 
-#: assets/languages/easy-wp-smtp-vue.php:245
+#: assets/languages/easy-wp-smtp-vue.php:251
 msgid "Fill out the required settings below to set up this mailer."
 msgstr "Для начала использования этой почтовой программы выполните требуемые ниже настройки."
 
-#: assets/languages/easy-wp-smtp-vue.php:257
+#: assets/languages/easy-wp-smtp-vue.php:263
 msgid "Help Us Improve Easy WP SMTP"
 msgstr "Помогите нам сделать Easy WP SMTP еще лучше"
 
-#: assets/languages/easy-wp-smtp-vue.php:260
+#: assets/languages/easy-wp-smtp-vue.php:266
 msgid "Enter your email address to receive helpful suggestions from Easy WP SMTP. We’ll help you optimize your email deliverability and grow your business."
 msgstr "Введите адрес электронной почты для получения полезных рекомендаций от Easy WP SMTP. Мы поможем вам с оптимизацией доставки электронной почты и развитием вашего бизнеса."
 
-#: assets/languages/easy-wp-smtp-vue.php:269
+#: assets/languages/easy-wp-smtp-vue.php:275
 msgid "Your email address is needed if you want to receive recommendations."
 msgstr "Если вы хотите получать рекомендации, нужно указать адрес электронной почты."
 
-#: assets/languages/easy-wp-smtp-vue.php:272
+#: assets/languages/easy-wp-smtp-vue.php:278
 msgid "Help make Easy WP SMTP better for everyone"
 msgstr "Помогите сделать Easy WP SMTP лучше для каждого пользователя"
 
-#: assets/languages/easy-wp-smtp-vue.php:278
+#: assets/languages/easy-wp-smtp-vue.php:284
 msgid "Allowing us to track usage data enables us to better help you because we know with which WordPress configurations, themes, and plugins to test."
 msgstr "Получив от вас доступ к данным об использовании, мы сможем принести вам больше пользы, зная, с какими конфигурациями, темами и плагинами WordPress нужно проводить тестирование."
 
-#: assets/languages/easy-wp-smtp-vue.php:287
+#: assets/languages/easy-wp-smtp-vue.php:293
 msgid "Get more value out of Easy WP SMTP! Select which of the following features you’d like to use, and we’ll enable them for you."
 msgstr "Извлекайте максимум пользы из Easy WP SMTP! Выберите, какие из следующих функций вам нужны, и мы включим их для вас."
 
-#: assets/languages/easy-wp-smtp-vue.php:293
+#: assets/languages/easy-wp-smtp-vue.php:299
 msgid "Send emails from your website successfully and reliably."
 msgstr "Отправляйте письма со своего сайта без сбоев и задержек."
 
-#: assets/languages/easy-wp-smtp-vue.php:299
+#: assets/languages/easy-wp-smtp-vue.php:305
 msgid "Monitor email delivery issues so you can easily resolve them."
 msgstr "Отслеживайте проблемы с доставкой электронной почты для их быстрого решения."
 
-#: assets/languages/easy-wp-smtp-vue.php:311
+#: assets/languages/easy-wp-smtp-vue.php:317
 msgid "Store information from all emails sent from your site."
 msgstr "Храните информацию из всех писем, отправляемых с вашего сайта."
 
-#: assets/languages/easy-wp-smtp-vue.php:323
+#: assets/languages/easy-wp-smtp-vue.php:329
 msgid "Receive a weekly email delivery report in your inbox."
 msgstr "Получайте на почту еженедельный отчет о доставке электронных писем."
 
-#: assets/languages/easy-wp-smtp-vue.php:326
+#: assets/languages/easy-wp-smtp-vue.php:332
 msgid "Whoops, looks like something isn’t configured quite right."
 msgstr "Похоже что-то настроено неправильно."
 
-#: assets/languages/easy-wp-smtp-vue.php:344
+#: assets/languages/easy-wp-smtp-vue.php:350
 msgid "You’ve chosen to enable email logging. Please select which additional email logging features you would like to use."
 msgstr "Вы решили включить ведение журнала электронной почты. Выберите, какие дополнительные функции регистрации писем в журнале вы хотели бы использовать."
 
-#: assets/languages/easy-wp-smtp-vue.php:347
+#: assets/languages/easy-wp-smtp-vue.php:353
 msgid "Store the content for all sent emails"
 msgstr "Хранить содержимое всех отправленных писем"
 
-#: assets/languages/easy-wp-smtp-vue.php:353
+#: assets/languages/easy-wp-smtp-vue.php:359
 msgid "Save file attachments sent from WordPress"
 msgstr "Сохраняйте прикрепленные файлы, отправленные из WordPress"
 
-#: assets/languages/easy-wp-smtp-vue.php:356
+#: assets/languages/easy-wp-smtp-vue.php:362
 msgid "When enabled, all sent attachments will be saved to your WordPress Uploads folder. For sites that send a high volume of unique large attachments, this option could result in a disk space issue."
 msgstr "Если эта опция включена, все отправленные вложения будут сохраняться в папку «Загрузки» WordPress. В случае с сайтами, которые отправляют много уникальных больших вложений, этот параметр может привести к нехватке места на диске."
 
-#: assets/languages/easy-wp-smtp-vue.php:359
+#: assets/languages/easy-wp-smtp-vue.php:365
 msgid "Track when an email is opened"
 msgstr "Отслеживайте открытие электронных писем"
 
-#: assets/languages/easy-wp-smtp-vue.php:362
+#: assets/languages/easy-wp-smtp-vue.php:368
 msgid "When enabled, the email log will note whether or not an email has been opened."
 msgstr "Если эта функция включена, в журнале электронной почты будет сохраняться информация о том, было ли открыто электронное письмо."
 
-#: assets/languages/easy-wp-smtp-vue.php:365
+#: assets/languages/easy-wp-smtp-vue.php:371
 msgid "Track when a link in an email is clicked"
 msgstr "Отслеживайте переход по ссылке в электронном письме"
 
-#: assets/languages/easy-wp-smtp-vue.php:368
+#: assets/languages/easy-wp-smtp-vue.php:374
 msgid "When enabled, the email log will note whether or not a link has been clicked in the specified email."
 msgstr "Если эта функция включена, в журнале электронной почты будет сохраняться информация о том, была ли нажата ссылка в указанном письме."
 
-#: assets/languages/easy-wp-smtp-vue.php:350
+#: assets/languages/easy-wp-smtp-vue.php:356
 msgid "Email content may include sensitive information, such as plain text passwords. For security purposes, consider carefully whether to enable this option. All email content will be stored in your site's database. To resend emails from our Email Log, this option must be enabled."
 msgstr "В электронных письмах может содержаться конфиденциальная информация, например незашифрованные пароли. В целях безопасности хорошо подумайте, следует ли включать эту опцию. Все содержимое электронной почты будет храниться в базе данных вашего сайта. Необходимо включить данную опцию, чтобы повторно отправлять письма из нашего журнала электронной почты."
 
-#: assets/languages/easy-wp-smtp-vue.php:482
+#: assets/languages/easy-wp-smtp-vue.php:489
 msgid "Congrats, you’ve successfully set up Easy WP SMTP."
 msgstr "Поздравляем, настройка Easy WP SMTP завершена."
 
 #. Translators: %1$s and %2$s are HTML bold tags; %3$s is a new line HTML tag;
 #. %4$s are 5 golden star icons in HTML.
-#: assets/languages/easy-wp-smtp-vue.php:496
+#: assets/languages/easy-wp-smtp-vue.php:503
 msgid "Help us spread the word %1$sby giving Easy WP SMTP a 5-star rating %3$s(%4$s) on WordPress.org%2$s. Thanks for your support and we look forward to bringing you more awesome features."
 msgstr "%1$sОцените Easy WP SMTP на 5 звезд %3$s(%4$s) на WordPress.org%2$s, чтобы помочь нашему плагину стать еще популярнее. Благодарим за вашу поддержку и с нетерпением ждем возможности предложить вам еще больше потрясающих функций."
 
-#: assets/languages/easy-wp-smtp-vue.php:508
+#: assets/languages/easy-wp-smtp-vue.php:515
 msgid "Yes, I give Easy WP SMTP permission to contact me for any follow up questions."
 msgstr "Да, я разрешаю Easy WP SMTP связываться со мной по любым дополнительным вопросам."
 
-#: assets/languages/easy-wp-smtp-vue.php:514
+#: assets/languages/easy-wp-smtp-vue.php:521
 msgid "How was your Easy WP SMTP setup experience?"
 msgstr "Как вы оцените свой опыт настройки Easy WP SMTP?"
 
-#: assets/languages/easy-wp-smtp-vue.php:520
+#: assets/languages/easy-wp-smtp-vue.php:527
 msgid "Enter your Easy WP SMTP License Key"
 msgstr "Введите лицензионный ключ Easy WP SMTP"
 
 #. Translators: %1$s and %2$s are bold tags.
-#: assets/languages/easy-wp-smtp-vue.php:524
+#: assets/languages/easy-wp-smtp-vue.php:531
 #: src/Admin/Pages/SettingsTab.php:152
 msgid "You're using Easy WP SMTP Lite - no license key required. Enjoy!"
 msgstr "Вы используете Easy WP SMTP Lite — лицензионный ключ не требуется. Наслаждайтесь!"
 
-#: assets/languages/easy-wp-smtp-vue.php:533
+#: assets/languages/easy-wp-smtp-vue.php:540
 msgid "These features are available as part of Easy WP SMTP Pro plan."
 msgstr "Эти функции доступны как часть плана Easy WP SMTP Pro."
 
 #. Translators: Link to the EasyWPSMTP.com pricing page.
-#: assets/languages/easy-wp-smtp-vue.php:543
+#: assets/languages/easy-wp-smtp-vue.php:550
 msgid "To unlock the following features, %1$sUpgrade to Pro%2$s and enter your license key below."
 msgstr "Чтобы разблокировать следующие функции, %1$sперейдите на версию Pro%2$s и введите ниже свой лицензионный ключ."
 
 #. Translators: bold HTML tags.
-#: assets/languages/easy-wp-smtp-vue.php:550
+#: assets/languages/easy-wp-smtp-vue.php:557
 msgid "Already purchased %1$sEasy WP SMTP Pro%2$s? Enter your license key below!"
 msgstr "Уже приобрели %1$sEasy WP SMTP Pro%2$s? Введите ниже лицензионный ключ!"
 
-#: assets/languages/easy-wp-smtp-vue.php:553
+#: assets/languages/easy-wp-smtp-vue.php:560
 msgid "Add your license key here to access plugin updates and support."
 msgstr "Добавьте сюда лицензионный ключ, чтобы получить доступ к обновлениям и поддержке плагина."
 
-#: assets/languages/easy-wp-smtp-vue.php:669
+#: assets/languages/easy-wp-smtp-vue.php:675
 msgid "This setting is already configured with the Easy WP SMTP constant. To change it, please edit or remove the <code></code> constant in your <code>wp-config.php</code> file."
 msgstr "Этот параметр уже настроен с помощью константы Easy WP SMTP. Чтобы изменить его, отредактируйте или удалите константу <code></code> в файле <code>wp-config.php</code>."
 
-#: assets/languages/easy-wp-smtp-vue.php:737 src/Admin/Area.php:218
+#: assets/languages/easy-wp-smtp-vue.php:743 src/Admin/Area.php:218
 msgid "There was an error while processing the authentication request. The state key is invalid. Please try again."
 msgstr "Произошла ошибка при обработке запроса аутентификации. Ключ состояния недействителен. Попробуйте еще раз."
 
-#: assets/languages/easy-wp-smtp-vue.php:746
+#: assets/languages/easy-wp-smtp-vue.php:752
 msgid "There was an error while processing the authentication request. The nonce is invalid. Please try again."
 msgstr "Произошла ошибка при обработке запроса аутентификации. Недействительный одноразовый номер. Попробуйте еще раз."
 
-#: assets/languages/easy-wp-smtp-vue.php:749
+#: assets/languages/easy-wp-smtp-vue.php:755
 msgid "There was an error while processing the authentication request. The authorization code is missing. Please try again."
 msgstr "Произошла ошибка при обработке запроса аутентификации. Код авторизации отсутствует. Попробуйте еще раз."
 
-#: assets/languages/easy-wp-smtp-vue.php:774
+#: assets/languages/easy-wp-smtp-vue.php:780
 msgid "Remove OAuth Connection"
 msgstr "Удалить подключение к протоколу OAuth"
 
@@ -2875,7 +5168,7 @@ msgstr "Печать или сохранение журналов электро
 msgid "Force From Name"
 msgstr "Принудительно использовать имя отправителя"
 
-#: assets/languages/easy-wp-smtp-vue.php:194
+#: assets/languages/easy-wp-smtp-vue.php:195
 #: src/Admin/Pages/SmartRoutingTab.php:187
 #: src/Admin/Pages/SmartRoutingTab.php:217
 msgid "From Email"
@@ -2906,7 +5199,7 @@ msgstr "Отчеты об электронной почте"
 msgid "Weekly Email Report"
 msgstr "Еженедельный отчет об электронной почте"
 
-#: assets/languages/easy-wp-smtp-vue.php:314
+#: assets/languages/easy-wp-smtp-vue.php:320
 msgid "Complete Email Reports"
 msgstr "Полные отчеты об электронной почте"
 
@@ -2928,7 +5221,7 @@ msgid "Hi there,"
 msgstr "Здравствуйте!"
 
 #. Translators: Link to the Elastic Email API settings.
-#: assets/languages/easy-wp-smtp-vue.php:860
+#: assets/languages/easy-wp-smtp-vue.php:866
 msgid "%1$sFollow this link%2$s to get an API Key for Elastic Email."
 msgstr "%1$sПерейдите по этой ссылке%2$s для получения ключа API для Elastic Email."
 
@@ -2976,26 +5269,26 @@ msgstr "Ядро WP"
 msgid "%1$s \\a\\t %2$s"
 msgstr "%1$s \\a\\t %2$s"
 
-#: src/Providers/SMTPcom/Options.php:150
+#: src/Providers/SMTPcom/Options.php:164
 msgid "Get Sender Name"
 msgstr "Получить имя отправителя"
 
-#: assets/languages/easy-wp-smtp-vue.php:459
-#: src/Providers/SMTPcom/Options.php:132
+#: assets/languages/easy-wp-smtp-vue.php:466
+#: src/Providers/SMTPcom/Options.php:146
 msgid "Sender Name"
 msgstr "Имя отправителя"
 
 #. translators: %s - API key link.
-#: src/Providers/SMTPcom/Options.php:119
+#: src/Providers/SMTPcom/Options.php:133
 msgid "Follow this link to get an API Key from SMTP.com: %s."
 msgstr "Перейдите по этой ссылке, чтобы получить ключ API с SMTP.com: %s."
 
-#: src/Providers/SMTPcom/Options.php:71
+#: src/Providers/SMTPcom/Options.php:84
 msgid "SMTP.com"
 msgstr "SMTP.com"
 
-#: assets/languages/easy-wp-smtp-vue.php:479
-#: src/Providers/SMTPcom/Options.php:64
+#: assets/languages/easy-wp-smtp-vue.php:486
+#: src/Providers/SMTPcom/Options.php:77
 msgid "We believe in full transparency. The SMTP.com links above are tracking links as part of our partnership with SMTP (j2 Global). We can recommend just about any SMTP service, but we only recommend products that we believe will add value to our users."
 msgstr "Мы верим в полную прозрачность. Приведенные выше ссылки SMTP.com являются ссылками для отслеживания в рамках нашего партнерства с SMTP (j2 Global). Мы можем порекомендовать практически любой SMTP-сервис, но мы рекомендуем только те продукты, которые, по нашему мнению, принесут пользу нашим пользователям."
 
@@ -3026,7 +5319,7 @@ msgstr "<p>Выбрав опцию \"Другой SMTP\", вы можете по
 #: src/Providers/MailerSend/Options.php:117
 #: src/Providers/Mandrill/Options.php:118
 #: src/Providers/Sendlayer/Options.php:215
-#: src/Providers/SMTPcom/Options.php:121
+#: src/Providers/SMTPcom/Options.php:135
 #: src/Providers/SparkPost/Options.php:117
 msgid "Get API Key"
 msgstr "Получить ключ API"
@@ -3046,34 +5339,34 @@ msgstr "SendLayer"
 msgid "API Key:"
 msgstr "Ключ API:"
 
-#: assets/languages/easy-wp-smtp-vue.php:224
+#: assets/languages/easy-wp-smtp-vue.php:230
 #: src/Providers/Sendgrid/Options.php:115
-#: src/Providers/Sendinblue/Options.php:138
+#: src/Providers/Sendinblue/Options.php:152
 msgid "Sending Domain"
 msgstr "Домен отправителя"
 
-#: src/Providers/Sendinblue/Options.php:127
+#: src/Providers/Sendinblue/Options.php:141
 msgid "Get v3 API Key"
 msgstr "Получить ключ API v.3"
 
 #. translators: %s - link to get an API Key.
-#: src/Providers/Sendinblue/Options.php:125
+#: src/Providers/Sendinblue/Options.php:139
 msgid "Follow this link to get an API Key: %s."
 msgstr "Перейдите по этой ссылке, чтобы получить ключ API: %s."
 
-#: assets/languages/easy-wp-smtp-vue.php:221
+#: assets/languages/easy-wp-smtp-vue.php:227
 #: src/Providers/ElasticEmail/Options.php:93
 #: src/Providers/MailerSend/Options.php:88 src/Providers/Mailjet/Options.php:92
 #: src/Providers/Mandrill/Options.php:89 src/Providers/Resend/Options.php:94
 #: src/Providers/Sendgrid/Options.php:67
-#: src/Providers/Sendinblue/Options.php:98
+#: src/Providers/Sendinblue/Options.php:112
 #: src/Providers/Sendlayer/Options.php:181 src/Providers/SMTP2GO/Options.php:93
-#: src/Providers/SMTPcom/Options.php:93 src/Providers/SparkPost/Options.php:85
+#: src/Providers/SMTPcom/Options.php:107 src/Providers/SparkPost/Options.php:85
 msgid "API Key"
 msgstr "Ключ API"
 
-#: assets/languages/easy-wp-smtp-vue.php:476
-#: src/Providers/Sendinblue/Options.php:56 src/Providers/SMTPcom/Options.php:62
+#: assets/languages/easy-wp-smtp-vue.php:483
+#: src/Providers/Sendinblue/Options.php:69 src/Providers/SMTPcom/Options.php:75
 msgid "Transparency and Disclosure"
 msgstr "Прозрачность и раскрытие информации"
 
@@ -3105,13 +5398,13 @@ msgstr "Если ваш SMTP-провайдер предлагает SSL и TLS-
 msgid "Your mail server's address."
 msgstr "Адрес вашего почтового сервера."
 
-#: assets/languages/easy-wp-smtp-vue.php:651
+#: assets/languages/easy-wp-smtp-vue.php:658
 #: src/Providers/Mailgun/Options.php:143
 #: src/Providers/SparkPost/Options.php:140
 msgid "US"
 msgstr "US"
 
-#: assets/languages/easy-wp-smtp-vue.php:377
+#: assets/languages/easy-wp-smtp-vue.php:383
 #: src/Providers/Mailgun/Options.php:131
 #: src/Providers/SparkPost/Options.php:128
 msgid "Region"
@@ -3164,7 +5457,7 @@ msgstr "Произошла ошибка!"
 msgid "OK"
 msgstr "OK"
 
-#: assets/languages/easy-wp-smtp-vue.php:664
+#: assets/languages/easy-wp-smtp-vue.php:671
 #: src/Admin/ConnectionSettings.php:147
 msgid "Recommended"
 msgstr "Рекомендуемые"
@@ -3240,7 +5533,7 @@ msgstr "Похоже, что плагин \"%s\" перезаписывает ф
 msgid "Easy WP SMTP has detected incorrect \"wp_mail\" function location. Usually, this means that emails will not be sent successfully!"
 msgstr "Easy WP SMTP обнаружил неправильное расположение функции \"wp_mail\". Обычно это означает, что электронные письма не будут отправлены успешно!"
 
-#: assets/languages/easy-wp-smtp-vue.php:795 src/Core.php:981
+#: assets/languages/easy-wp-smtp-vue.php:801 src/Core.php:981
 msgid "Loading"
 msgstr "Загрузка"
 
@@ -3292,11 +5585,6 @@ msgstr "Ошибка API SMTP.com."
 msgid "Complete the steps in section \"2. Verify Your Domain\"."
 msgstr "Выполните действия, описанные в разделе \"2. Подтвердите свой домен\"."
 
-#. translators: %s - Mailgun documentation URL.
-#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1066
-msgid "Go to our how-to guide for setting up <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Mailgun with Easy WP SMTP</a>."
-msgstr "Перейдите к нашему руководству по настройке <a href=\"%s\" target=\"_blank\" rel=\"no opener no referrer\">Mailgun с помощью Easy WP SMTP</a>."
-
 #: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1049
 msgid "Verify your domain Region is correct."
 msgstr "Убедитесь, что регион вашего домена указан правильно."
@@ -3327,7 +5615,7 @@ msgstr "Убедитесь, что SSL-сертификат хоста дейс�
 msgid "Misconfigured server certificate."
 msgstr "Неправильно настроенный сертификат сервера."
 
-#: assets/languages/easy-wp-smtp-vue.php:592
+#: assets/languages/easy-wp-smtp-vue.php:599
 msgid "Enable Authentication"
 msgstr "Включить проверку подлинности"
 
@@ -3579,7 +5867,7 @@ msgstr "Сведения о событии отладки"
 msgid "Debug"
 msgstr "Отладка"
 
-#: assets/languages/easy-wp-smtp-vue.php:976 src/Admin/Area.php:510
+#: assets/languages/easy-wp-smtp-vue.php:982 src/Admin/Area.php:510
 #: src/Admin/Area.php:523 src/Admin/DebugEvents/Event.php:184
 #: src/Admin/EmailSendingErrors/EmailSendingErrors.php:308
 msgid "Error"
@@ -3632,7 +5920,7 @@ msgstr "Показать"
 msgid "Advanced Settings"
 msgstr "Расширенные настройки"
 
-#: assets/languages/easy-wp-smtp-vue.php:212
+#: assets/languages/easy-wp-smtp-vue.php:217
 #: src/Admin/ConnectionSettings.php:232
 #: src/Providers/Sendlayer/QuickConnect.php:762
 msgid "The email address that emails are sent from."
@@ -3654,7 +5942,7 @@ msgstr "Прочие SMTP"
 msgid "Misc"
 msgstr "Разное"
 
-#: assets/languages/easy-wp-smtp-vue.php:633
+#: assets/languages/easy-wp-smtp-vue.php:640
 #: src/Providers/Mailgun/Options.php:106
 msgid "Domain Name"
 msgstr "Имя домена"
@@ -3681,7 +5969,7 @@ msgstr "Получите доменное имя"
 msgid "HTML"
 msgstr "HTML"
 
-#: assets/languages/easy-wp-smtp-vue.php:654
+#: assets/languages/easy-wp-smtp-vue.php:661
 #: src/Providers/Mailgun/Options.php:154
 #: src/Providers/SparkPost/Options.php:151
 msgid "EU"
@@ -3705,7 +5993,7 @@ msgstr "<a href=\"%s\" rel=\"\" target=\"_blank\">Больше информац�
 msgid "Test email to %s"
 msgstr "Проверка почты на %s"
 
-#: assets/languages/easy-wp-smtp-vue.php:580
+#: assets/languages/easy-wp-smtp-vue.php:587
 #: src/Providers/OptionsAbstract.php:371
 msgid "Auto TLS"
 msgstr "Аuto TLS"
@@ -3742,7 +6030,7 @@ msgstr "Вкл"
 msgid "Off"
 msgstr "Откл"
 
-#: assets/languages/easy-wp-smtp-vue.php:586
+#: assets/languages/easy-wp-smtp-vue.php:593
 #: src/Providers/OptionsAbstract.php:385
 msgid "By default, TLS encryption is automatically used if the server supports it (recommended). In some cases, due to server misconfigurations, this can cause issues and may need to be disabled."
 msgstr "По умолчанию шифрование TLS используется автоматически, если сервер его поддерживает (рекомендуется). В некоторых случаях из-за неправильной конфигурации сервера это может вызвать проблемы и, возможно, потребуется отключить."
@@ -3819,7 +6107,7 @@ msgid "The value of this field was set using a constant %1$s most likely inside 
 msgstr "Значение этого поля было задано с помощью константы %1$s, скорее всего, внутри %2$s вашей установки WordPress."
 
 #. translators: %s - Channel/Sender Name link for smtp.com documentation.
-#: src/Providers/SMTPcom/Options.php:148
+#: src/Providers/SMTPcom/Options.php:162
 msgid "Follow this link to get a Sender Name from SMTP.com: %s."
 msgstr "Перейдите по этой ссылке, чтобы получить имя отправителя от SMTP.com: %s."
 
@@ -3836,7 +6124,7 @@ msgstr "Значок предупреждения"
 msgid "%s requires an SSL certificate, and so is not currently compatible with your site. Please contact your host to request a SSL certificate, or check out <a href=\"https://www.wpbeginner.com/wp-tutorials/how-to-add-ssl-and-https-in-wordpress/\" target=\"_blank\">WPBeginner's tutorial on how to set up SSL</a>."
 msgstr "%s требует наличия SSL-сертификата и поэтому в настоящее время не совместим с вашим сайтом. Пожалуйста, свяжитесь с вашим хостинг-провайдером, чтобы запросить SSL-сертификат, или изучите <a href=\"https://www.wpbeginner.com/wp-tutorials/how-to-add-ssl-and-https-in-wordpress/\" target=\"_blank\">руководство Wpbeginner's о том, как настроить SSL</a>."
 
-#: assets/languages/easy-wp-smtp-vue.php:721
+#: assets/languages/easy-wp-smtp-vue.php:727
 #: src/Admin/DebugEvents/Table.php:169
 msgid "Name"
 msgstr "Имя"
@@ -3866,7 +6154,7 @@ msgid "on %s"
 msgstr "от %s"
 
 #. translators: %s - URL to Brevo documentation on easywpsmtp.com
-#: src/Providers/Sendinblue/Options.php:151
+#: src/Providers/Sendinblue/Options.php:165
 msgid "Please input the sending domain/subdomain you configured in your Brevo (formerly Sendinblue) dashboard. More information can be found in our <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Brevo documentation</a>."
 msgstr "Пожалуйста, введите домен/субдомен отправки, который вы настроили в панели инструментов Brevo (ранее Sendinblue). Дополнительную информацию можно найти в нашей <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">документации Brevo</a>."
 
@@ -3875,7 +6163,7 @@ msgstr "Пожалуйста, введите домен/субдомен отп�
 msgid "<p>To get started, <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">see our documentation for the Brevo mailer</a>.</p>"
 msgstr "<p>Для начала <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">ознакомьтесь с нашей документацией по почтовой программе Brevo</a>.</p>"
 
-#: src/Providers/Sendinblue/Options.php:58
+#: src/Providers/Sendinblue/Options.php:71
 msgid "For full transparency, we want you to know that the Brevo (formerly Sendinblue) links above are tracking links as part of our partnership with Brevo. Although we can choose to recommend any SMTP service, we only partner with products we believe will provide value to our users."
 msgstr "Для полной прозрачности мы хотим, чтобы вы знали, что приведенные выше ссылки Brevo (ранее Sendinblue) являются ссылками для отслеживания в рамках нашего партнерства с Brevo. Хотя мы можем порекомендовать любую службу SMTP, мы сотрудничаем только с продуктами, которые, по нашему мнению, будут полезны для наших пользователей."
 
@@ -3896,7 +6184,7 @@ msgstr "Информационное уведомление по этому по
 msgid "Notifications"
 msgstr "Оповещения"
 
-#: assets/languages/easy-wp-smtp-vue.php:1005
+#: assets/languages/easy-wp-smtp-vue.php:1011
 #: src/Admin/ConnectionSettings.php:185
 #: src/Admin/EmailSendingErrors/EmailSendingErrors.php:329
 msgid "Dismiss this notice"
@@ -3927,22 +6215,22 @@ msgstr "Убедитесь, что вы ввели точное имя отпр�
 msgid "Easy WP SMTP settings will be used only if the site is running on following domain(s):"
 msgstr "Настройки Easy WP SMTP будут использоваться только в том случае, если сайт запущен на следующих доменах:"
 
-#: assets/languages/easy-wp-smtp-vue.php:208
+#: assets/languages/easy-wp-smtp-vue.php:212
 #: src/Admin/ConnectionSettings.php:295
 msgid "The name that emails are sent from."
 msgstr "Имя, от которого отправляются электронные письма."
 
-#: assets/languages/easy-wp-smtp-vue.php:386
+#: assets/languages/easy-wp-smtp-vue.php:392
 #: src/Admin/ConnectionSettings.php:319
 msgid "If enabled, your specified From Name will be used for all outgoing emails, regardless of values set by other plugins."
 msgstr "Если опция включена, указанное вами имя отправителя будет использоваться для всех исходящих электронных писем, независимо от значений, установленных другими плагинами."
 
-#: assets/languages/easy-wp-smtp-vue.php:389
+#: assets/languages/easy-wp-smtp-vue.php:396
 #: src/Admin/ConnectionSettings.php:255
 msgid "If enabled, your specified From Email Address will be used for all outgoing emails, regardless of values set by other plugins."
 msgstr "Если опция включена, указанный вами адрес отправителя будет использоваться для всех исходящих писем, независимо от значений, установленных другими плагинами."
 
-#: assets/languages/easy-wp-smtp-vue.php:198
+#: assets/languages/easy-wp-smtp-vue.php:200
 #: src/Admin/ConnectionSettings.php:250
 msgid "Force From Email"
 msgstr "Принудительно использовать адрес отправителя"
@@ -4019,6 +6307,61 @@ msgid_plural "%d Days"
 msgstr[0] "%d день"
 msgstr[1] "%d дня"
 msgstr[2] "%d дней"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:646
+msgid "Copy error log"
+msgstr "Копировать журнал ошибок"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1401
+msgid "Contact your web hosting provider and ask them to verify your server can make outside connections, and whether a firewall or security policy may be blocking them. Many shared hosts block certain ports. <strong>Note: this is the most common cause of this issue.</strong>"
+msgstr "Обратитесь к хостинг-провайдеру и попросите проверить, может ли ваш сервер устанавливать внешние соединения и не блокирует ли их межсетевой экран или политика безопасности. Многие провайдеры виртуального хостинга блокируют определенные порты. <strong>Примечание: это самая частая причина данной проблемы.</strong>"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1394
+msgid "Your plugin settings are incorrect (wrong SMTP settings, invalid Mailer configuration, etc.)."
+msgstr "Настройки плагина неверны (ошибка в настройках SMTP, конфигурации почтовой службы и т. д.)."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1338
+msgid "PCRE library issue."
+msgstr "Проблема с библиотекой PCRE."
+
+#. translators: %s - Mailgun documentation URL.
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1066
+msgid "Go to our how-to guide for setting up <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Mailgun with Easy WP SMTP</a>."
+msgstr "Перейдите к нашему руководству по настройке <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Mailgun с помощью Easy WP SMTP</a>."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1006
+msgid "Check the inbox you used to create your Mailgun account and click the activation link in the email from Mailgun."
+msgstr "Проверьте почтовый ящик, который вы использовали для создания учетной записи Mailgun, и щелкните ссылку активации в электронном письме от Mailgun."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:979
+msgid "Your SMTP settings are incorrect (wrong port, security setting, or host)."
+msgstr "Неверные настройки SMTP (неправильный порт, настройки безопасности или хост)."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:938
+msgid "Enter the correct SMTP Username (usually an email address) and Password in the appropriate fields."
+msgstr "Введите правильное имя пользователя SMTP (обычно адрес электронной почты) и пароль в соответствующие поля."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:855
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:936
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:1091
+msgid "Go to the Easy WP SMTP plugin Settings page."
+msgstr "Перейдите на страницу «Настройки» плагина Easy WP SMTP."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:922
+msgid "Verify with them that your SMTP account is in good standing and has not been flagged."
+msgstr "Уточните у SMTP-провайдера, нет ли ограничений или блокировок у вашей учетной записи."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:986
+msgid "Contact your web hosting provider and ask them to verify your server can connect to your SMTP host on the configured port and encryption, and whether a firewall or security policy may be blocking the connection. Many shared hosts block certain ports. <strong>Note: this is the most common cause of this issue.</strong>"
+msgstr "Обратитесь к хостинг-провайдеру и попросите проверить, может ли ваш сервер подключаться к SMTP-серверу с указанными портом и типом шифрования и не блокирует ли соединение межсетевой экран или политика безопасности. Многие провайдеры виртуального хостинга блокируют определенные порты. <strong>Примечание: это самая частая причина данной проблемы.</strong>"
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:921
+msgid "Contact your SMTP host to ask about sending and rate limits."
+msgstr "Обратитесь к SMTP-провайдеру и уточните лимиты на количество и частоту отправки писем."
+
+#: src/Admin/EmailSendingErrors/EmailSendingErrors.php:889
+msgid "Triple-check your SMTP settings including host address, email, and password. If you have recently reset your password you will need to update the settings."
+msgstr "Внимательно проверьте настройки SMTP, включая адрес сервера, адрес электронной почты и пароль. Если вы недавно сбросили пароль, обновите его в настройках."
 
 #: inc/deprecated/class-easywpsmtp-admin.php:391
 msgid "debug log is reset when the plugin is activated, deactivated or updated."
@@ -4420,7 +6763,7 @@ msgstr "Настройки"
 msgid "Settings saved."
 msgstr "Настройки сохранены."
 
-#: assets/languages/easy-wp-smtp-vue.php:607
+#: assets/languages/easy-wp-smtp-vue.php:614
 #: src/Providers/OptionsAbstract.php:331
 msgid "SSL"
 msgstr "SSL"
@@ -4474,7 +6817,7 @@ msgstr "Ваш почтовый сервер"
 msgid "Type of Encryption"
 msgstr "Тип шифрования"
 
-#: assets/languages/easy-wp-smtp-vue.php:610
+#: assets/languages/easy-wp-smtp-vue.php:617
 #: src/Providers/OptionsAbstract.php:341
 msgid "TLS"
 msgstr "TLS"
@@ -4492,7 +6835,7 @@ msgstr "Аутентификация SMTP"
 msgid "This options should always be checked 'Yes'"
 msgstr "Значение этого параметра всегда должно быть 'Да'"
 
-#: assets/languages/easy-wp-smtp-vue.php:595
+#: assets/languages/easy-wp-smtp-vue.php:602
 #: inc/deprecated/class-easywpsmtp-admin.php:317
 #: src/Providers/OptionsAbstract.php:415
 msgid "SMTP Username"
@@ -4502,7 +6845,7 @@ msgstr "Имя пользователя SMTP"
 msgid "The username to login to your mail server"
 msgstr "Имя пользователя для входа на почтовый сервер"
 
-#: assets/languages/easy-wp-smtp-vue.php:598
+#: assets/languages/easy-wp-smtp-vue.php:605
 #: inc/deprecated/class-easywpsmtp-admin.php:324
 #: src/Providers/OptionsAbstract.php:432
 msgid "SMTP Password"
@@ -4531,19 +6874,19 @@ msgstr "Отправить тестовый e-mail"
 msgid "General Settings"
 msgstr "Общие настройки"
 
-#: assets/languages/easy-wp-smtp-vue.php:571
+#: assets/languages/easy-wp-smtp-vue.php:578
 #: inc/deprecated/class-easywpsmtp-admin.php:261
 #: src/Providers/OptionsAbstract.php:293
 msgid "SMTP Host"
 msgstr "SMTP сервер"
 
-#: assets/languages/easy-wp-smtp-vue.php:577
+#: assets/languages/easy-wp-smtp-vue.php:584
 #: inc/deprecated/class-easywpsmtp-admin.php:292
 #: src/Providers/OptionsAbstract.php:354
 msgid "SMTP Port"
 msgstr "SMTP порт"
 
-#: assets/languages/easy-wp-smtp-vue.php:604
+#: assets/languages/easy-wp-smtp-vue.php:611
 #: inc/deprecated/class-easywpsmtp-admin.php:275
 #: src/Admin/Pages/SettingsTab.php:443 src/Providers/OptionsAbstract.php:321
 msgid "None"
@@ -4553,7 +6896,7 @@ msgstr "Отсутствует"
 msgid "For most servers SSL/TLS is the recommended option"
 msgstr "Для большинства серверов SSL/TLS является рекомендуемой опцией"
 
-#: assets/languages/easy-wp-smtp-vue.php:186
+#: assets/languages/easy-wp-smtp-vue.php:185
 #: inc/deprecated/class-easywpsmtp-admin.php:227
 #: src/Admin/ConnectionSettings.php:282 src/Admin/Pages/ExportTab.php:207
 msgid "From Name"

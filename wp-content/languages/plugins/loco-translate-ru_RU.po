@@ -2,14 +2,22 @@
 # This file is distributed under the same license as the Plugins - Loco Translate - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-06-27 11:43:45+0000\n"
+"PO-Revision-Date: 2026-08-02 05:53:02+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);\n"
-"X-Generator: GlotPress/4.0.3\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: ru\n"
 "Project-Id-Version: Plugins - Loco Translate - Stable (latest release)\n"
+
+#: tpl/admin/config/settings.php:261
+msgid "Roles marked † have low privileges, and may be assigned to untrusted site users."
+msgstr "Роли, помеченные знаком †, имеют ограниченные права и могут назначаться пользователям сайта, не вызывающим доверия."
+
+#: tpl/admin/config/settings.php:257
+msgid "All users with the selected roles will be able to create and update translation files in any writeable location."
+msgstr "Все пользователи с указанными ролями смогут создавать и обновлять файлы перевода в любом месте, доступном для записи."
 
 #: tpl/admin/file/info.php:98
 msgid "Write protected directory"
@@ -19,15 +27,11 @@ msgstr "Каталог с защитой от записи"
 msgid "Write access denied"
 msgstr "Запись запрещена"
 
-#: tpl/admin/config/settings.php:217
+#: tpl/admin/config/settings.php:223
 msgid "Restricted writeable directories"
 msgstr "Каталоги с ограничением на запись"
 
-#: src/fs/FileWriter.php:309
-msgid "File modification disallowed by the plugin settings"
-msgstr "Изменение файла запрещено настройками плагина"
-
-#: tpl/admin/config/apis.php:165
+#: tpl/admin/config/apis.php:158
 msgid "All users granted access to this plugin can use your keys, and some APIs are called directly from the browser"
 msgstr "Все пользователи с доступом к данному плагину могут использовать ваши ключи, а некоторые API вызываются непосредственно из браузера"
 
@@ -52,7 +56,7 @@ msgid "No API key"
 msgstr "API-ключ отсутствует"
 
 #. translators: %s will be replaced with a PO file name
-#: src/admin/init/InitPoController.php:385
+#: src/admin/init/InitPoController.php:396
 msgid "Copy %s instead"
 msgstr "Вместо этого скопируйте %s"
 
@@ -60,15 +64,15 @@ msgstr "Вместо этого скопируйте %s"
 msgid "You can copy an existing PO file (recommended), or extract directly from source (advanced)"
 msgstr "Вы можете скопировать существующий PO-файл (рекомендуется) или извлечь его непосредственно из источника (дополнительно)"
 
-#: src/admin/init/InitPoController.php:396
+#: src/admin/init/InitPoController.php:407
 msgid "You're creating translations from a POT file"
 msgstr "Вы создаете переводы из POT-файла"
 
-#: src/admin/init/InitPoController.php:237
+#: src/admin/init/InitPoController.php:248
 msgid "Copy PO file"
 msgstr "Копировать PO-файл"
 
-#: src/admin/DebugController.php:929
+#: src/admin/DebugController.php:941
 msgid "String debugger"
 msgstr "Строковый отладчик"
 
@@ -76,7 +80,7 @@ msgstr "Строковый отладчик"
 msgid "System"
 msgstr "Система"
 
-#: src/admin/bundle/ViewController.php:152
+#: src/admin/bundle/ViewController.php:154
 msgid "Custom translations may not work without System translations installed"
 msgstr "Пользовательские переводы могут не работать без установленных системных переводов"
 
@@ -117,48 +121,48 @@ msgid "No formatting errors detected"
 msgstr "Ошибок форматирования не обнаружено"
 
 #. Translators: Button that validates current translation formatting
-#: src/admin/file/EditController.php:224
+#: src/admin/file/EditController.php:227
 msgctxt "Editor"
 msgid "Check"
 msgstr "Галочка"
 
 #. translators: %u is a number of files which were successfully deleted
-#: src/admin/file/DeleteController.php:59
+#: src/admin/file/DeleteController.php:60
 msgid "%u file deleted"
 msgid_plural "%u files deleted"
 msgstr[0] "Удалён %u файл"
 msgstr[1] "Удалено %u файла"
 msgstr[2] "Удалено %u файлов"
 
-#: src/admin/bundle/SetupController.php:253
+#: src/admin/bundle/SetupController.php:266
 msgid "This bundle doesn't declare a domain path. Add one via the Advanced tab if needed"
 msgstr "В этом пакете не объявлен путь к домену. При необходимости добавьте его на вкладке \"Расширенные\""
 
-#: src/admin/bundle/SetupController.php:250
+#: src/admin/bundle/SetupController.php:263
 msgid "The default \"languages\" domain path has been detected"
 msgstr "Обнаружен путь к домену \"languages\" по умолчанию."
 
 #. Translators: %s will be replaced with a relative path like "/languages"
-#: src/admin/bundle/SetupController.php:245
+#: src/admin/bundle/SetupController.php:258
 msgid "The domain path is declared by the author as \"%s\""
 msgstr "Путь к домену объявлен автором как \"%s\""
 
-#: src/admin/bundle/SetupController.php:239
+#: src/admin/bundle/SetupController.php:252
 msgid "This bundle does't declare a text domain; try configuring it in the Advanced tab"
 msgstr "Этот пакет не объявляет текстовый домен; попробуйте настроить ее во вкладке \"Расширенные\""
 
-#: src/admin/bundle/SetupController.php:235
+#: src/admin/bundle/SetupController.php:248
 msgid "This text domain is not in Loco Translate's bundle configuration"
 msgstr "Этот текстовый домен отсутствует в конфигурации пакета Loco Translate"
 
 #. Translators: This warning is shown when a text domain has defaulted to same
 #. as the folder name (or slug)
-#: src/admin/bundle/SetupController.php:229
+#: src/admin/bundle/SetupController.php:242
 msgid "This plugin doesn't declare a text domain. It's assumed to be the same as the slug, but this could be wrong"
 msgstr "Этот плагин не объявляет текстовый домен. Возможно он совпадает с его ярлыком (slug), но это может быть неверно"
 
 #. Translators: %s will be replaced with a text domain, e.g. "loco-translate"
-#: src/admin/bundle/SetupController.php:222
+#: src/admin/bundle/SetupController.php:235
 msgid "WordPress says the primary text domain is \"%s\""
 msgstr "WordPress сообщает, что основной текстовый домен \"%s\""
 
@@ -228,7 +232,7 @@ msgstr[1] "%s строки"
 msgstr[2] "%s строк"
 
 #. translators: %s is the quantity of files which were successfully moved
-#: src/admin/file/MoveController.php:87
+#: src/admin/file/MoveController.php:102
 msgid "%s file moved"
 msgid_plural "%s files moved"
 msgstr[0] "Перемещён %s файл"
@@ -252,18 +256,9 @@ msgstr "PO-файл сохранен, MO/JSON файлы скомпилиров�
 msgid "JSON compilation failed for %s"
 msgstr "Компиляция JSON для %s не удалась"
 
-#: tpl/admin/config/version.php:74
-msgid "Update Now"
-msgstr "Обновить сейчас"
-
-#. translators: Where %s is the full version number of WordPress
-#: tpl/admin/config/version.php:68
-msgid "WordPress %s"
-msgstr "WordPress %s"
-
 #. translators: (1) Name of software, e.g. "WordPress" (2) Version number, e.g.
 #. "5.6"
-#: tpl/admin/config/version.php:53 tpl/admin/config/version.php:71
+#: tpl/admin/config/version.php:53
 msgid "Your version of %1$s is out of date. We recommend you upgrade to at least v%2$s, but preferably to the latest stable version."
 msgstr "Ваша версия %1$s устарела. Мы рекомендуем вам обновить ее как минимум до v%2$s, но желательно до последней стабильной версии."
 
@@ -309,11 +304,11 @@ msgstr "Синхронизация PO-файлов"
 msgid "Info and tutorials"
 msgstr "Информация и учебники"
 
-#: src/ajax/ApisController.php:30
+#: src/ajax/ApisController.php:40
 msgid "Need a human?"
 msgstr "Нужен человек?"
 
-#: src/ajax/UploadController.php:70
+#: src/ajax/UploadController.php:72
 msgid "Your file is identical to the existing one"
 msgstr "Ваш файл идентичен существующему"
 
@@ -325,12 +320,12 @@ msgstr "Загрузить файл перевода"
 msgid "Upload"
 msgstr "Загрузить"
 
-#: src/admin/bundle/ViewController.php:107
+#: src/admin/bundle/ViewController.php:109
 msgid "Upload PO"
 msgstr "Загрузить PO"
 
 #. Translators: %s will be replaced with the name of a missing POT file
-#: src/ajax/SyncController.php:55
+#: src/ajax/SyncController.php:56
 msgid "Falling back to source extraction because %s is missing"
 msgstr "Возврат к извлечению источника, поскольку %s отсутствует"
 
@@ -343,7 +338,7 @@ msgid "Restrict locales"
 msgstr "Ограничить локали"
 
 #. Translators: Button that opens window for auto-translating
-#: src/admin/file/EditController.php:222
+#: src/admin/file/EditController.php:225
 msgctxt "Editor"
 msgid "Auto"
 msgstr "Авто"
@@ -437,15 +432,16 @@ msgstr[0] "%s строка c пометкой Неточная"
 msgstr[1] "%s строки с пометкой Неточная"
 msgstr[2] "%s строк с пометкой Неточная"
 
-#: tpl/admin/config/apis.php:160
+#: tpl/admin/config/apis.php:164
 msgid "See full disclaimer"
 msgstr "Посмотреть полный отказ от ответственности"
 
-#: tpl/admin/config/apis.php:159
+#: tpl/admin/config/apis.php:163
 msgid "Third party services are subject to their own terms of use and may incur costs from the provider"
 msgstr "Услуги третьих сторон подлежат их собственным условиям использования и могут повлечь за собой расходы со стороны поставщика"
 
-#: tpl/admin/config/apis.php:157 tpl/admin/config/apis.php:164
+#: tpl/admin/config/apis.php:157 tpl/admin/config/apis.php:161
+#: tpl/admin/config/settings.php:256
 msgid "Important"
 msgstr "Важно"
 
@@ -483,11 +479,11 @@ msgstr "Переписать существующие переводы"
 msgid "Auto-translate this file"
 msgstr "Перевести этот файл автоматически"
 
-#: src/admin/file/EditController.php:181
+#: src/admin/file/EditController.php:182
 msgid "This is NOT a translation file. Manual editing of source strings is not recommended."
 msgstr "Это НЕ файл перевода. Ручное редактирование исходных строк не рекомендуется."
 
-#: src/fs/FileWriter.php:320
+#: src/fs/FileWriter.php:322
 msgid "Modification of POT (template) files is disallowed by the plugin settings"
 msgstr "Модификация POT-файлов (шаблонов) запрещена настройками плагина"
 
@@ -526,32 +522,32 @@ msgstr "Рекомендуется"
 msgid "Enable Ajax file uploads"
 msgstr "Включить AJAX загрузку файлов"
 
-#: src/fs/FileWriter.php:241
+#: src/fs/FileWriter.php:242
 msgid "Parent directory isn't writable"
 msgstr "Родительский каталог недоступен для записи"
 
-#: src/ajax/FsConnectController.php:160
+#: src/ajax/FsConnectController.php:152
 msgid "This move operation requires permission"
 msgstr "Эта операция перемещения требует разрешения"
 
-#: src/ajax/FsConnectController.php:127
+#: src/ajax/FsConnectController.php:119
 msgid "This directory is managed by WordPress. Removed files may be restored during updates"
 msgstr "Этот каталог управляется WordPress. Удаленные файлы могут быть восстановлены при обновлении"
 
 #. translators: Page title where %s is the name of a file to be moved
-#: src/admin/file/MoveController.php:111 src/admin/file/MoveController.php:140
+#: src/admin/file/MoveController.php:126 src/admin/file/MoveController.php:155
 msgid "Move %s"
 msgstr "Переместить %s"
 
 #. translators: %s is the quantity of files which failed to be moved
-#: src/admin/file/MoveController.php:92
+#: src/admin/file/MoveController.php:107
 msgid "%s file could not be moved"
 msgid_plural "%s files could not be moved"
 msgstr[0] "Не удалось переместить %s файл"
 msgstr[1] "Не удалось переместить %s файла"
 msgstr[2] "Не удалось переместить %s файлов"
 
-#: src/admin/file/BaseController.php:121
+#: src/admin/file/BaseController.php:124
 msgid "Relocate"
 msgstr "Переместить"
 
@@ -567,11 +563,11 @@ msgstr "Доступ к этому файлу заблокирован по со
 msgid "File access disallowed"
 msgstr "Доступ к файлу запрещен"
 
-#: src/admin/bundle/ViewController.php:116
+#: src/admin/bundle/ViewController.php:118
 msgid "View template"
 msgstr "Посмотреть шаблон"
 
-#: tpl/admin/config/version.php:18 tpl/admin/config/version.php:75
+#: tpl/admin/config/version.php:18
 msgid "Install manually"
 msgstr "Установить вручную"
 
@@ -595,7 +591,7 @@ msgstr "Только чтение"
 msgid "Scan JavaScript files with extensions:"
 msgstr "Сканировать JavaScript файлы с расширениями:"
 
-#: src/admin/init/InitPoController.php:293
+#: src/admin/init/InitPoController.php:304
 msgid "Assign template"
 msgstr "Назначить шаблон"
 
@@ -611,11 +607,11 @@ msgstr "Не переведено"
 
 #. translators: %s will be replaced with a URL which may change without
 #. affecting the translation.
-#: src/hooks/AdminHooks.php:92
+#: src/hooks/AdminHooks.php:99
 msgid "Administrators and auditors may wish to review Loco's <a href=\"%s\">plugin privacy notice</a>."
 msgstr "Администраторы и аудиторы могут просмотреть <a href=\"%s\">уведомление о конфиденциальности</a> плагина Loco."
 
-#: src/hooks/AdminHooks.php:89
+#: src/hooks/AdminHooks.php:96
 msgid "This plugin doesn't collect any data from public website visitors."
 msgstr "Этот плагин не собирает никаких данных о посетителях сайта."
 
@@ -694,15 +690,17 @@ msgstr "Резервные файлы будут перезаписыватьс�
 msgid "No previous file revisions"
 msgstr "Нет предыдущих ревизий файла"
 
-#: src/admin/config/SettingsController.php:68 tpl/admin/config/settings.php:210
+#: src/admin/config/SettingsController.php:160
+#: tpl/admin/config/settings.php:210
 msgid "Disallow"
 msgstr "Запретить"
 
-#: src/admin/config/SettingsController.php:67
+#: src/admin/config/SettingsController.php:159
 msgid "Allow (with warning)"
 msgstr "Разрешить (с предупреждением)"
 
-#: src/admin/config/SettingsController.php:66 tpl/admin/config/settings.php:212
+#: src/admin/config/SettingsController.php:158
+#: tpl/admin/config/settings.php:212
 msgid "Allow"
 msgstr "Разрешить"
 
@@ -723,79 +721,79 @@ msgid "Click \"Connect\" to authenticate with the server"
 msgstr "Нажмите \"Подключиться\" для авторизации на сервере"
 
 #. translators: Page title for installed languages page
-#: src/mvc/AdminRouter.php:60
+#: src/mvc/AdminRouter.php:53
 msgid "Languages &lsaquo; Loco"
 msgstr "Языки &lsaquo; Loco"
 
-#: src/mvc/AdminRouter.php:58
+#: src/mvc/AdminRouter.php:51
 msgid "Languages"
 msgstr "Языки"
 
-#: src/fs/FileWriter.php:304
+#: src/fs/FileWriter.php:305
 msgid "Modification of installed files is disallowed by the plugin settings"
 msgstr "Изменение установленных файлов запрещено настройками плагина"
 
 #. translators: Where %s is a file name
-#: src/ajax/DiffController.php:47
+#: src/ajax/DiffController.php:42
 msgid "Revisions are identical, you can delete %s"
 msgstr "Ревизии идентичны, %s можно удалить"
 
 #. translators: Where %s is the name of the invalid POT file
-#: src/admin/file/EditController.php:138 src/ajax/SyncController.php:72
+#: src/admin/file/EditController.php:139 src/ajax/SyncController.php:74
 msgid "Translation template is invalid (%s)"
 msgstr "Шаблон перевода некорректный (%s)"
 
 #. translators: %s is a file name to be rolled back to a previous version.
 #. translators: Page title where %s refers to a file name
-#: src/admin/file/DiffController.php:59 src/admin/file/DiffController.php:78
+#: src/admin/file/DiffController.php:74 src/admin/file/DiffController.php:91
 msgid "Restore %s"
 msgstr "Восстановить %s"
 
-#: src/admin/file/DiffController.php:35
+#: src/admin/file/DiffController.php:56
 msgid "File restored"
 msgstr "Файл восстановлен"
 
-#: src/admin/file/BaseController.php:120 tpl/admin/file/diff.php:31
+#: src/admin/file/BaseController.php:123 tpl/admin/file/diff.php:31
 msgid "Restore"
 msgstr "Восстановить"
 
-#: src/admin/bundle/LocaleController.php:145
+#: src/admin/bundle/LocaleController.php:158
 msgid "See all core translations"
 msgstr "См. все переводы ядра"
 
-#: src/admin/bundle/LocaleController.php:138
-#: src/admin/file/EditController.php:132 src/admin/file/EditController.php:183
+#: src/admin/bundle/LocaleController.php:151
+#: src/admin/file/EditController.php:133 src/admin/file/EditController.php:184
 #: tpl/admin/common/inc-fsconn.php:16 tpl/admin/common/inc-fsconn.php:41
 #: tpl/admin/config/apis.php:171 tpl/admin/config/prefs.php:45
-#: tpl/admin/config/settings.php:250 tpl/admin/errors/no-backups.php:22
+#: tpl/admin/config/settings.php:270 tpl/admin/errors/no-backups.php:22
 msgid "Documentation"
 msgstr "Документация"
 
-#: src/admin/bundle/LocaleController.php:137
+#: src/admin/bundle/LocaleController.php:150
 msgid "No core translation files are installed for this language"
 msgstr "Для этого языка нет установленных файлов перевода ядра"
 
-#: src/ajax/FsConnectController.php:130
+#: src/ajax/FsConnectController.php:122
 msgid "Changes to this file may be overwritten or deleted when you update WordPress"
 msgstr "Изменения в этом файле могут быть перезаписаны или удалены при обновлении WordPress"
 
-#: src/ajax/FsConnectController.php:124
+#: src/ajax/FsConnectController.php:116
 msgid "This directory is managed by WordPress, be careful what you delete"
 msgstr "Этот каталог управляется WordPress, будьте осторожны при удалении"
 
-#: src/ajax/FsConnectController.php:121
+#: src/ajax/FsConnectController.php:113
 msgid "This file may be overwritten or deleted when you update WordPress"
 msgstr "Этот файл может быть перезаписан или удалён при обновлении WordPress"
 
-#: src/ajax/FsConnectController.php:163
+#: src/ajax/FsConnectController.php:155
 msgid "Saving this file requires permission"
 msgstr "Сохранение этого файла требует дополнительных разрешений"
 
-#: src/ajax/FsConnectController.php:157
+#: src/ajax/FsConnectController.php:149
 msgid "Deleting this file requires permission"
 msgstr "Удаление этого файла требует дополнительные разрешения"
 
-#: src/ajax/FsConnectController.php:154
+#: src/ajax/FsConnectController.php:146
 msgid "Creating this file requires permission"
 msgstr "Создание это файла требует дополнительные разрешения"
 
@@ -805,7 +803,7 @@ msgctxt "Plural category"
 msgid "Zero"
 msgstr "Ноль"
 
-#: src/admin/init/InitPoController.php:377 tpl/admin/file/info.php:122
+#: src/admin/init/InitPoController.php:388 tpl/admin/file/info.php:122
 msgid "What's this?"
 msgstr "Что это?"
 
@@ -820,7 +818,7 @@ msgstr "Максимальная длина строки (ноль отключ�
 
 #. Translators: (1) Number of files (2) Maximum size of file that will be
 #. included (3) Size of the largest encountered
-#: src/ajax/SyncController.php:99
+#: src/ajax/SyncController.php:101
 msgid "%1$s file has been skipped because it's %3$s. (Max is %2$s). Check all strings are present before saving."
 msgid_plural "%1$s files over %2$s have been skipped. (Largest is %3$s). Check all strings are present before saving."
 msgstr[0] "Пропущен %1$s файл, так как его/их размер составляет %3$s (допустимо до %2$s). Проверьте, все ли строки на месте, перед сохранением."
@@ -875,7 +873,7 @@ msgstr "https://localise.biz/wordpress/plugin"
 msgid "Translate themes and plugins directly in WordPress"
 msgstr "Переводите темы и плагины прямо в WordPress"
 
-#: src/admin/bundle/LocaleController.php:155 tpl/admin/root.php:58
+#: src/admin/bundle/LocaleController.php:168 tpl/admin/root.php:58
 msgid "See all plugins"
 msgstr "См. все плагины"
 
@@ -887,7 +885,7 @@ msgstr "Эти плагины недавно загрузили файлы пе�
 msgid "Running plugins:"
 msgstr "Активные плагины:"
 
-#: src/admin/bundle/LocaleController.php:150 tpl/admin/root.php:43
+#: src/admin/bundle/LocaleController.php:163 tpl/admin/root.php:43
 msgid "See all themes"
 msgstr "См. все темы"
 
@@ -985,7 +983,7 @@ msgstr "Пользовательский язык"
 msgid "Available languages"
 msgstr "Доступные языки"
 
-#: src/admin/bundle/LocaleController.php:124
+#: src/admin/bundle/LocaleController.php:137
 #: src/admin/list/LocalesController.php:35 tpl/admin/init/init-po.php:45
 msgid "Installed languages"
 msgstr "Установленные языки"
@@ -1002,11 +1000,11 @@ msgstr "Язык WordPress"
 msgid "Choose a language"
 msgstr "Выберите язык"
 
-#: src/admin/init/InitPoController.php:389
+#: src/admin/init/InitPoController.php:400
 msgid "Create template instead"
 msgstr "Создать вместо этого шаблон"
 
-#: src/admin/init/InitPoController.php:392
+#: src/admin/init/InitPoController.php:403
 msgid "You're creating translations directly from source code"
 msgstr "Вы создаёте перевод напрямую с исходного кода"
 
@@ -1211,11 +1209,11 @@ msgstr "Обновиться до %s"
 msgid "Version %s"
 msgstr "Версия %s"
 
-#: tpl/admin/config/settings.php:232
+#: tpl/admin/config/settings.php:241
 msgid "Allow full access to these roles"
 msgstr "Разрешить полный доступ этим ролям"
 
-#: tpl/admin/config/settings.php:226
+#: tpl/admin/config/settings.php:235
 msgid "Grant access to roles"
 msgstr "Разрешить доступ для ролей"
 
@@ -1524,7 +1522,7 @@ msgstr "Плагин не найден: %s"
 msgid "Visit official site"
 msgstr "Посетить официальный сайт"
 
-#: src/admin/bundle/LocaleController.php:144 src/package/Core.php:85
+#: src/admin/bundle/LocaleController.php:157 src/package/Core.php:85
 msgid "WordPress Core"
 msgstr "Ядро WordPress"
 
@@ -1560,59 +1558,55 @@ msgstr "Только что"
 msgid "Y/m/d"
 msgstr "d.m.Y"
 
-#: src/mvc/Controller.php:49
-msgid "You do not have sufficient permissions to access this page."
-msgstr "У вас недостаточно прав для доступа к этой странице."
-
-#: src/mvc/AjaxRouter.php:194
+#: src/mvc/AjaxRouter.php:195
 msgid "Download controller returned empty output"
 msgstr "Контроллер скачивания возвратил пустой результат"
 
-#: src/mvc/AjaxRouter.php:189
+#: src/mvc/AjaxRouter.php:190
 msgid "Download action not found"
 msgstr "Действий скачивания не найдено"
 
-#: src/mvc/AjaxRouter.php:166
+#: src/mvc/AjaxRouter.php:167
 msgid "Ajax controller returned empty JSON"
 msgstr "AJAX контроллер вернул пустой JSON"
 
 #. translators: Fatal error where %s represents an unexpected value
-#: src/mvc/AjaxRouter.php:161
+#: src/mvc/AjaxRouter.php:162
 msgid "Ajax route not found: \"%s\""
 msgstr "AJAX путь не найден: \"%s\""
 
-#: src/mvc/AdminRouter.php:240
+#: src/mvc/AdminRouter.php:231
 msgid "Page not found"
 msgstr "Страница не найдена"
 
 #. translators: Page title for core WordPress translations
-#: src/mvc/AdminRouter.php:55
+#: src/mvc/AdminRouter.php:48
 msgid "Core translations &lsaquo; Loco"
 msgstr "Переводы ядра &lsaquo; Loco"
 
-#: src/mvc/AdminRouter.php:53
+#: src/mvc/AdminRouter.php:46
 msgid "WordPress"
 msgstr "WordPress"
 
 #. translators: Page title for plugin translations
-#: src/mvc/AdminRouter.php:50
+#: src/mvc/AdminRouter.php:43
 msgid "Plugin translations &lsaquo; Loco"
 msgstr "Переводы плагинов &lsaquo; Loco"
 
 #. translators: Page title for theme translations
-#: src/mvc/AdminRouter.php:45
+#: src/mvc/AdminRouter.php:38
 msgid "Theme translations &lsaquo; Loco"
 msgstr "Переводы тем &lsaquo; Loco"
 
-#: src/mvc/AdminRouter.php:41
+#: src/mvc/AdminRouter.php:34
 msgid "Home"
 msgstr "Главная"
 
-#: src/mvc/AdminController.php:114
+#: src/mvc/AdminController.php:109
 msgid "Loco Translate is powered by"
 msgstr "Loco Translate работает на основе"
 
-#: src/mvc/AdminController.php:51
+#: src/mvc/AdminController.php:46
 msgid "Help & support"
 msgstr "Помощь и поддержка"
 
@@ -1642,13 +1636,13 @@ msgid "Source text not loaded"
 msgstr "Исходный текст не загружен"
 
 #. translators: Label for the plural form of the original English text
-#: src/js/Strings.php:93 src/Locale.php:375 pub/js/min/editor.js:291
+#: src/js/Strings.php:93 src/Locale.php:375 pub/js/min/editor.js:295
 msgctxt "Editor"
 msgid "Plural"
 msgstr "Множественное"
 
 #. translators: Label for the singular form of the original English text
-#: src/js/Strings.php:96 src/Locale.php:374 pub/js/min/editor.js:291
+#: src/js/Strings.php:96 src/Locale.php:374 pub/js/min/editor.js:295
 msgctxt "Editor"
 msgid "Single"
 msgstr "Единственное"
@@ -1697,7 +1691,7 @@ msgstr "Передайте следующий текст при отправке
 msgid "Nothing matches the text filter"
 msgstr "Нет совпадений с текстовым фильтром"
 
-#: src/hooks/AdminHooks.php:129 tpl/ajax/modal-apis-batch.php:37
+#: src/hooks/AdminHooks.php:152 tpl/ajax/modal-apis-batch.php:37
 msgid "Translate"
 msgstr "Перевести"
 
@@ -1735,34 +1729,34 @@ msgctxt "File location"
 msgid "Author"
 msgstr "Авторский"
 
-#: src/fs/FileWriter.php:299
+#: src/fs/FileWriter.php:300
 msgid "File modification is disallowed by your WordPress config"
 msgstr "Редактирование файла запрещено вашими настройками WordPress"
 
-#: src/fs/FileWriter.php:289
+#: src/fs/FileWriter.php:290
 msgid "Failed to build directory path"
 msgstr "Не удалось создать путь к каталогу"
 
-#: src/fs/FileWriter.php:281
+#: src/fs/FileWriter.php:282
 msgid "Failed to create directory"
 msgstr "Не удалось создать каталог"
 
-#: src/fs/FileWriter.php:245
+#: src/fs/FileWriter.php:246
 msgid "Failed to save file"
 msgstr "Не удалось сохранить файл"
 
-#: src/fs/FileWriter.php:235
+#: src/fs/FileWriter.php:236
 msgid "Permission denied to update file"
 msgstr "Отказано в доступе на обновление файла"
 
 #. translators: %s refers to a directory name which was expected to be an
 #. ordinary file
-#: src/fs/FileWriter.php:210
+#: src/fs/FileWriter.php:211
 msgid "\"%s\" is a directory, not a file"
 msgstr "«%s» это каталог, а не файл"
 
 #. translators: %s refers to a file name, for which a delete operation failed.
-#: src/fs/FileWriter.php:193
+#: src/fs/FileWriter.php:194
 msgid "Failed to delete %s"
 msgstr "Не удалось удалить %s"
 
@@ -1805,7 +1799,7 @@ msgstr "Примечание"
 msgid "Error"
 msgstr "Ошибка"
 
-#: src/data/Permissions.php:155
+#: src/data/Permissions.php:19 src/data/Permissions.php:80
 msgctxt "User role"
 msgid "Translator"
 msgstr "Переводчик"
@@ -1825,11 +1819,11 @@ msgstr "веб-сервер"
 
 #. translators: %s refers to the name of a new file to be created, but which
 #. already existed
-#: src/api/WordPressFileSystem.php:87
+#: src/api/WordPressFileSystem.php:78
 msgid "%s already exists in this folder"
 msgstr "%s уже существует в этом каталоге"
 
-#: src/ajax/XgettextController.php:68
+#: src/ajax/XgettextController.php:79
 msgid "Template file created"
 msgstr "Файл шаблона создан"
 
@@ -1843,15 +1837,15 @@ msgstr "PO-файл сохранен, MO-файл скомпилирован"
 
 #. translators: %s refers to a directory where a backup file could not be
 #. created due to file permissions
-#: src/fs/Revisions.php:222
+#: src/fs/Revisions.php:201
 msgid "Failed to create backup file in \"%s\". Check file permissions or disable backups"
 msgstr "Не удалось создать резервную копию файла в «%s». Проверьте права доступа к файлу или отключите создание резервных копий."
 
-#: src/ajax/MsginitController.php:63
+#: src/ajax/MsginitController.php:72
 msgid "MO file exists for this language already. Delete it first"
 msgstr "Для этого языка уже есть MO-файл. Сначала удалите его"
 
-#: src/ajax/FsConnectController.php:117
+#: src/ajax/FsConnectController.php:109
 msgid "Connected to remote file system"
 msgstr "Подключен к удалённой файловой системе"
 
@@ -1881,12 +1875,12 @@ msgstr "Файл шаблона уже существует"
 msgid "New template"
 msgstr "Новый шаблон"
 
-#: src/admin/init/InitPoController.php:223
+#: src/admin/init/InitPoController.php:234
 msgid "Skip template"
 msgstr "Пропустить шаблон"
 
 #. translators: Were %s is number of source files that will be scanned
-#: src/admin/init/InitPoController.php:280
+#: src/admin/init/InitPoController.php:291
 msgid "%s source file will be scanned for translatable strings"
 msgid_plural "%s source files will be scanned for translatable strings"
 msgstr[0] "%s исходный файл будет просканирован на наличие переводимых строк"
@@ -1895,29 +1889,29 @@ msgstr[2] "%s исходных файлов будут просканирова�
 
 #. translators: 1: Number of strings; 2: Name of POT file; e.g. "100 strings
 #. found in file.pot"
-#: src/admin/init/InitPoController.php:249
+#: src/admin/init/InitPoController.php:260
 msgid "%1$s string found in %2$s"
 msgid_plural "%1$s strings found in %2$s"
 msgstr[0] "%1$s строка найдена в %2$s"
 msgstr[1] "%1$s строки найдено в %2$s"
 msgstr[2] "%1$s строк найдено в %2$s"
 
-#: src/admin/init/InitPoController.php:119
+#: src/admin/init/InitPoController.php:129
 msgid "Initializing new translations in unknown set"
 msgstr "Инициализация нового перевода для неизвестного набора"
 
 #. translators: %s refers to the slug/handle of a theme or plugin
-#: src/admin/init/InitPoController.php:115
+#: src/admin/init/InitPoController.php:125
 msgid "Initializing new translations in \"%s\""
 msgstr "Инициализация нового перевода для \"%s\""
 
 #. translators: Warning that the language in the file header (1) does not match
 #. the file name (2)
-#: src/admin/file/InfoController.php:189
+#: src/admin/file/InfoController.php:190
 msgid "Language header is \"%1$s\" but file name contains \"%2$s\""
 msgstr "Заголовок языка \"%1$s\", однако имя файла содержит \"%2$s\""
 
-#: src/admin/file/InfoController.php:181
+#: src/admin/file/InfoController.php:182
 msgid "File does not have a valid header"
 msgstr "Файл не имеет допустимого заголовка"
 
@@ -1927,60 +1921,60 @@ msgstr "Неизвестный автор"
 
 #. Translators: Button that toggles between "code" and regular text editing
 #. modes
-#: src/admin/file/EditController.php:232
+#: src/admin/file/EditController.php:235
 msgctxt "Editor"
 msgid "Toggle code view"
 msgstr "Переключить просмотр кода"
 
 #. Translators: Button that toggles invisible characters
-#: src/admin/file/EditController.php:230
+#: src/admin/file/EditController.php:233
 msgctxt "Editor"
 msgid "Toggle invisibles"
 msgstr "Невидимые символы"
 
 #. Translators: Button for downloading a PO, MO or POT file
-#: src/admin/file/EditController.php:226
+#: src/admin/file/EditController.php:229
 msgctxt "Editor"
 msgid "Download"
 msgstr "Скачать"
 
 #. Translators: Button that reloads current screen
-#: src/admin/file/EditController.php:220
+#: src/admin/file/EditController.php:223
 msgctxt "Editor"
 msgid "Revert"
 msgstr "Отменить"
 
 #. Translators: Button that runs in-editor sync/operation
-#: src/admin/file/EditController.php:218
+#: src/admin/file/EditController.php:221
 msgctxt "Editor"
 msgid "Sync"
 msgstr "Синхронизировать"
 
 #. Translators: Button that saves translations to disk
-#: src/admin/file/EditController.php:216
+#: src/admin/file/EditController.php:219
 msgctxt "Editor"
 msgid "Save"
 msgstr "Сохранить"
 
-#: src/admin/file/EditController.php:214 src/ajax/ApisController.php:26
+#: src/admin/file/EditController.php:217 src/ajax/ApisController.php:36
 #: tpl/admin/bundle/conf.php:147
 msgid "Help"
 msgstr "Помощь"
 
 #. Translators: button for removing a string when manually editing a POT file
-#: src/admin/file/EditController.php:213
+#: src/admin/file/EditController.php:216
 msgctxt "Editor"
 msgid "Remove"
 msgstr "Удалить"
 
 #. Translators: button for adding a new string when manually editing a POT file
-#: src/admin/file/EditController.php:211
+#: src/admin/file/EditController.php:214
 msgctxt "Editor"
 msgid "Add"
 msgstr "Добавить"
 
 #. translators: %s refers to the name of a POT file
-#: src/admin/file/EditController.php:131
+#: src/admin/file/EditController.php:132
 msgid "Translations don't match template. Run sync to update from %s"
 msgstr "Переводы не совпадают с шаблоном. Запустите синхронизацию для обновления из %s"
 
@@ -1991,7 +1985,7 @@ msgstr "Редактирование %1$s в %2$s"
 
 #. translators: Warning that deleting a file will also delete others. %s
 #. indicates that quantity.
-#: src/admin/file/DeleteController.php:104
+#: src/admin/file/DeleteController.php:105
 msgid "%s dependent file will also be deleted"
 msgid_plural "%s dependent files will also be deleted"
 msgstr[0] "Также будет удалён %s зависимый файл"
@@ -1999,46 +1993,46 @@ msgstr[1] "Также будет удалено %s зависимых файла
 msgstr[2] "Также будет удалено %s зависимых файлов"
 
 #. translators: Page title where %s is the name of a file to be deleted
-#: src/admin/file/DeleteController.php:79
-#: src/admin/file/DeleteController.php:98
+#: src/admin/file/DeleteController.php:82
+#: src/admin/file/DeleteController.php:99
 msgid "Delete %s"
 msgstr "Удаление %s"
 
-#: src/admin/file/DiffController.php:45
+#: src/admin/file/DiffController.php:63
 msgid "File deleted"
 msgstr "Файл удалён"
 
-#: src/admin/file/BaseController.php:122 tpl/admin/bundle/inc-po-table.php:66
+#: src/admin/file/BaseController.php:125 tpl/admin/bundle/inc-po-table.php:66
 #: tpl/admin/bundle/locale.php:75 tpl/admin/file/diff.php:32
 msgid "Delete"
 msgstr "Удалить"
 
-#: src/admin/file/BaseController.php:119 tpl/admin/bundle/inc-po-table.php:25
+#: src/admin/file/BaseController.php:122 tpl/admin/bundle/inc-po-table.php:25
 #: tpl/admin/bundle/locale.php:43
 msgid "File info"
 msgstr "Информация о файле"
 
-#: src/admin/file/BaseController.php:118
+#: src/admin/file/BaseController.php:121
 msgid "Source"
 msgstr "Исходник"
 
-#: src/admin/file/BaseController.php:117
+#: src/admin/file/BaseController.php:120
 msgid "Editor"
 msgstr "Редактор"
 
-#: src/admin/config/SettingsController.php:51
+#: src/admin/config/SettingsController.php:124
 msgid "Super Admin"
 msgstr "Суперадминистратор"
 
 #: src/admin/config/ApisController.php:69
 #: src/admin/config/PrefsController.php:42
-#: src/admin/config/SettingsController.php:79
-#: src/admin/config/VersionController.php:22 src/mvc/AdminRouter.php:65
+#: src/admin/config/SettingsController.php:169
+#: src/admin/config/VersionController.php:22 src/mvc/AdminRouter.php:58
 #: tpl/admin/help/tab-config.php:2
 msgid "Plugin settings"
 msgstr "Настройки плагина"
 
-#: src/admin/config/DebugController.php:55
+#: src/admin/config/DebugController.php:57
 msgid "System diagnostics"
 msgstr "Диагностика системы"
 
@@ -2048,7 +2042,7 @@ msgid "Version"
 msgstr "Версия"
 
 #: src/admin/config/BaseController.php:19
-#: src/admin/config/PrefsController.php:13 src/mvc/AdminRouter.php:70
+#: src/admin/config/PrefsController.php:13 src/mvc/AdminRouter.php:63
 msgid "User options"
 msgstr "Настройки пользователя"
 
@@ -2056,40 +2050,40 @@ msgstr "Настройки пользователя"
 msgid "Site options"
 msgstr "Настройки сайта"
 
-#: src/admin/bundle/ViewController.php:133
-#: src/admin/init/InitPoController.php:218 tpl/admin/init/init-pot.php:40
+#: src/admin/bundle/ViewController.php:135
+#: src/admin/init/InitPoController.php:229 tpl/admin/init/init-pot.php:40
 msgid "Create template"
 msgstr "Создать шаблон"
 
-#: src/admin/bundle/ViewController.php:124
+#: src/admin/bundle/ViewController.php:126
 msgid "Edit template"
 msgstr "Изменить шаблон"
 
-#: src/admin/bundle/ViewController.php:99 src/admin/file/BaseController.php:141
-#: src/admin/init/InitPoController.php:16
-#: src/admin/init/InitPoController.php:122
+#: src/admin/bundle/ViewController.php:101
+#: src/admin/file/BaseController.php:144 src/admin/init/InitPoController.php:27
+#: src/admin/init/InitPoController.php:132
 msgid "New language"
 msgstr "Новый язык"
 
 #. translators: %s is a quantity of files which were found, but whose context
 #. is unknown
-#: src/admin/bundle/SetupController.php:115
+#: src/admin/bundle/SetupController.php:128
 msgid "%s file can't be matched to a known set of strings"
 msgid_plural "%s files can't be matched to a known set of strings"
 msgstr[0] "%s файл не соответствует известному набору строк"
 msgstr[1] "%s файла не соответствуют известному набору строк"
 msgstr[2] "%s файлов не соответствуют известному набору строк"
 
-#: src/admin/bundle/SetupController.php:35
+#: src/admin/bundle/SetupController.php:48
 msgid "Bundle setup"
 msgstr "Установка пакета"
 
-#: src/admin/bundle/SetupController.php:25
+#: src/admin/bundle/SetupController.php:38
 msgid "Setup tab"
 msgstr "Вкладка Установка"
 
 #. translators: where %s is a plugin or theme
-#: src/admin/bundle/SetupController.php:15
+#: src/admin/bundle/SetupController.php:28
 msgid "Set up %s"
 msgstr "Настроить %s"
 
@@ -2108,24 +2102,24 @@ msgid "Configure %s"
 msgstr "Настроить %s"
 
 #: src/admin/config/DebugController.php:12 src/error/Debug.php:19
-#: src/mvc/AdminRouter.php:76
+#: src/mvc/AdminRouter.php:69
 msgid "Debug"
 msgstr "Отладка"
 
-#: src/admin/bundle/BaseController.php:102 tpl/admin/file/conf.php:58
+#: src/admin/bundle/BaseController.php:114 tpl/admin/file/conf.php:58
 #: tpl/admin/file/move.php:26
 msgid "Advanced"
 msgstr "Расширенные"
 
-#: src/admin/bundle/BaseController.php:101
+#: src/admin/bundle/BaseController.php:113
 msgid "Setup"
 msgstr "Установка"
 
-#: src/admin/bundle/BaseController.php:54
+#: src/admin/bundle/BaseController.php:66
 msgid "Configuration reset"
 msgstr "Конфигурация сброшена"
 
-#: src/admin/bundle/BaseController.php:40
+#: src/admin/bundle/BaseController.php:52
 msgid "Configuration saved"
 msgstr "Конфигурация сохранена"
 
@@ -2134,24 +2128,24 @@ msgstr "Конфигурация сохранена"
 msgid "Loco Translate %s"
 msgstr "Loco Translate %s"
 
-#: src/admin/bundle/BaseController.php:100
-#: src/admin/bundle/LocaleController.php:34
+#: src/admin/bundle/BaseController.php:112
+#: src/admin/bundle/LocaleController.php:44
 #: src/admin/bundle/ViewController.php:25
 #: src/admin/config/BaseController.php:39 src/admin/file/EditController.php:27
 #: src/admin/file/InfoController.php:26 src/admin/file/ViewController.php:26
-#: src/admin/init/InitPoController.php:25
+#: src/admin/init/InitPoController.php:36
 #: src/admin/init/InitPotController.php:25 src/admin/list/BaseController.php:45
 #: src/admin/list/LocalesController.php:24 src/admin/RootController.php:12
 msgid "Overview"
 msgstr "Обзор"
 
-#: src/admin/bundle/LocaleController.php:154 src/admin/Navigation.php:30
-#: src/mvc/AdminRouter.php:48
+#: src/admin/bundle/LocaleController.php:167 src/admin/Navigation.php:30
+#: src/mvc/AdminRouter.php:41
 msgid "Plugins"
 msgstr "Плагины"
 
-#: src/admin/bundle/LocaleController.php:149 src/admin/Navigation.php:27
-#: src/mvc/AdminRouter.php:43
+#: src/admin/bundle/LocaleController.php:162 src/admin/Navigation.php:27
+#: src/mvc/AdminRouter.php:36
 msgid "Themes"
 msgstr "Темы"
 
@@ -2176,7 +2170,7 @@ msgid "https://wordpress.org/plugins/loco-translate/"
 msgstr "https://ru.wordpress.org/plugins/loco-translate/"
 
 #. Translators: Placeholder text for text filter above editor
-#: src/admin/file/EditController.php:228
+#: src/admin/file/EditController.php:231
 msgid "Filter translations"
 msgstr "Фильтр переводов"
 
@@ -2187,7 +2181,7 @@ msgid "Template file"
 msgstr "Файл шаблона"
 
 #: tpl/admin/config/apis.php:170 tpl/admin/config/prefs.php:44
-#: tpl/admin/config/settings.php:249
+#: tpl/admin/config/settings.php:269
 msgid "Save settings"
 msgstr "Сохранить настройки"
 
@@ -2254,7 +2248,7 @@ msgid "Merged from %s"
 msgstr "Объединено из %s"
 
 #. translators: Success notice where %s is a file extension, e.g. "PO"
-#: src/admin/file/HeadController.php:81 src/gettext/Compiler.php:287
+#: src/admin/file/HeadController.php:94 src/gettext/Compiler.php:287
 msgid "%s file saved"
 msgstr "%s файл сохранён"
 
@@ -2262,20 +2256,20 @@ msgstr "%s файл сохранён"
 msgid "Unknown error"
 msgstr "Неизвестная ошибка"
 
-#: src/admin/file/EditController.php:182 src/mvc/AdminRouter.php:66
-#: src/mvc/AdminRouter.php:71 tpl/admin/common/inc-fsconn.php:18
+#: src/admin/file/EditController.php:183 src/mvc/AdminRouter.php:59
+#: src/mvc/AdminRouter.php:64 tpl/admin/common/inc-fsconn.php:18
 #: tpl/admin/common/inc-fsconn.php:43 tpl/admin/errors/no-backups.php:24
 #: tpl/ajax/modal-apis-empty.php:15
 msgid "Settings"
 msgstr "Настройки"
 
 #. Plugin Name of the plugin
-#: loco.php src/hooks/AdminHooks.php:88 src/mvc/AdminRouter.php:36
+#: loco.php src/hooks/AdminHooks.php:95 src/mvc/AdminRouter.php:29
 msgid "Loco Translate"
 msgstr "Loco Translate"
 
 #. translators: Page title for plugin home screen
-#: src/mvc/AdminRouter.php:38
+#: src/mvc/AdminRouter.php:31
 msgid "Loco, Translation Management"
 msgstr "Loco, управление переводами"
 
@@ -2302,7 +2296,7 @@ msgstr "%s%% переведено"
 
 #: src/admin/config/ApisController.php:53
 #: src/admin/config/PrefsController.php:26
-#: src/admin/config/SettingsController.php:31
+#: src/admin/config/SettingsController.php:104
 msgid "Settings saved"
 msgstr "Настройки сохранены"
 
