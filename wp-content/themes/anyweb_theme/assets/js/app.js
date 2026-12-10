@@ -756,7 +756,6 @@ jQuery(function ($) {
 	});
 });
 
-
 jQuery(function ($) {
 	const fields = [
 		'form.checkout #billing_last_name',
@@ -951,6 +950,46 @@ jQuery(function ($) {
 });
 
 jQuery(function ($) {
+	$(document).on(
+		'select2:open.anywebWarehousePlaceholder',
+		'form.checkout select[id^="mrkv_ua_shipping_"][id$="_warehouse"]',
+		function () {
+			const select = this;
+			const $select = $(select);
+
+			requestAnimationFrame(function () {
+				const results = document.getElementById(
+					`select2-${select.id}-results`
+				);
+
+				if (!results || results.getAttribute('aria-expanded') !== 'true') {
+					return;
+				}
+
+				function removePlaceholder() {
+					const placeholder = Array.from(results.children).find(
+						(item) =>
+							item.matches('li[role="option"]') &&
+							item.textContent.trim() === 'Виберіть відділення'
+					);
+
+					placeholder?.remove();
+				}
+
+				removePlaceholder();
+
+				const observer = new MutationObserver(removePlaceholder);
+				observer.observe(results, { childList: true });
+
+				$select.one('select2:close', function () {
+					observer.disconnect();
+				});
+			});
+		}
+	);
+});
+
+jQuery(function ($) {
 	const inputSelector = '#anyweb-checkout-coupon-code';
 
 	function applyCoupon() {
@@ -1048,6 +1087,311 @@ jQuery(function ($) {
 	$(document.body).on('updated_checkout', moveUkrposhtaPatronymic);
 });
 
+jQuery(function ($) {
+	const shippingSelects = 'form.checkout select[id^="mrkv_ua_shipping_"]';
+
+	const placeholders = {
+		city: 'Почніть вводити й оберіть зі списку',
+		warehouse: 'Почніть вводити й оберіть зі списку',
+		street: 'Почніть вводити й оберіть зі списку',
+		house: 'Введіть номер'
+	};
+
+	$(document.body).on('select2:open.anywebShipping', shippingSelects, function () {
+		const select2 = $(this).data('select2');
+		const fieldType = this.id.split('_').pop();
+		const placeholder = placeholders[fieldType];
+
+		const noResults = window.mrkv_ua_ship_helper?.select2_texts?.noResults
+			|| 'Не знайдено результатів.';
+
+		const translations = select2?.options?.get('translations');
+
+		if (translations) {
+			translations.all().noResults = () => noResults;
+		}
+
+		// На первом открытии Select2 уже мог показать английский текст.
+		select2?.results?.$results
+			?.find('.select2-results__message')
+			.filter(function () {
+				return $(this).text().trim() === 'No results found';
+			})
+			.text(noResults);
+
+		if (placeholder) {
+			select2?.dropdown?.$search?.attr('placeholder', placeholder);
+		}
+	});
+});
+
+jQuery(document).on(
+	'select2:opening.anywebInlineShipping',
+	'form.checkout select[id^="mrkv_ua_shipping_"]',
+	function () {
+		const instance = jQuery(this).data('select2');
+		const control = instance?.$container?.[0];
+		const dropdown = instance?.dropdown;
+
+		if (!control || !dropdown?.$dropdownParent) {
+			return;
+		}
+
+		let host = control.nextElementSibling;
+
+		if (!host?.classList.contains('anyweb-shipping-dropdown-host')) {
+			host = document.createElement('span');
+			host.className = 'anyweb-shipping-dropdown-host';
+			control.after(host);
+		}
+
+		dropdown.$dropdownParent = jQuery(host);
+	}
+);
+
+document.addEventListener('click', function (event) {
+	if (!(event.target instanceof Element)) return;
+	if (event.target.closest('.select2-selection__clear')) return;
+
+	const selection = event.target.closest(
+		'form.checkout .select2-selection[aria-expanded="true"]'
+	);
+
+	const host = selection?.closest('.select2-container')?.nextElementSibling;
+	if (!host?.matches('.anyweb-shipping-dropdown-host')) return;
+
+	const search = host.querySelector(
+		'.select2-search--dropdown:not(.select2-search--hide) ' +
+		'input.select2-search__field'
+	);
+
+	search?.focus({ preventScroll: true });
+}, true);
+
+//////////////////// LOGIN //////////////////////////////////
+
+document.addEventListener('DOMContentLoaded', function () {
+	const modal = document.getElementById('loginModal');
+	const title = modal?.querySelector('#accountModalTitle');
+	const recoveryForm = modal.querySelector('[data-account-panel="recovery"] form');
+	const sentPanel = modal.querySelector('[data-account-panel="recovery-sent"]');
+	const sentEmail = sentPanel?.querySelector('[data-recovery-sent-email]');
+	const recoveryError = recoveryForm?.querySelector('[data-recovery-error]');
+	const submitButton = recoveryForm?.querySelector('button[type="submit"]');
+	const modalBody = modal.querySelector('.modal-body');
+	const registerPanel = modal.querySelector('[data-account-panel="register"]');
+	const registerForm = registerPanel?.querySelector('form.form-register-wrap');
+	const registerSentPanel = modal.querySelector('[data-account-panel="register-sent"]');
+
+	if (!modal || !title || !window.bootstrap?.Modal) return;
+
+	const panels = Array.from(modal.querySelectorAll('[data-account-panel]'));
+	const notices = modal.querySelector('.account-modal__notices');
+
+	const titles = {
+		login: 'В<span class="color-orange">х</span>ід в осо<span class="color-blue">б</span>истий каб<span class="color-orange">і</span>нет',
+		register: 'Ре<span class="color-blue">є</span>стра<span class="color-orange">ц</span>ія',
+		recovery: 'Від<span class="color-blue">н</span>овлення па<span class="color-orange">р</span>олю',
+		'recovery-sent': 'Ли<span class="color-orange">с</span>т над<span class="color-blue">і</span>слано!',
+		'register-sent': 'Ре<span class="color-blue">є</span>стра<span class="color-orange">ц</span>ія усп<span class="color-blue">і</span>шна<span class="color-orange">!</span>'
+	};
+
+	const modeClasses = Object.keys(titles).map((mode) => `account-mode-${mode}`);
+	function updateModalBodyMode(panel) {
+		if (!modalBody || !panel) return;
+
+		modalBody.classList.remove(...modeClasses);
+		modalBody.classList.add(`account-mode-${panel.dataset.accountPanel}`);
+	}
+
+	function focusActivePanel() {
+		modal.querySelector(
+			'[data-account-panel]:not([hidden]) input:not([type="hidden"]):not([disabled])'
+		)?.focus({ preventScroll: true });
+	}
+
+	function showPanel(activePanel) {
+		panels.forEach(function (panel) {
+			panel.hidden = panel !== activePanel;
+		});
+
+		updateModalBodyMode(activePanel);
+		title.innerHTML = titles[activePanel.dataset.accountPanel];
+		if (notices) notices.hidden = true;
+	}
+
+	document.addEventListener('click', function (event) {
+		const link = event.target.closest('[data-checkout-recovery-open]');
+		if (!link) return;
+
+		const recoveryPanel = modal.querySelector('[data-account-panel="recovery"]');
+		if (!recoveryPanel) return;
+
+		event.preventDefault();
+		showPanel(recoveryPanel);
+		const Modal = window.bootstrap.Modal;
+		const instance = Modal.getInstance?.(modal) ?? new Modal(modal);
+
+		instance.show(link);
+	});
+
+	if (registerForm && registerSentPanel) {
+		const submitButton = registerForm.querySelector('[name="register"]');
+		const error = registerForm.querySelector('[data-register-error]');
+		let submitting = false;
+
+		registerForm.addEventListener('submit', async function (event) {
+			event.preventDefault();
+			if (submitting) return;
+
+			const body = new FormData(registerForm);
+			const fullName = String(body.get('anyweb_full_name') ?? '').trim();
+			const [lastName = '', ...firstNameParts] = fullName.split(/\s+/);
+			const email = String(body.get('email') ?? '').trim();
+
+			body.set('billing_last_name', lastName);
+			body.set('billing_first_name', firstNameParts.join(' '));
+			body.set('register', '1');
+			body.set('anyweb_register_modal', '1');
+
+			submitting = true;
+			if (submitButton) submitButton.disabled = true;
+			if (error) error.hidden = true;
+
+			try {
+				const response = await fetch(registerForm.action, {
+					method: 'POST',
+					body,
+					credentials: 'same-origin',
+					headers: { Accept: 'application/json' }
+				});
+
+				const result = await response.json();
+
+				if (!response.ok || result.success !== true) {
+					throw new Error(result.data?.message || 'Не вдалося зареєструватися.');
+				}
+
+				if (modal.classList.contains('show') && !registerPanel.hidden) {
+					const sentEmail = registerSentPanel.querySelector('[data-register-sent-email]');
+
+					if (sentEmail) {
+						sentEmail.textContent = email;
+					}
+
+					showPanel(registerSentPanel);
+					title.setAttribute('tabindex', '-1');
+					title.focus({ preventScroll: true });
+				}
+			} catch (failure) {
+				if (error) {
+					error.textContent = failure instanceof SyntaxError || failure instanceof TypeError
+						? 'Не вдалося отримати відповідь сервера. Спробуйте увійти перед повторною реєстрацією.'
+						: failure.message;
+					error.hidden = false;
+				}
+			} finally {
+				submitting = false;
+				if (submitButton) submitButton.disabled = false;
+			}
+		});
+	}
+
+	if (recoveryForm && sentPanel && sentEmail && recoveryError && submitButton) {
+		recoveryForm.addEventListener('submit', async function (event) {
+			event.preventDefault();
+			if (submitButton.disabled) return;
+
+			const body = new FormData(recoveryForm);
+			const email = String(body.get('user_login') ?? '').trim();
+
+			recoveryError.hidden = true;
+			submitButton.disabled = true;
+
+			try {
+				const response = await fetch(recoveryForm.action, {
+					method: 'POST',
+					body,
+					credentials: 'same-origin'
+				});
+
+				const resultUrl = new URL(response.url);
+
+				if (!response.ok || !response.redirected ||
+					resultUrl.searchParams.get('reset-link-sent') !== 'true') {
+					recoveryError.textContent =
+						'Не вдалося надіслати лист. Перевірте адресу e-mail і спробуйте ще раз.';
+					recoveryError.hidden = false;
+					return;
+				}
+
+				if (!modal.classList.contains('show') ||
+					recoveryForm.closest('[data-account-panel]').hidden) {
+					return;
+				}
+
+				sentEmail.textContent = email;
+				showPanel(sentPanel);
+				title.setAttribute('tabindex', '-1');
+				title.focus({ preventScroll: true });
+			} catch {
+				recoveryError.textContent =
+					'Не вдалося отримати відповідь. Перевірте пошту або спробуйте ще раз.';
+				recoveryError.hidden = false;
+			} finally {
+				submitButton.disabled = false;
+			}
+		});
+	}
+
+	modal.addEventListener('shown.bs.modal', focusActivePanel);
+
+	modal.addEventListener('click', function (event) {
+		const switchButton = event.target.closest('[data-account-show]');
+		if (!switchButton) return;
+
+		const mode = switchButton.dataset.accountShow;
+		const panel = panels.find(function (item) {
+			return item.dataset.accountPanel === mode;
+		});
+
+		if (!panel || !Object.prototype.hasOwnProperty.call(titles, mode)) return;
+
+		event.preventDefault();
+		showPanel(panel);
+		focusActivePanel();
+	});
+
+	modal.addEventListener('hidden.bs.modal', function () {
+		const recovery = modal.querySelector('[data-account-panel="recovery"]:not([hidden]), ' +
+			'[data-account-panel="recovery-sent"]:not([hidden])');
+		const login = modal.querySelector('[data-account-panel="login"]');
+
+		if (recovery && login) showPanel(login);
+	});
+
+	if (modal.dataset.openOnLoad === '1') {
+		const Modal = window.bootstrap.Modal;
+		const instance = Modal.getInstance?.(modal) ?? new Modal(modal);
+
+		instance.show(link);
+	}
+	updateModalBodyMode(panels.find((panel) => !panel.hidden));
+});
+
+document.addEventListener('show.bs.modal', function () {
+	document
+		.querySelectorAll('.header-menu-block .modal-menu.opened')
+		.forEach(function (menu) {
+			menu.classList.remove('opened');
+		});
+
+	document
+		.querySelectorAll('.header-menu-block .burger-menu.opened')
+		.forEach(function (button) {
+			button.classList.remove('opened');
+		});
+});
 
 // *************************************************************
 

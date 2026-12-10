@@ -74,7 +74,7 @@ function backsjax() {
     </div>
 
     <div class="cart-added-notice__product">
-        <a href="<?php echo esc_url( $product->get_permalink() ); ?>"
+        <a href="<?php echo esc_url( wc_get_cart_url() ); ?>"
            class="cart-added-notice__image">
             <?php echo $product->get_image( 'woocommerce_thumbnail' ); ?>
             <?php echo anyweb_product_discount_badge( $product ); ?>
@@ -82,7 +82,7 @@ function backsjax() {
 
         <a
             class="cart-added-notice__name"
-            href="<?php echo esc_url( $product->get_permalink() ); ?>"
+            href="<?php echo esc_url( wc_get_cart_url() ); ?>"
         >
             <?php echo esc_html( $product->get_name() ); ?>
         </a>

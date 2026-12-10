@@ -20,6 +20,7 @@ textarea {
 
 input[type="password"],
 input[type="text"],
+input[type="email"],
 #account_password,
 .input-text {
   border: 1px solid var(--border-input);
@@ -79,6 +80,7 @@ input[type="radio"] + span:before {
   left: 0;
   top: 0;
   width: 16px;
+  min-width: 16px;
   height: 16px;
   background: url('../image/checkbox.svg') no-repeat;
 }
@@ -161,6 +163,44 @@ input[type="radio"] {
   }
 }
 
+.show-password-input {
+  background-color: transparent;
+  border-radius: 0;
+  border: 0;
+  cursor: pointer;
+  font-size: inherit;
+  line-height: inherit;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  right: 20px !important;
+  text-decoration: none;
+  top: 50%;
+  transform: translateY(-50%);
+  -moz-osx-font-smoothing: inherit;
+  -webkit-appearance: none;
+  -webkit-font-smoothing: inherit;
+
+  &::before {
+    content: '';
+    display: block;
+    background-image: url('../image/eye-closed.svg') !important;
+    background-repeat: no-repeat;
+    background-size: cover;
+    width: 25px;
+    height: 25px;
+    aspect-ratio: 1 / 1;
+  }
+
+  &.display-password::before {
+    background-image: url('../image/eye-opened.svg') !important;
+    background-size: contain;
+    width: 25px;
+    height: 25px;
+    aspect-ratio: 1 / 1;
+  }
+}
+
 .select {
   min-width: 100%;
 }
@@ -178,6 +218,80 @@ input[type="radio"] {
   font-style: normal;
   font-weight: 600;
   line-height: 120%;
+}
+
+.inputs-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+}
+
+.input-holder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  align-self: stretch;
+
+  @include down(#{$bp-sm}) {
+    gap: 4px;
+  }
+
+  &:focus-within label {
+    color: var(--brand-green-dark);
+  }
+
+  &.error {
+    color: #FF4D4D;
+  }
+
+  label {
+    color: var(--gray-dark);
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 120%; /* 19.2px */
+
+    @include down(#{$bp-sm}) {
+      font-size: 14px;
+    }
+  }
+
+  input {
+    width: 100%;
+  }
+}
+
+.account-modal__label-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+
+  a {
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+}
+
+.form-login-wrap,
+.form-register-wrap,
+.form_recovery_wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  align-self: stretch;
+}
+
+.form-register-wrap {
+  @include down(#{$bp-sm}) {
+    gap: 20px;
+  }
 }
 
 .form_validate {
@@ -719,6 +833,31 @@ input[type="radio"] {
   @include down(#{$bp-sm}) {
     height: 48px;
   }
+
+}
+
+.anyweb-shipping-dropdown-host {
+  display: block;
+  width: 100%;
+
+  & > .select2-container {
+    position: static !important;
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    margin-top: 6px;
+  }
+
+  .select2-dropdown {
+    position: static !important;
+    display: block;
+    width: 100% !important;
+  }
+
+  .select2-results__options {
+    max-height: 180px;
+    overflow-y: auto;
+  }
 }
 
 .select2-dropdown {
@@ -773,7 +912,6 @@ input[type="radio"] {
     scrollbar-color: #D9D9D9 transparent;
   }
 }
-
 
 .select2-container--default {
   .select2-selection--single {
@@ -860,7 +998,7 @@ input[type="radio"] {
   }
 
   .select2-search--dropdown {
-    padding: 6px 0 !important;
+    padding: 0 0 6px 0 !important;
 
     .select2-search__field {
       display: flex;
@@ -913,5 +1051,100 @@ input[type="radio"] {
   .select2-results__option--highlighted[aria-selected] {
     background-color: var(--bg-info-message) !important;
     color: var(--brand-green-dark) !important;
+  }
+}
+
+.account-modal__check {
+  position: relative;
+  display: flex;
+
+  input {
+    position: unset !important;
+    appearance: none;
+    flex: none;
+  }
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gray-dark);
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 120%; /* 16.8px */
+
+    &::before {
+      position: relative !important;
+      display: block;
+    }
+  }
+}
+
+.account-modal__submit {
+  width: 189px;
+  height: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  padding: 0;
+  background: url('../image/login-submit.svg') no-repeat center center;
+  background-size: 100% 100%;
+  color: var(--color-white);
+  text-align: center;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 120%;
+
+  &[name='register'] {
+    width: 207px;
+    height: 68px;
+
+    @include down(#{$bp-sm}) {
+      width: 182px;
+      height: 60px;
+    }
+  }
+
+  @include down(#{$bp-sm}) {
+    width: 166px;
+    height: 59px;
+    font-size: 16px;
+  }
+}
+
+.account-modal__recovery-submit {
+  width: 189px;
+  height: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  padding: 0;
+  background: url('../image/recovery-submit.svg') no-repeat center center;
+  background-size: 100% 100%;
+  color: var(--brand-orange);
+  text-align: center;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 120%;
+
+  &[name='register'] {
+    width: 207px;
+    height: 68px;
+
+    @include down(#{$bp-sm}) {
+      width: 182px;
+      height: 60px;
+    }
+  }
+
+  @include down(#{$bp-sm}) {
+    width: 166px;
+    height: 59px;
+    font-size: 16px;
   }
 }

@@ -32,6 +32,7 @@
   --border-color-error: #FF6C6C;
   --bg-input-error: #FFF9F9;
   --bg-info-message: #E3F7F1;
+  --bg-info-error: #FFE0D8;
 }
 
 /* ==================================================
@@ -237,6 +238,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   padding: 0;
+}
+body.modal-open {
+  position: fixed !important;
 }
 body.modal-open header.header {
   isolation: isolate;
@@ -570,6 +574,7 @@ main > .section {
 @media (max-width: 769px) {
   .modal.show {
     flex-direction: column;
+    align-items: center;
     justify-content: flex-start;
   }
 }
@@ -582,7 +587,8 @@ main > .section {
     justify-content: end;
     object-fit: contain;
     margin-bottom: 4px;
-    width: 328px;
+    width: 100%;
+    padding: 0;
   }
   .modal.show .mob-close-modal svg {
     width: 50px;
@@ -590,6 +596,7 @@ main > .section {
   }
 }
 .modal .modal-dialog {
+  position: fixed;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -599,7 +606,7 @@ main > .section {
 }
 @media (max-width: 769px) {
   .modal .modal-dialog {
-    margin-top: 24px;
+    margin-top: 10px;
   }
 }
 
@@ -625,6 +632,357 @@ main > .section {
 .modal-body.product-description-price-section {
   align-items: center;
   justify-content: center;
+}
+
+.account-modal {
+  --bs-modal-width: 620px;
+}
+.account-modal .modal-dialog-scrollable .modal-content {
+  max-height: calc(100dvh - 70px) !important;
+  overflow: visible;
+}
+.account-modal .modal-content {
+  position: relative;
+  border: 3px solid var(--brand-orange);
+  border-radius: 16px 15px 34px 10px/10px 60px 20px 10px;
+  background: #fff;
+}
+.account-modal .modal-body {
+  max-width: unset;
+  gap: 32px;
+  padding: 49px 128px 29px;
+}
+@media (max-width: 769px) {
+  .account-modal .modal-body {
+    width: 324px;
+    max-width: 100%;
+    max-height: 100dvh !important;
+    gap: 24px;
+    padding: 30px 14px !important;
+  }
+}
+.account-modal .modal-body.account-mode-recovery, .account-modal .modal-body.account-mode-recovery-sent {
+  height: 533px;
+}
+@media (max-width: 769px) {
+  .account-modal .modal-body.account-mode-recovery, .account-modal .modal-body.account-mode-recovery-sent {
+    height: 478px;
+    max-height: 100%;
+  }
+}
+.account-modal .modal-body.account-mode-recovery-sent {
+  background-image: url("../image/книга_на_клетке.svg");
+  background-repeat: no-repeat;
+  background-size: 229px;
+  background-position: right bottom;
+}
+.account-modal .modal-body.account-mode-register-sent {
+  height: 679px;
+}
+@media (max-width: 769px) {
+  .account-modal .modal-body.account-mode-register-sent {
+    height: 595px;
+    max-height: 100%;
+  }
+}
+.account-modal[hidden] {
+  display: none !important;
+}
+.account-modal form {
+  max-width: 364px;
+  min-width: 296px;
+  width: 100%;
+  margin-inline: auto;
+}
+.account-modal form > label:not(.account-modal__check) {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+@media (max-width: 769px) {
+  .account-modal form {
+    width: 100%;
+  }
+}
+.account-modal input:not([type=hidden]):not([type=checkbox]) {
+  box-sizing: border-box;
+  width: 100%;
+}
+.account-modal:is(input, button, a):focus-visible {
+  outline: 2px solid #007f79;
+  outline-offset: 2px;
+}
+
+#loginModal [data-account-panel][hidden] {
+  display: none !important;
+}
+
+.account-modal__title {
+  text-align: center;
+  color: var(--gray-dark);
+  font-size: 42px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 32px; /* 76.19% */
+}
+@media (max-width: 769px) {
+  .account-modal__title {
+    font-size: 34px;
+  }
+}
+
+.account-modal__close {
+  position: absolute;
+  z-index: 1;
+  top: 21px;
+  right: 20px;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  align-items: center;
+  background: url("../image/bg-close-button.svg") no-repeat center;
+  background-size: cover;
+  padding: 0;
+  margin: 0;
+  object-fit: contain;
+}
+.account-modal__close svg {
+  width: 18px;
+  height: 18px;
+  aspect-ratio: 1/1;
+}
+@media (max-width: 769px) {
+  .account-modal__close {
+    display: none;
+  }
+}
+
+.account-modal__notices {
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.account-modal__password {
+  width: 100%;
+  position: relative;
+}
+
+.account-modal__switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 16.8px */
+}
+.account-modal__switch button {
+  color: var(--brand-green-dark);
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+}
+
+.account-modal__check_wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+  color: var(--color-base);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 14.4px */
+}
+.account-modal__check_wrap .account-modal__check span {
+  font-size: inherit;
+}
+
+.account-register-privacy {
+  position: relative;
+  display: inline-flex !important;
+  gap: 10px;
+}
+.account-register-privacy a {
+  text-decoration: underline;
+}
+.account-register-privacy span::before {
+  content: unset !important;
+}
+.account-register-privacy input {
+  position: unset;
+  left: unset;
+  -webkit-appearance: none;
+  appearance: none;
+  margin: unset;
+}
+.account-register-privacy input::before {
+  content: "";
+  display: block;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  background: url("../image/checkbox-gray.svg") no-repeat;
+  background-size: 100%;
+}
+.account-register-privacy input:checked::before {
+  background: url("../image/checkbox-checked.svg") no-repeat;
+  background-size: 100%;
+}
+
+.label-text-section {
+  display: inline-block !important;
+  color: var(--color-base);
+  font-size: 12px !important;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 14.4px */
+}
+
+.button-dash-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  color: var(--brand-green-dark);
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+}
+.button-dash-line span {
+  display: block;
+  width: 100%;
+  height: 4px;
+  background-image: url("../image/button-dush-line.svg");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.button-dash-line[data-account-show=login]:not(.button-dash-line[data-account-recovery-back]) span {
+  background-size: 150% auto;
+  background-position: right;
+}
+.button-dash-line[data-account-recovery-back] span {
+  background-repeat: repeat;
+  background-size: 100%;
+}
+
+.section-login-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  align-self: stretch;
+}
+@media (max-width: 769px) {
+  .section-login-wrap[data-account-panel=register] {
+    gap: 20px;
+  }
+}
+
+.account-modal__recovery {
+  max-width: 100%;
+  display: flex;
+  width: 364px;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+}
+
+.account-modal__recovery-description {
+  color: var(--color-base);
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 16.8px */
+}
+
+.account-modal__recovery-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  align-self: stretch;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  color: var(--color-base);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 16.8px */
+}
+
+.account-modal__recovery-sent {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 16px 120px;
+  text-align: center;
+  flex: 1;
+}
+.account-modal__recovery-sent p {
+  max-width: 364px;
+  margin: 0 auto 16px;
+}
+.account-modal__recovery-sent strong {
+  color: var(--brand-green-dark);
+  overflow-wrap: anywhere;
+}
+
+.account-modal__recovery-error {
+  text-align: center;
+  color: var(--color-error);
+  font-size: 100%;
+  font-weight: 500;
+}
+
+.account-modal__register-sent {
+  max-width: 364px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+}
+@media (max-width: 769px) {
+  .account-modal__register-sent {
+    gap: 24px;
+  }
+}
+.account-modal__register-sent .register-sent_text_wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.account-modal__register-sent .accent_text {
+  color: var(--color-base);
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+}
+.account-modal__register-sent .accent_text strong {
+  color: var(--brand-green-prymary);
+}
+.account-modal__register-sent .modal-image {
+  max-width: 270px;
+  height: auto;
+}
+@media (max-width: 769px) {
+  .account-modal__register-sent .modal-image {
+    max-width: 232px;
+  }
 }
 
 #woosw_wishlist {
@@ -7100,6 +7458,7 @@ textarea {
 
 input[type=password],
 input[type=text],
+input[type=email],
 #account_password,
 .input-text {
   border: 1px solid var(--border-input);
@@ -7117,6 +7476,7 @@ input[type=text],
 @media (max-width: 769px) {
   input[type=password],
   input[type=text],
+  input[type=email],
   #account_password,
   .input-text {
     height: 48px;
@@ -7124,6 +7484,7 @@ input[type=text],
 }
 input[type=password]::placeholder,
 input[type=text]::placeholder,
+input[type=email]::placeholder,
 #account_password::placeholder,
 .input-text::placeholder {
   color: var(--gray-light);
@@ -7134,12 +7495,14 @@ input[type=text]::placeholder,
 }
 input[type=password]:focus-within,
 input[type=text]:focus-within,
+input[type=email]:focus-within,
 #account_password:focus-within,
 .input-text:focus-within {
   border-color: var(--brand-green-prymary);
 }
 input[type=password]:focus-within ~ label,
 input[type=text]:focus-within ~ label,
+input[type=email]:focus-within ~ label,
 #account_password:focus-within ~ label,
 .input-text:focus-within ~ label {
   color: var(----brand-green-prymary);
@@ -7149,6 +7512,10 @@ input[type=text]:-webkit-autofill,
 input[type=text]:-webkit-autofill:hover,
 input[type=text]:-webkit-autofill:focus,
 input[type=text]:-webkit-autofill:active,
+input[type=email]:-webkit-autofill,
+input[type=email]:-webkit-autofill:hover,
+input[type=email]:-webkit-autofill:focus,
+input[type=email]:-webkit-autofill:active,
 #account_password:-webkit-autofill,
 #account_password:-webkit-autofill:hover,
 #account_password:-webkit-autofill:focus,
@@ -7176,6 +7543,7 @@ input[type=radio] + span:before {
   left: 0;
   top: 0;
   width: 16px;
+  min-width: 16px;
   height: 16px;
   background: url("../image/checkbox.svg") no-repeat;
 }
@@ -7251,6 +7619,42 @@ input[type=radio]:checked + label::before {
   background-size: 100%;
 }
 
+.show-password-input {
+  background-color: transparent;
+  border-radius: 0;
+  border: 0;
+  cursor: pointer;
+  font-size: inherit;
+  line-height: inherit;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  right: 20px !important;
+  text-decoration: none;
+  top: 50%;
+  transform: translateY(-50%);
+  -moz-osx-font-smoothing: inherit;
+  -webkit-appearance: none;
+  -webkit-font-smoothing: inherit;
+}
+.show-password-input::before {
+  content: "";
+  display: block;
+  background-image: url("../image/eye-closed.svg") !important;
+  background-repeat: no-repeat;
+  background-size: cover;
+  width: 25px;
+  height: 25px;
+  aspect-ratio: 1/1;
+}
+.show-password-input.display-password::before {
+  background-image: url("../image/eye-opened.svg") !important;
+  background-size: contain;
+  width: 25px;
+  height: 25px;
+  aspect-ratio: 1/1;
+}
+
 .select {
   min-width: 100%;
 }
@@ -7268,6 +7672,76 @@ input[type=radio]:checked + label::before {
   font-style: normal;
   font-weight: 600;
   line-height: 120%;
+}
+
+.inputs-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+}
+
+.input-holder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  align-self: stretch;
+}
+@media (max-width: 769px) {
+  .input-holder {
+    gap: 4px;
+  }
+}
+.input-holder:focus-within label {
+  color: var(--brand-green-dark);
+}
+.input-holder.error {
+  color: #FF4D4D;
+}
+.input-holder label {
+  color: var(--gray-dark);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+}
+@media (max-width: 769px) {
+  .input-holder label {
+    font-size: 14px;
+  }
+}
+.input-holder input {
+  width: 100%;
+}
+
+.account-modal__label-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.account-modal__label-row a {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.form-login-wrap,
+.form-register-wrap,
+.form_recovery_wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  align-self: stretch;
+}
+
+@media (max-width: 769px) {
+  .form-register-wrap {
+    gap: 20px;
+  }
 }
 
 .form_validate .input-holder.error .input {
@@ -7740,6 +8214,27 @@ input[type=radio]:checked + label::before {
   }
 }
 
+.anyweb-shipping-dropdown-host {
+  display: block;
+  width: 100%;
+}
+.anyweb-shipping-dropdown-host > .select2-container {
+  position: static !important;
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  margin-top: 6px;
+}
+.anyweb-shipping-dropdown-host .select2-dropdown {
+  position: static !important;
+  display: block;
+  width: 100% !important;
+}
+.anyweb-shipping-dropdown-host .select2-results__options {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
 .select2-dropdown {
   border-color: transparent !important;
 }
@@ -7856,7 +8351,7 @@ input[type=radio]:checked + label::before {
   background-size: 11px 11px;
 }
 .select2-container--default .select2-search--dropdown {
-  padding: 6px 0 !important;
+  padding: 0 0 6px 0 !important;
 }
 .select2-container--default .select2-search--dropdown .select2-search__field {
   display: flex;
@@ -7906,6 +8401,100 @@ input[type=radio]:checked + label::before {
 .select2-container--default .select2-results__option--highlighted[aria-selected] {
   background-color: var(--bg-info-message) !important;
   color: var(--brand-green-dark) !important;
+}
+
+.account-modal__check {
+  position: relative;
+  display: flex;
+}
+.account-modal__check input {
+  position: unset !important;
+  appearance: none;
+  flex: none;
+}
+.account-modal__check span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gray-dark);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 16.8px */
+}
+.account-modal__check span::before {
+  position: relative !important;
+  display: block;
+}
+
+.account-modal__submit {
+  width: 189px;
+  height: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  padding: 0;
+  background: url("../image/login-submit.svg") no-repeat center center;
+  background-size: 100% 100%;
+  color: var(--color-white);
+  text-align: center;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 120%;
+}
+.account-modal__submit[name=register] {
+  width: 207px;
+  height: 68px;
+}
+@media (max-width: 769px) {
+  .account-modal__submit[name=register] {
+    width: 182px;
+    height: 60px;
+  }
+}
+@media (max-width: 769px) {
+  .account-modal__submit {
+    width: 166px;
+    height: 59px;
+    font-size: 16px;
+  }
+}
+
+.account-modal__recovery-submit {
+  width: 189px;
+  height: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  padding: 0;
+  background: url("../image/recovery-submit.svg") no-repeat center center;
+  background-size: 100% 100%;
+  color: var(--brand-orange);
+  text-align: center;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 120%;
+}
+.account-modal__recovery-submit[name=register] {
+  width: 207px;
+  height: 68px;
+}
+@media (max-width: 769px) {
+  .account-modal__recovery-submit[name=register] {
+    width: 182px;
+    height: 60px;
+  }
+}
+@media (max-width: 769px) {
+  .account-modal__recovery-submit {
+    width: 166px;
+    height: 59px;
+    font-size: 16px;
+  }
 }
 
 .bx-breadcrumb {
@@ -9896,11 +10485,45 @@ input[type=radio]:checked + label::before {
     font-size: 14px;
   }
 }
+.woocommerce-error li,
+.woocommerce-info li,
+.woocommerce-message li {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
 .woocommerce-error a,
 .woocommerce-info a,
 .woocommerce-message a {
   font-size: 110%;
   text-decoration: underline;
+}
+
+.woocommerce-error {
+  background-color: var(--bg-info-error);
+  border-radius: 8px 80px 80px 11px/8px 11px 11px 12px;
+  border: unset;
+}
+.woocommerce-error::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: url("../image/notice-error.svg") center/contain no-repeat;
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (max-width: 576px) {
+  .woocommerce-error::before {
+    width: 16px;
+    height: 16px;
+  }
+}
+.woocommerce-error a {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  text-decoration: unset !important;
 }
 
 .woocommerce-message:has(a.restore-item) {
@@ -10489,6 +11112,7 @@ form.checkout .anyweb-checkout__shipping .woocommerce-additional-fields:not(#shi
 }
 
 #anyweb-checkout-payment-methods li {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -10517,6 +11141,9 @@ form.checkout .anyweb-checkout__shipping .woocommerce-additional-fields:not(#shi
   #anyweb-checkout-payment-methods li label::before {
     transform: translateY(-10%);
   }
+}
+#anyweb-checkout-payment-methods li.wc_payment_method:has(> input[name=payment_method]:checked) > label {
+  font-weight: 500;
 }
 #anyweb-checkout-payment-methods .wc_payment_methods {
   display: flex;
@@ -10554,6 +11181,9 @@ form.checkout .anyweb-checkout__shipping .woocommerce-additional-fields:not(#shi
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
+}
+#anyweb-checkout-payment-methods .payment_method_morkva-liqpay img {
+  display: none;
 }
 
 .payment_methods_info {
@@ -10599,14 +11229,14 @@ form.checkout .anyweb-checkout__shipping .woocommerce-additional-fields:not(#shi
 }
 .anyweb-checkout__billing label.woocommerce-form__label-for-checkbox span {
   position: relative;
+  display: flex;
+  gap: 8px;
   color: var(--gray-dark);
   font-family: var(--fm-base);
   font-size: 16px;
   font-style: normal;
   font-weight: 400;
   line-height: 120%;
-  margin-left: 16px;
-  padding: 0 0 0 10px;
 }
 @media (max-width: 576px) {
   .anyweb-checkout__billing label.woocommerce-form__label-for-checkbox span {
@@ -10614,8 +11244,12 @@ form.checkout .anyweb-checkout__shipping .woocommerce-additional-fields:not(#shi
   }
 }
 .anyweb-checkout__billing label.woocommerce-form__label-for-checkbox span:before {
-  left: -16px;
-  height: 100%;
+  display: block;
+  position: relative;
+  left: 0;
+  min-width: 16px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
   background-size: 16px 16px;
 }
@@ -10845,6 +11479,7 @@ form.checkout .anyweb-checkout__shipping .woocommerce-additional-fields:not(#shi
 }
 @media (max-width: 769px) {
   .anyweb-checkout .woocommerce-account-fields #account_password_field {
+    min-width: unset;
     width: 100%;
   }
 }

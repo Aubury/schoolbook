@@ -57,7 +57,7 @@ $is_order_page ? $bottom_line = '<div class="header-bottom-line"></div>' : $bott
                     <!-- .header-left-section -->
                     <div class="header-left-section">
                         <div class="header-menu-block">
-                            <div class="burger-title">
+                            <div class="burger-title" data-anyweb-menu-toggle>
                                 <div class="burger-menu"></div>
                                 <span>меню</span>
                             </div> <!-- end .burger-title -->

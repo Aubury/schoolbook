@@ -41,7 +41,10 @@ if ( is_user_logged_in() ) {
             <div class="flex-between w-100">
                 <label for="password"><?php esc_html_e( 'Password', 'woocommerce' ); ?></label>
                 <span class="lost_password">
-                    <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Lost your password?', 'woocommerce' ); ?></a>
+                    <a  href="<?php echo esc_url( wp_lostpassword_url() ); ?>"
+                        data-checkout-recovery-open>
+                        <?php esc_html_e( 'Lost your password?', 'woocommerce' ); ?>
+                    </a>
                 </span>
             </div>
 

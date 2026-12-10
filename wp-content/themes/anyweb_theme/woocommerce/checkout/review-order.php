@@ -128,6 +128,37 @@ $recommendations_total = (float) WC()->cart->get_cart_contents_total()
                         </div>
                     <?php endif; ?>
 
+                    <?php foreach ( WC()->cart->get_coupons() as $code => $coupon ) : ?>
+
+                        <?php
+                        $is_saphali_discount = in_array(
+                            $coupon->get_discount_type(),
+                            [ 'fixed_total_shop', 'fixed_total_cart' ],
+                            true
+                        );
+
+                        $amount = (float) $cart->get_coupon_discount_amount(
+                            $code,
+                            ! $cart->display_prices_including_tax()
+                        );
+
+//                        if ( $is_saphali_discount && round( $amount, wc_get_price_decimals() ) <= 0 ) {
+//                            continue;
+//                        }
+
+                        ?>
+                        <div class="cart-summary__row cart-discount coupon-<?php echo esc_attr( sanitize_title( $code ) ); ?>">
+                            <span><?php wc_cart_totals_coupon_label( $coupon ); ?></span>
+                            <span><?php echo wp_kses_post( wc_price( -$amount ) ); ?></span>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <?php foreach ( WC()->cart->get_fees() as $fee ) : ?>
+                        <div class="cart-summary__row fee">
+                            <span><?php echo esc_html( $fee->name ); ?></span>
+                            <span><?php wc_cart_totals_fee_html( $fee ); ?></span>
+                        </div>
+                    <?php endforeach; ?>
 
                     <?php if ( $cart->needs_shipping() && $free_shipping_min > 0 ) : ?>
 
@@ -158,38 +189,6 @@ $recommendations_total = (float) WC()->cart->get_cart_contents_total()
                         </div>
 
                     <?php endif; ?>
-
-                    <?php foreach ( WC()->cart->get_coupons() as $code => $coupon ) : ?>
-
-                        <?php
-                        $is_saphali_discount = in_array(
-                            $coupon->get_discount_type(),
-                            [ 'fixed_total_shop', 'fixed_total_cart' ],
-                            true
-                        );
-
-                        $amount = (float) $cart->get_coupon_discount_amount(
-                            $code,
-                            ! $cart->display_prices_including_tax()
-                        );
-
-                        if ( $is_saphali_discount && round( $amount, wc_get_price_decimals() ) <= 0 ) {
-                            continue;
-                        }
-
-                        ?>
-                        <div class="cart-summary__row cart-discount coupon-<?php echo esc_attr( sanitize_title( $code ) ); ?>">
-                            <span><?php wc_cart_totals_coupon_label( $coupon ); ?></span>
-                            <span><?php echo wp_kses_post( wc_price( -$amount ) ); ?></span>
-                        </div>
-                    <?php endforeach; ?>
-
-                    <?php foreach ( WC()->cart->get_fees() as $fee ) : ?>
-                        <div class="cart-summary__row fee">
-                            <span><?php echo esc_html( $fee->name ); ?></span>
-                            <span><?php wc_cart_totals_fee_html( $fee ); ?></span>
-                        </div>
-                    <?php endforeach; ?>
 
                     <?php if ( wc_tax_enabled() && ! WC()->cart->display_prices_including_tax() ) : ?>
                         <?php if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) : ?>

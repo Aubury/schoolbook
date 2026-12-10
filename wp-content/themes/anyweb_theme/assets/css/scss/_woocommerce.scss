@@ -1156,9 +1156,43 @@
     font-size: 14px;
   }
 
+  li {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+  }
+
   a {
     font-size: 110%;
     text-decoration: underline;
+  }
+}
+
+.woocommerce-error {
+  background-color: var(--bg-info-error);
+  border-radius: 8px 80px 80px 11px / 8px 11px 11px 12px;
+  border: unset;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    background: url("../image/notice-error.svg") center / contain no-repeat;
+    top: 50%;
+    transform: translateY(-50%);
+
+    @include down(#{$bp-xs}) {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  a {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    text-decoration: unset !important;
   }
 }
 

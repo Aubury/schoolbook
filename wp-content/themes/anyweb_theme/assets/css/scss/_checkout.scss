@@ -265,6 +265,7 @@ form.checkout .anyweb-checkout__shipping
 
 #anyweb-checkout-payment-methods {
   li {
+    position: relative;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -291,6 +292,10 @@ form.checkout .anyweb-checkout__shipping
           transform: translateY(-10%);
         }
       }
+    }
+
+    &.wc_payment_method:has(> input[name="payment_method"]:checked) > label {
+      font-weight: 500;
     }
   }
 
@@ -330,6 +335,12 @@ form.checkout .anyweb-checkout__shipping
       font-size: inherit;
       font-weight: inherit;
       line-height: inherit;
+    }
+  }
+
+  .payment_method_morkva-liqpay {
+    img {
+      display: none;
     }
   }
 }
@@ -384,22 +395,26 @@ form.checkout .anyweb-checkout__shipping
 
       span {
         position: relative;
+        display: flex;
+        gap: 8px;
         color: var(--gray-dark);
         font-family: var(--fm-base);
         font-size: 16px;
         font-style: normal;
         font-weight: 400;
         line-height: 120%;
-        margin-left: 16px;
-        padding: 0 0 0 10px;
 
         @include down(#{$bp-xs}) {
           font-size: 14px;
         }
 
         &:before {
-          left: -16px;
-          height: 100%;
+          display: block;
+          position: relative;
+          left: 0;
+          min-width: 16px;
+          width: 16px;
+          height: 16px;
           object-fit: contain;
           background-size: 16px 16px;
         }
@@ -654,6 +669,7 @@ form.checkout .anyweb-checkout__shipping
       gap: 6px;
 
       @include down(#{$bp-sm}) {
+        min-width: unset;
         width: 100%;
       }
 

@@ -39,6 +39,8 @@ body {
   padding: 0;
 
   &.modal-open {
+    position: fixed !important;
+
     header.header {
       isolation: isolate;
       z-index: 0;
@@ -358,8 +360,6 @@ hr {
       }
     }
   }
-
-
 }
 
 tab,
@@ -432,6 +432,7 @@ main {
 
     @include down(#{$bp-sm}) {
       flex-direction: column;
+      align-items: center;
       justify-content: flex-start;
     }
 
@@ -443,7 +444,8 @@ main {
         justify-content: end;
         object-fit: contain;
         margin-bottom: 4px;
-        width: 328px;
+        width: 100%;
+        padding: 0;
 
         svg {
           width: 50px;
@@ -454,6 +456,7 @@ main {
   }
 
   .modal-dialog {
+    position: fixed;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -462,7 +465,7 @@ main {
     margin-top: 75px;
 
     @include down(#{$bp-sm}) {
-      margin-top: 24px;
+      margin-top: 10px;
     }
   }
 }
@@ -492,6 +495,396 @@ main {
   }
 }
 
+.account-modal {
+  --bs-modal-width: 620px;
+
+  .modal-dialog-scrollable {
+    .modal-content {
+      max-height: calc(100dvh - 70px) !important;
+      overflow: visible;
+    }
+  }
+
+  .modal-content {
+    position: relative;
+    border: 3px solid var(--brand-orange);
+    border-radius: 16px 15px 34px 10px / 10px 60px 20px 10px;
+    background: #fff;
+  }
+
+  .modal-body {
+    max-width: unset;
+    gap: 32px;
+    padding: 49px 128px 29px;
+
+    @include down(#{$bp-sm}) {
+      width: 324px;
+      max-width: 100%;
+      max-height: 100dvh !important;
+      gap: 24px;
+      padding: 30px 14px !important;
+    }
+
+    &.account-mode-recovery,
+    &.account-mode-recovery-sent {
+      height: 533px;
+
+      @include down(#{$bp-sm}) {
+        height: 478px;
+        max-height: 100%;
+      }
+    }
+
+    &.account-mode-recovery-sent {
+      background-image: url("../image/книга_на_клетке.svg");
+      background-repeat: no-repeat;
+      background-size: 229px;
+      background-position: right bottom;
+    }
+
+    &.account-mode-register-sent {
+      height: 679px;
+
+      @include down(#{$bp-sm}) {
+        height: 595px;
+        max-height: 100%;
+      }
+    }
+
+    //&.account-mode-register {
+    //  @include down(#{$bp-sm}) {
+    //    max-height: 85dvh;
+    //  }
+    //}
+  }
+
+  &[hidden] {
+    display: none !important;
+  }
+
+  form {
+    max-width: 364px;
+    min-width: 296px;
+    width: 100%;
+    margin-inline: auto;
+
+    & > label:not(.account-modal__check) {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    @include down(#{$bp-sm}) {
+      width: 100%;
+    }
+  }
+
+  input:not([type="hidden"]):not([type="checkbox"]) {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  &:is(input, button, a):focus-visible {
+    outline: 2px solid #007f79;
+    outline-offset: 2px;
+  }
+}
+
+#loginModal {
+  [data-account-panel][hidden] {
+    display: none !important;
+  }
+}
+
+.account-modal__title {
+  text-align: center;
+  color: var(--gray-dark);
+  font-size: 42px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 32px; /* 76.19% */
+
+  @include down(#{$bp-sm}) {
+    font-size: 34px;
+  }
+}
+
+.account-modal__close {
+  position: absolute;
+  z-index: 1;
+  top: 21px;
+  right: 20px;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  align-items: center;
+  background: url('../image/bg-close-button.svg') no-repeat center;
+  background-size: cover;
+  padding: 0;
+  margin: 0;
+  object-fit: contain;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    aspect-ratio: 1 / 1;
+  }
+
+  @include down(#{$bp-sm}) {
+    display: none;
+  }
+}
+
+.account-modal__notices {
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.account-modal__password {
+  width: 100%;
+  position: relative;
+}
+
+.account-modal__switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 16.8px */
+
+  button {
+    color: var(--brand-green-dark);
+    text-align: center;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 120%; /* 19.2px */
+  }
+}
+
+.account-modal__check_wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+  color: var(--color-base);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 14.4px */
+
+  .account-modal__check span{
+    font-size: inherit;
+  }
+}
+
+.account-register-privacy {
+  position: relative;
+  display: inline-flex !important;
+  gap: 10px;
+
+  a {
+    text-decoration: underline;
+  }
+
+  span {
+    &::before {
+      content: unset !important;
+    }
+  }
+
+  input {
+    position: unset;
+    left: unset;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: unset;
+
+    &::before {
+      content: "";
+      display: block;
+      left: 0;
+      top: 0;
+      width: 16px;
+      height: 16px;
+      background: url('../image/checkbox-gray.svg') no-repeat;
+      background-size: 100%;
+    }
+
+    &:checked {
+      &::before {
+        background: url('../image/checkbox-checked.svg') no-repeat;
+        background-size: 100%;
+      }
+    }
+  }
+}
+
+.label-text-section {
+  display: inline-block !important;
+  color: var(--color-base);
+  font-size: 12px !important;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 14.4px */
+}
+
+.button-dash-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  color: var(--brand-green-dark);
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+
+  span {
+    display: block;
+    width: 100%;
+    height: 4px;
+    background-image: url("../image/button-dush-line.svg");
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  &[data-account-show='login']:not(&[data-account-recovery-back]) {
+      span {
+        background-size: 150% auto;
+        background-position: right;
+      }
+  }
+
+  &[data-account-recovery-back] {
+    span {
+      background-repeat: repeat;
+      background-size: 100%;
+    }
+  }
+}
+
+.section-login-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  align-self: stretch;
+
+  @include down(#{$bp-sm}) {
+    &[data-account-panel="register"] {
+      gap: 20px;
+    }
+  }
+}
+
+.account-modal__recovery {
+  max-width: 100%;
+  display: flex;
+  width: 364px;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  flex: 1;
+}
+
+.account-modal__recovery-description {
+  color: var(--color-base);
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 16.8px */
+}
+
+.account-modal__recovery-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  align-self: stretch;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  color: var(--color-base);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 16.8px */
+}
+
+.account-modal__recovery-sent {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 16px 120px;
+  text-align: center;
+  flex: 1;
+
+  p {
+    max-width: 364px;
+    margin: 0 auto 16px;
+  }
+
+  strong {
+    color: var(--brand-green-dark);
+    overflow-wrap: anywhere;
+  }
+}
+
+.account-modal__recovery-error {
+  text-align: center;
+  color: var(--color-error);
+  font-size: 100%;
+  font-weight: 500;
+}
+
+.account-modal__register-sent {
+  max-width: 364px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+
+  @include down(#{$bp-sm}) {
+    gap: 24px;
+  }
+
+  .register-sent_text_wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .accent_text {
+    color: var(--color-base);
+    text-align: center;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 120%; /* 19.2px */
+
+    strong {
+      color: var(--brand-green-prymary);
+    }
+  }
+
+  .modal-image {
+    max-width: 270px;
+    height: auto;
+
+    @include down(#{$bp-sm}) {
+      max-width: 232px;
+    }
+  }
+}
 
 #woosw_wishlist {
   display: none !important;

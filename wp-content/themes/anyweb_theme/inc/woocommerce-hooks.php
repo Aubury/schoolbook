@@ -1019,16 +1019,15 @@ function anyweb_checkout_loyalty_notice() {
         return;
     }
 
-//    echo do_shortcode('[saphali_user_discount]');
 
-    $loyalty_discount = (float) $cart->get_coupon_discount_amount(
-        'loyalnist',
-        ! $cart->display_prices_including_tax()
-    );
+//    $loyalty_discount = (float) $cart->get_coupon_discount_amount(
+//        'loyalnist',
+//        ! $cart->display_prices_including_tax()
+//    );
 
-    if ( round( $loyalty_discount, wc_get_price_decimals() ) <= 0 ) {
-        return;
-    }
+//    if ( round( $loyalty_discount, wc_get_price_decimals() ) <= 0 ) {
+//        return;
+//    }
 
     if (
         is_user_logged_in()
@@ -1112,6 +1111,7 @@ add_filter( 'woocommerce_checkout_fields', function ( $fields ) {
             : 'Реєструючись, я даю згоду на обробку персональних даних.',
         'required' => true,
         'priority' => 20,
+        'default'  => '1',
     );
 
     return $fields;
@@ -1283,6 +1283,250 @@ add_filter( 'gettext_woocommerce', function ( $translation, $text ) {
         return 'Товари в кошику оновлено';
     }
 
+    if ( 'Enter the first 3 letters' === $text && 'uk' === determine_locale() ) {
+        return 'Почніть вводити й оберіть зі списку';
+    }
+
+    if ( 'No results found.' === $text && 'uk' === determine_locale() ) {
+        return 'Не знайдено результатів.';
+    }
+
+    if ( "Invalid payment method." === $text && 'uk' === determine_locale() ) {
+        return "<strong>Оплата</strong> не обрана, будь ласка, виберіть опцію.";
+    }
+
+    if ( "Поле %s обов'язкове." === $text ) {
+        return '%s — обов’язкове поле.';
+    }
+
     return $translation;
 }, 10, 2 );
 
+add_filter(
+    'woocommerce_checkout_required_field_notice',
+    function ( $message, $label, $key ) {
+        if ( 'billing_first_name' === $key ) {
+            return '<strong>Ім’я</strong> — обов’язкове поле.';
+        }
+
+        return $message;
+    },
+    999,
+    3
+);
+
+function anyweb_format_shipping_required_notice( $message ) {
+    $text = html_entity_decode( $message, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+    $text = wp_strip_all_tags( $text );
+    $text = str_replace( [ '’', '‘', 'ʼ' ], "'", $text );
+    $text = trim( preg_replace( '/[\s\p{Z}]+/u', ' ', $text ) ?? $text );
+    $text = rtrim( $text, " ." );
+    $text = preg_replace( '~\s*/\s*~u', '/', $text ) ?? $text;
+
+    $labels = [
+        "Поле Місто (населений пункт) обов'язкове" => 'Місто (населений пункт)',
+        "Поле Відділення/поштомат обов'язкове"    => 'Відділення/поштомат',
+        "Поле Вулиця обов'язкове" =>  "Вулиця",
+        "Поле Будинок обов'язкове" => "Будинок"
+    ];
+
+    if ( ! isset( $labels[ $text ] ) ) {
+        return preg_replace(
+            '~(?:[\s\p{Z}]|&nbsp;)+[-–—](?:[\s\p{Z}]|&nbsp;)+(?=обов(?:[’\'ʼ]|&#0*39;|&apos;)язкове поле)~u',
+            ' — ',
+            $message
+        ) ?? $message;
+    }
+
+    return sprintf(
+        '<strong>%s</strong> — обов’язкове поле.',
+        esc_html( $labels[ $text ] )
+    );
+}
+
+add_filter( 'woocommerce_add_error', 'anyweb_format_shipping_required_notice', 99 );
+
+add_filter( 'gettext_mrkv-ua-shipping', function ( $translation, $text ) {
+
+    if ( 'Enter the first 3 letters' === $text && 'uk' === determine_locale() ) {
+        return 'Почніть вводити й оберіть зі списку';
+    }
+
+    if ( 'No results found.' === $text && 'uk' === determine_locale() ) {
+        return 'Не знайдено результатів.';
+    }
+
+    return $translation;
+}, 10, 2 );
+
+add_filter( 'woocommerce_process_registration_errors', function ( $errors ) {
+    if ( 'register' !== ( $_POST['anyweb_account_form'] ?? '' ) ) {
+        return $errors;
+    }
+
+    $name = isset( $_POST['anyweb_full_name'] ) && is_string( $_POST['anyweb_full_name'] )
+        ? sanitize_text_field( wp_unslash( $_POST['anyweb_full_name'] ) )
+        : '';
+
+    if ( '' === $name ) {
+        $errors->add( 'anyweb_name_required', 'Введіть прізвище та ім’я.' );
+    }
+
+    if ( '1' !== ( $_POST['anyweb_privacy'] ?? '' ) ) {
+        $errors->add( 'anyweb_privacy_required', 'Підтвердьте згоду на обробку персональних даних.' );
+    }
+
+    return $errors;
+} );
+
+add_action( 'woocommerce_created_customer', function ( $customer_id ) {
+    if (
+        'register' !== ( $_POST['anyweb_account_form'] ?? '' )
+        || ! isset( $_POST['anyweb_full_name'] )
+        || ! is_string( $_POST['anyweb_full_name'] )
+    ) {
+        return;
+    }
+
+    wp_update_user( [
+        'ID'           => $customer_id,
+        'display_name' => sanitize_text_field( wp_unslash( $_POST['anyweb_full_name'] ) ),
+    ] );
+} );
+
+add_filter( 'woocommerce_registration_redirect', function ( $redirect ) {
+    if (
+        'register' === ( $_POST['anyweb_account_form'] ?? '' )
+        && empty( $_POST['anyweb_remember_registration'] )
+    ) {
+        // WooCommerce уже установил cookie нового клиента. Делаем её сессионной.
+        $email = isset( $_POST['email'] ) && is_string( $_POST['email'] )
+            ? sanitize_email( wp_unslash( $_POST['email'] ) )
+            : '';
+        $customer = $email ? get_user_by( 'email', $email ) : false;
+
+        if ( $customer && get_current_user_id() === $customer->ID ) {
+            wp_set_auth_cookie( $customer->ID, false );
+        }
+    }
+
+    return $redirect;
+} );
+
+add_action( 'wp_loaded', function () {
+    if (
+        'register' !== ( $_POST['anyweb_account_form'] ?? '' )
+        || '1' !== ( $_POST['anyweb_register_modal'] ?? '' )
+    ) {
+        return;
+    }
+
+    if ( ! class_exists( 'WC_Form_Handler' ) || ! WC()->session ) {
+        wp_send_json_error( [
+            'message' => 'Реєстрація тимчасово недоступна.',
+        ], 503 );
+    }
+
+    $nonce = $_POST['woocommerce-register-nonce'] ?? '';
+
+    if ( ! is_string( $nonce ) || ! wp_verify_nonce( wp_unslash( $nonce ), 'woocommerce-register' ) ) {
+        wp_send_json_error( [
+            'message' => 'Оновіть сторінку та спробуйте ще раз.',
+        ], 403 );
+    }
+
+    if ( is_user_logged_in() ) {
+        wp_send_json_error( [
+            'message' => 'Ви вже увійшли в особистий кабінет. Оновіть сторінку.',
+        ], 409 );
+    }
+
+    foreach ( [ 'email', 'username', 'password', 'redirect' ] as $field ) {
+        if ( isset( $_POST[ $field ] ) && ! is_string( $_POST[ $field ] ) ) {
+            wp_send_json_error( [
+                'message' => 'Перевірте дані форми та спробуйте ще раз.',
+            ], 400 );
+        }
+    }
+
+    $previous_notices = wc_get_notices();
+    $registered = false;
+
+    add_filter( 'woocommerce_registration_auth_new_customer', function ( $allow_login ) use ( &$registered ) {
+        $registered = true;
+        return $allow_login;
+    }, PHP_INT_MAX );
+
+    add_filter( 'woocommerce_registration_redirect', function ( $redirect ) use ( $previous_notices ) {
+        wc_set_notices( $previous_notices );
+        wp_send_json_success();
+        return $redirect;
+    }, PHP_INT_MAX );
+
+    $email = isset( $_POST['email'] ) && is_string( $_POST['email'] )
+        ? trim( wp_unslash( $_POST['email'] ) )
+        : '';
+
+    if ( ! is_email( $email ) ) {
+        wp_send_json_error( [
+            'message' => 'Введіть коректний e-mail.',
+        ], 422 );
+    }
+
+    if ( ! isset( $_POST['register'] ) ) {
+        wp_send_json_error( [
+            'message' => 'Форма не передала команду реєстрації. Оновіть сторінку.',
+        ], 400 );
+    }
+
+    $registration_errors = [];
+
+    add_filter( 'woocommerce_add_error', static function ( $message ) use ( &$registration_errors ) {
+        $registration_errors[] = [ 'notice' => $message ];
+
+        return $message;
+    }, PHP_INT_MAX );
+
+    WC_Form_Handler::process_registration();
+
+    $errors = array_slice(
+        wc_get_notices( 'error' ),
+        count( $previous_notices['error'] ?? [] )
+    );
+
+    wc_set_notices( $previous_notices );
+
+    // WooCommerce может создать аккаунт без автоматического входа.
+    if ( $registered ) {
+        wp_send_json_success();
+    }
+
+    $messages = array_map( static function ( $notice ) {
+        return html_entity_decode(
+            wp_strip_all_tags( $notice['notice'] ),
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        );
+    }, $registration_errors ?: $errors );
+
+    wp_send_json_error( [
+        'message' => $messages
+            ? implode( "\n", $messages )
+            : 'Не вдалося зареєструватися. Перевірте дані форми та спробуйте ще раз.',
+    ], 422 );
+}, 19 );
+
+add_action( 'template_redirect', function () {
+    if ( is_user_logged_in() || ! function_exists( 'wc_print_notices' ) ) {
+        return;
+    }
+
+    $form = $_POST['anyweb_account_form'] ?? '';
+
+    if ( in_array( $form, [ 'login', 'register' ], true ) && wc_notice_count( 'error' ) ) {
+        set_query_var( 'anyweb_account_failed_form', $form );
+        set_query_var( 'anyweb_account_notices', wc_print_notices( true ) );
+    }
+}, 1 );
+
+add_filter( 'woocommerce_terms_is_checked_default', '__return_true' );
