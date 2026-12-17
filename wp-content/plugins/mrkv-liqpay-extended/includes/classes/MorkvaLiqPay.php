@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 /**
  * Morkva Liqpay Payment Module
  *
@@ -87,14 +88,14 @@ class MorkvaLiqPay
         if (empty($public_key)) 
         {
             # Stop job and show error
-            throw new InvalidArgumentException(__('Public Key is not entered in the settings', 'mrkv-liqpay-extended'));
+            throw new InvalidArgumentException(esc_html__('Public Key is not entered in the settings', 'mrkv-liqpay-extended'));
         }
 
         # Check Private Key
         if (empty($private_key)) 
         {
             # Stop job and show error
-            throw new InvalidArgumentException(__('Private Key is not entered in the settings', 'mrkv-liqpay-extended'));
+            throw new InvalidArgumentException(esc_html__('Private Key is not entered in the settings', 'mrkv-liqpay-extended'));
         }
 
         # Save Public Key
@@ -122,6 +123,50 @@ class MorkvaLiqPay
     }
 
     /**
+     * Language of the LiqPay payment page for the current visitor
+     *
+     * @param WC_Order|null $order Order being paid
+     * @return string "uk" or "en"
+     */
+    public static function mrkv_liqpay_get_language($order = null)
+    {
+        $locale = '';
+
+        if (function_exists('pll_current_language'))
+        {
+            $locale = pll_current_language('locale');
+        }
+        else
+        {
+            $code = apply_filters('wpml_current_language', null);
+
+            if (is_string($code) && '' !== $code)
+            {
+                $languages = apply_filters('wpml_active_languages', null);
+                $locale = isset($languages[$code]['default_locale']) ? $languages[$code]['default_locale'] : $code;
+            }
+            elseif (!empty($GLOBALS['TRP_LANGUAGE']))
+            {
+                $locale = $GLOBALS['TRP_LANGUAGE'];
+            }
+        }
+
+        if (empty($locale) && function_exists('get_locale'))
+        {
+            $locale = get_locale();
+        }
+
+        $language = 'uk';
+
+        if (is_string($locale) && '' !== $locale)
+        {
+            $language = in_array(strtolower(substr($locale, 0, 2)), array('uk', 'ru'), true) ? 'uk' : 'en';
+        }
+
+        return apply_filters('mrkv_liqpay_language', $language, $order);
+    }
+
+    /**
      * Create link for request
      *
      * @param array $params
@@ -132,9 +177,6 @@ class MorkvaLiqPay
      */
     public function cnb_link($params)
     {
-        # Save language code
-        $language = 'uk';
-
         # Combine all parameters
         $params    = $this->cnb_params($params);
         # Encode all parameters
@@ -204,35 +246,35 @@ class MorkvaLiqPay
         if (!isset($params['version'])) 
         {
             # Show Error message
-            throw new InvalidArgumentException(__('The version value is not set', 'mrkv-liqpay-extended'));
+            throw new InvalidArgumentException(esc_html__('The version value is not set', 'mrkv-liqpay-extended'));
         }
 
         # Check Amount of order
         if (!isset($params['amount'])) 
         {
             # Show Error message
-            throw new InvalidArgumentException(__('The value of the request amount is not set', 'mrkv-liqpay-extended'));
+            throw new InvalidArgumentException(esc_html__('The value of the request amount is not set', 'mrkv-liqpay-extended'));
         }
 
         # Check Currency data
         if (!isset($params['currency'])) 
         {
             # Show Error message
-            throw new InvalidArgumentException(__('Currency value is not set', 'mrkv-liqpay-extended'));
+            throw new InvalidArgumentException(esc_html__('Currency value is not set', 'mrkv-liqpay-extended'));
         }
 
         # Check currency support
         if (!in_array($params['currency'], $this->_supportedCurrencies)) 
         {
             # Show Error message
-            throw new InvalidArgumentException(__('Currency is not supported', 'mrkv-liqpay-extended'));
+            throw new InvalidArgumentException(esc_html__('Currency is not supported', 'mrkv-liqpay-extended'));
         }
 
         # Check description data
         if (!isset($params['description'])) 
         {
             # Show Error message
-            throw new InvalidArgumentException(__('Description value is not set', 'mrkv-liqpay-extended'));
+            throw new InvalidArgumentException(esc_html__('Description value is not set', 'mrkv-liqpay-extended'));
         }
 
         # Return all params
@@ -277,5 +319,111 @@ class MorkvaLiqPay
 
         # Return signature
         return $signature;
+    }
+
+    /**
+     * Cancel a hold (LiqPay releases it with the refund action)
+     *
+     * @param int|string $order_id Order id sent to LiqPay
+     * @param float|string $amount Amount
+     * @return array LiqPay answer, or array with the key "error" if the request failed
+     */
+    public function mrkv_liqpay_hold_cancel($order_id, $amount)
+    {
+        return $this->refund($order_id, $amount);
+    }
+
+    /**
+     * Refund a payment or a part of it
+     *
+     * @param int|string $order_id Order id sent to LiqPay
+     * @param float|string $amount Amount
+     * @return array LiqPay answer, or array with the key "error" if the request failed
+     */
+    public function refund($order_id, $amount)
+    {
+        return $this->api_request('refund', $order_id, $amount);
+    }
+
+    /**
+     * Finalize a hold
+     *
+     * @param int|string $order_id Order id sent to LiqPay
+     * @param float|string $amount Amount
+     * @return array LiqPay answer, or array with the key "error" if the request failed
+     */
+    public function mrkv_liqpay_hold_final($order_id, $amount)
+    {
+        return $this->api_request('hold_completion', $order_id, $amount);
+    }
+
+    /**
+     * Send a signed request to the LiqPay API
+     *
+     * @param string $action LiqPay action
+     * @param int|string $order_id Order id sent to LiqPay
+     * @param float|string $amount Amount
+     * @return array LiqPay answer, or array with the key "error" if the request failed
+     */
+    private function api_request($action, $order_id, $amount)
+    {
+        $url = 'https://www.liqpay.ua/api/request';
+
+        $data_array = array(
+            'action'     => $action,
+            'version'    => 3,
+            'public_key' => $this->_public_key,
+            'order_id'   => $order_id,
+            'amount'     => $amount
+        );
+
+        $json_data = json_encode($data_array);
+        $data = base64_encode($json_data);
+
+        # Create the signature
+        $signature_str = $this->_private_key . $data . $this->_private_key;
+        $signature = base64_encode(sha1($signature_str, true));
+
+        # Prepare POST fields
+        $post_fields = http_build_query(array(
+            'data' => $data,
+            'signature' => $signature
+        ));
+
+        # Make the POST request using WordPress HTTP API
+        $response = wp_remote_post($url, array(
+            'method'    => 'POST',
+            'body'      => $post_fields,
+            'headers'   => array(
+                'Content-Type' => 'application/x-www-form-urlencoded',
+            ),
+            'timeout'   => 30
+        ));
+
+        if (is_wp_error($response)) {
+            return array(
+                'success' => false,
+                'error'   => $response->get_error_message()
+            );
+        }
+
+        $decoded = json_decode(wp_remote_retrieve_body($response), true);
+
+        if (!is_array($decoded)) {
+            return array(
+                'success' => false,
+                'error'   => 'Invalid response from LiqPay'
+            );
+        }
+
+        # LiqPay answers errors with HTTP 200 and result = error
+        if (isset($decoded['result']) && $decoded['result'] === 'error') {
+            return array(
+                'success' => false,
+                'error'   => !empty($decoded['err_description']) ? $decoded['err_description'] : (isset($decoded['err_code']) ? $decoded['err_code'] : 'LiqPay error')
+            );
+        }
+
+        return $decoded;
     }
 }

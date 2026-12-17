@@ -30,15 +30,51 @@ jQuery(document).ready(function ($) {
         });
     }
 
+    function sanitizeUrl(url) {
+        if (!url) {
+            return '';
+        }
+
+        try {
+            const parsed = new URL(String(url), window.location.href);
+
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (err) {
+        }
+
+        return '';
+    }
+
     function updateTopList($el, items) {
         if (items && items.length > 0) {
             $el.empty();
             items.forEach(function (item) {
-                const name = item.url ? '<a href="' + item.url + '" target="_blank">' + item.name + '</a>' : item.name;
-                $el.append('<li><span class="product-name">' + name + '</span><span class="product-count">' + item.count + '</span></li>');
+                // Build DOM nodes with .text() to prevent XSS via product titles
+                const $li = $('<li>');
+                const $nameSpan = $('<span>', { 'class': 'product-name' });
+                const safeUrl = sanitizeUrl(item.url);
+
+                if (safeUrl) {
+                    $nameSpan.append($('<a>', {
+                        href: safeUrl,
+                        target: '_blank',
+                        rel: 'noopener noreferrer',
+                        text: item.name
+                    }));
+                } else {
+                    $nameSpan.text(item.name);
+                }
+
+                $li.append($nameSpan).append($('<span>', {
+                    'class': 'product-count',
+                    text: item.count
+                }));
+                $el.append($li);
             });
         } else {
-            $el.html('<li>' + woosw_stats.no_data_text + '</li>');
+            $el.empty().append($('<li>', { text: woosw_stats.no_data_text }));
         }
     }
 

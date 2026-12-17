@@ -3,7 +3,7 @@
 /*
 Plugin Name: Advanced Woo Search PRO
 Description: Advance ajax WooCommerce product search.
-Version: 3.75
+Version: 3.76
 Author: ILLID
 Plugin URI: https://kramakit.com/
 Author URI: https://kramakit.com/
@@ -108,7 +108,7 @@ final class AWS_PRO_Main {
      */
     private function define_constants() {
 
-        $this->define( 'AWS_PRO_VERSION', '3.75' );
+        $this->define( 'AWS_PRO_VERSION', '3.76' );
         $this->define( 'AWS_PRO_DIR', plugin_dir_path( AWS_PRO_FILE ) );
         $this->define( 'AWS_PRO_URL', plugin_dir_url( AWS_PRO_FILE ) );
         $this->define( 'AWS_PRO_BASENAME', plugin_basename( AWS_PRO_FILE ) );

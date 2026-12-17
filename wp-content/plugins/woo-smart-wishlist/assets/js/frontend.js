@@ -14,9 +14,9 @@
     }
 
     $(function () {
-        if (key === null || key === undefined || key === '') {
-            key = woosw_get_key();
-            woosw_set_key(key);
+        // Do not write woosw_key on initial page load; keep it empty until the first add-to-wishlist action (or authenticated sync)
+        if (!key || key === 'WOOSW' || !/^[A-Za-z0-9]{1,32}$/.test(key)) {
+            key = '';
         }
 
         // Load data for the first time
@@ -123,6 +123,12 @@
 
             if ((product_id > 0) && $('.woosw-item-' + product_id).length) {
                 $('.woosw-item-' + product_id).remove();
+
+                if (!$('#woosw_wishlist .woosw-items:not(.woosw-suggested-items) .woosw-item').length) {
+                    $('#woosw_wishlist').removeClass('woosw-loaded');
+                }
+
+                woosw_fix_height();
             }
 
             woosw_load_count();
@@ -181,7 +187,12 @@
 
                     if (response.content != null) {
                         $('#woosw_wishlist').html(response.content).addClass('woosw-loaded');
+                        woosw_perfect_scrollbar();
+                    } else if (response.status === 1) {
+                        $('#woosw_wishlist .woosw-items:not(.woosw-suggested-items) .woosw-item-' + id).remove();
                     }
+
+                    woosw_fix_height();
 
                     if (response.notice != null) {
                         woosw_notice(response.notice);
@@ -323,10 +334,12 @@
                 if (woosw_vars.button_action === 'message') {
                     $('#woosw_wishlist').removeClass('woosw-loaded');
 
+                    var safe_choose_image = woosw_safe_url(product_image);
+
                     $.notiny({
                         theme: 'woosw',
                         position: woosw_vars.message_position,
-                        image: product_image,
+                        image: safe_choose_image || undefined,
                         text: add_response.notice.replace('{name}', '<strong>' + woosw_html_entities(product_name) + '</strong>'),
                     });
                 }
@@ -465,12 +478,17 @@
     // add product
     $(document).on('click touch', '.woosw-item--add span', function (e) {
         var $this = $(this);
-        var key = $this.closest('.woosw-items').data('key');
+        var target_key = $this.closest('.woosw-items').data('key');
+
+        if ((!target_key || target_key === 'WOOSW') && woosw_vars.disable_unauthenticated !== 'yes') {
+            target_key = woosw_ensure_key();
+        }
+
         var $this_item = $this.closest('.woosw-item');
         var product_id = $this_item.attr('data-id');
         var product_name = $this_item.attr('data-product_name');
         var data = {
-            action: 'woosw_add', product_id: product_id, key: key, nonce: woosw_vars.nonce,
+            action: 'woosw_add', product_id: product_id, key: target_key, nonce: woosw_vars.nonce,
         };
 
         $this.addClass('woosw-item--adding');
@@ -480,6 +498,8 @@
 
             if (response.content != null) {
                 $('#woosw_wishlist').html(response.content).addClass('woosw-loaded');
+                woosw_perfect_scrollbar();
+                woosw_fix_height();
             }
 
             if (response.notice != null) {
@@ -491,8 +511,15 @@
             }
 
             if (response.data) {
-                if ($storage) {
-                    sessionStorage.setItem('woosw_data_' + response.data.key, JSON.stringify(response.data));
+                if (response.data.key && response.data.key !== 'WOOSW' && response.data.key !== '#') {
+                    if (!key) {
+                        key = response.data.key;
+                        woosw_set_key(key);
+                    }
+
+                    if ($storage) {
+                        sessionStorage.setItem('woosw_data_' + response.data.key, JSON.stringify(response.data));
+                    }
                 }
 
                 if (response.data.fragments) {
@@ -540,7 +567,10 @@
 
             if (response.content != null) {
                 $('#woosw_wishlist').html(response.content).addClass('woosw-loaded');
+                woosw_perfect_scrollbar();
             }
+
+            woosw_fix_height();
 
             if (response.notice != null) {
                 woosw_notice(response.notice);
@@ -586,7 +616,10 @@
             $.post(woosw_vars.wc_ajax_url.toString().replace('%%endpoint%%', 'woosw_empty'), data, function (response) {
                 if (response.content != null) {
                     $('#woosw_wishlist').html(response.content).addClass('woosw-loaded');
+                    woosw_perfect_scrollbar();
                 }
+
+                woosw_fix_height();
 
                 if (response.notice != null) {
                     woosw_notice(response.notice);
@@ -1038,6 +1071,7 @@
         $.post(woosw_vars.wc_ajax_url.toString().replace('%%endpoint%%', 'woosw_view_wishlist'), data, function (response) {
             woosw_manage_hide();
             $('#woosw_wishlist').removeClass('woosw-loaded').html(response);
+            woosw_perfect_scrollbar();
             woosw_wishlist_show();
             woosw_popup_loaded();
         });
@@ -1100,6 +1134,7 @@
         if ($(this).closest('.woosw-item').find('.woosw-item--note-add').length) {
             $(this).closest('.woosw-item').find('.woosw-item--note-add').show();
             $(this).hide();
+            woosw_fix_height();
         }
     });
 
@@ -1115,13 +1150,14 @@
             action: 'woosw_add_note',
             key: key,
             product_id: product_id,
-            note: woosw_html_entities(note),
+            note: note,
             nonce: woosw_vars.nonce,
         };
 
         $.post(woosw_vars.wc_ajax_url.toString().replace('%%endpoint%%', 'woosw_add_note'), data, function (response) {
-            $this.closest('.woosw-item').find('.woosw-item--note').html(response).show();
+            $this.closest('.woosw-item').attr('data-note', note).find('.woosw-item--note').html(response).show();
             $this.closest('.woosw-item').find('.woosw-item--note-add').hide();
+            woosw_fix_height();
             woosw_popup_loaded();
         });
     });
@@ -1150,11 +1186,20 @@
             // hide suggested section when searching
             $(this).closest('.woosw-popup-content').find('.woosw-suggested, .woosw-suggested-items').hide();
         }
+
+        woosw_fix_height();
     });
 
     // clear search on popup close
     $(document).on('click touch', '#woosw_wishlist .woosw-popup-close, .woosw-continue', function () {
         $('.woosw-search-input').val('').trigger('input');
+    });
+
+    // sync scrollbar after CSS intrinsic height transition completes
+    $(document).on('transitionend', '#woosw_wishlist .woosw-popup-content', function (e) {
+        if (e.originalEvent && e.originalEvent.propertyName === 'height') {
+            woosw_fix_height();
+        }
     });
 
     // resize
@@ -1249,22 +1294,24 @@
     }
 
     function woosw_change_count(count) {
-        $('#woosw_wishlist .woosw-count').html(count);
-        $('.woosw-link .woosw-link-inner').attr('data-count', count);
+        var safeCount = parseInt(count, 10) || 0;
 
-        if (parseInt(count) > 0) {
+        $('#woosw_wishlist .woosw-count').text(safeCount);
+        $('.woosw-link .woosw-link-inner').attr('data-count', safeCount);
+
+        if (safeCount > 0) {
             $('.woosw-empty').show();
         } else {
             $('.woosw-empty').hide();
         }
 
         if ($('.woosw-menu-item .woosw-menu-item-inner').length) {
-            $('.woosw-menu-item .woosw-menu-item-inner').attr('data-count', count);
+            $('.woosw-menu-item .woosw-menu-item-inner').attr('data-count', safeCount);
         } else {
-            $('.woosw-menu-item a').html('<span class="woosw-menu-item-inner" data-count="' + count + '"><i class="woosw-icon"></i><span>' + woosw_vars.menu_text + '</span></span>');
+            $('.woosw-menu-item a').html('<span class="woosw-menu-item-inner" data-count="' + safeCount + '"><i class="woosw-icon"></i><span>' + woosw_vars.menu_text + '</span></span>');
         }
 
-        $(document.body).trigger('woosw_change_count', [count]);
+        $(document.body).trigger('woosw_change_count', [safeCount]);
     }
 
     function woosw_notice(notice) {
@@ -1312,6 +1359,12 @@
     }
 
     function woosw_set_key(value) {
+        var cleanValue = String(value || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
+
+        if (!cleanValue || cleanValue === 'WOOSW') {
+            return;
+        }
+
         // keep the attributes identical to the PHP cookie writer (Woosw_Helper::set_cookie)
         var attributes = {
             expires: 7,
@@ -1327,7 +1380,16 @@
             attributes.domain = woosw_vars.cookie_domain;
         }
 
-        Cookies.set('woosw_key', value, attributes);
+        Cookies.set('woosw_key', cleanValue, attributes);
+    }
+
+    function woosw_ensure_key() {
+        if (!key || key === 'WOOSW' || !/^[A-Za-z0-9]{1,32}$/.test(key)) {
+            key = woosw_get_key();
+            woosw_set_key(key);
+        }
+
+        return key;
     }
 
     function woosw_get_key() {
@@ -1335,7 +1397,24 @@
         var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         var charactersLength = characters.length;
 
-        for (var i = 0; i < 6; i++) {
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            var maxValid = 256 - (256 % charactersLength);
+            var randomBytes = new Uint8Array(16);
+
+            while (result.length < 6) {
+                window.crypto.getRandomValues(randomBytes);
+
+                for (var i = 0; i < randomBytes.length && result.length < 6; i++) {
+                    if (randomBytes[i] < maxValid) {
+                        result.push(characters.charAt(randomBytes[i] % charactersLength));
+                    }
+                }
+            }
+
+            return result.join('');
+        }
+
+        for (var j = 0; j < 6; j++) {
             result.push(characters.charAt(Math.floor(Math.random() * charactersLength)));
         }
 
@@ -1343,8 +1422,23 @@
     }
 
     function woosw_fix_height() {
-        // fix for center only
-        jQuery('.woosw-popup-center .woosw-popup-content').height(2 * Math.floor(jQuery('.woosw-popup-center .woosw-popup-content').height() / 2) + 2);
+        // Popup height is handled natively via CSS intrinsic sizing; sync custom scrollbar after content changes
+        if (woosw_vars.perfect_scrollbar === 'yes') {
+            var $mid = jQuery('#woosw_wishlist .woosw-popup-content-mid');
+
+            if ($mid.length && $mid.hasClass('ps-container')) {
+                $mid.perfectScrollbar('update');
+                $mid.perfectScrollbar('update');
+
+                var el = $mid.get(0);
+                var maxScrollTop = Math.max(0, el.scrollHeight - el.clientHeight);
+
+                if (el.scrollTop > maxScrollTop) {
+                    el.scrollTop = maxScrollTop;
+                    $mid.perfectScrollbar('update');
+                }
+            }
+        }
     }
 
     function woosw_load_data() {
@@ -1359,8 +1453,15 @@
 
         $.post(woosw_vars.wc_ajax_url.toString().replace('%%endpoint%%', 'woosw_get_data'), data, function (response) {
             if (response) {
-                if ($storage) {
-                    sessionStorage.setItem('woosw_data_' + response.key, JSON.stringify(response));
+                if (response.key && response.key !== 'WOOSW' && response.key !== '#') {
+                    if ($storage) {
+                        sessionStorage.setItem('woosw_data_' + response.key, JSON.stringify(response));
+                    }
+
+                    if (key !== response.key) {
+                        key = response.key;
+                        woosw_set_key(response.key);
+                    }
                 }
 
                 if (response.fragments) {
@@ -1370,10 +1471,6 @@
                 if (response.ids) {
                     woosw_refresh_buttons(response.ids);
                     woosw_refresh_ids(response.ids);
-                }
-
-                if (response.key && (key === null || key === undefined || key === '' || key !== response.key)) {
-                    woosw_set_key(response.key);
                 }
 
                 $(document.body).trigger('woosw_data_refreshed', [response]);
@@ -1436,8 +1533,12 @@
 
     // add product to wishlist (extracted original add logic)
     function woosw_add_product($btn, id, product_name, product_image) {
+        if (woosw_vars.disable_unauthenticated !== 'yes') {
+            woosw_ensure_key();
+        }
+
         var data = {
-            action: 'woosw_add', product_id: id, nonce: woosw_vars.nonce,
+            action: 'woosw_add', product_id: id, key: key, nonce: woosw_vars.nonce,
         };
 
         $btn.addClass('woosw-adding').find('.woosw-btn-icon').removeClass(woosw_vars.button_normal_icon + ' ' + woosw_vars.button_added_icon).addClass(woosw_vars.button_loading_icon);
@@ -1461,10 +1562,12 @@
             if (woosw_vars.button_action === 'message') {
                 $('#woosw_wishlist').removeClass('woosw-loaded');
 
+                var safe_product_image = woosw_safe_url(product_image);
+
                 $.notiny({
                     theme: 'woosw',
                     position: woosw_vars.message_position,
-                    image: product_image,
+                    image: safe_product_image || undefined,
                     text: response.notice.replace('{name}', '<strong>' + woosw_html_entities(product_name) + '</strong>'),
                 });
             }
@@ -1482,8 +1585,15 @@
             }
 
             if (response.data) {
-                if ($storage) {
-                    sessionStorage.setItem('woosw_data_' + response.data.key, JSON.stringify(response.data));
+                if (response.data.key && response.data.key !== 'WOOSW' && response.data.key !== '#') {
+                    if (key !== response.data.key) {
+                        key = response.data.key;
+                        woosw_set_key(key);
+                    }
+
+                    if ($storage) {
+                        sessionStorage.setItem('woosw_data_' + response.data.key, JSON.stringify(response.data));
+                    }
                 }
 
                 if (response.data.fragments) {
@@ -1513,11 +1623,14 @@
 
         $.each(wishlists, function (i, wl) {
             var active_class = wl.is_default ? ' woosw-choose-item-default' : '';
-            html += '<div class="woosw-choose-item' + active_class + '" data-key="' + wl.key + '">';
+            var safeKey = woosw_html_entities(wl.key || '');
+            var displayName = woosw_html_entities(wl.name || '');
+            var safeWlCount = parseInt(wl.count, 10) || 0;
+
+            html += '<div class="woosw-choose-item' + active_class + '" data-key="' + safeKey + '">';
             html += '<div class="woosw-choose-item-info">';
-            var displayName = wl.name;
             html += '<span class="woosw-choose-item-name">' + displayName + '</span>';
-            html += '<span class="woosw-choose-item-count">(' + wl.count + ')</span>';
+            html += '<span class="woosw-choose-item-count">(' + safeWlCount + ')</span>';
 
             html += '<div class="woosw-item--badges">';
             if (wl.type === 'primary') {

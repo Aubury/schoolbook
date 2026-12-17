@@ -185,35 +185,75 @@ if ( ! class_exists( 'AWS_License_Notices' ) ) :
 
             $notices_num = $this->calculate_notices_num();
 
-            if ( ! $notices_num ) {
+            /*
+             * A remote notice may ask for a place in this counter ( menu_counter ), so that a
+             * banner shown on the plugin pages alone still has something to bring the user there.
+             * It is added to the top level item only: the bubble on the submenu is about the
+             * license page it sits on, and a campaign has nothing to do with that page.
+             */
+            $remote_num = class_exists( 'AWS_Remote_Notices' ) ? AWS_Remote_Notices::instance()->get_menu_counter() : 0;
+            $menu_num = $notices_num + $remote_num;
+
+            if ( ! $menu_num ) {
                 return;
             }
 
-            $license_action_html = '<span class="aws-updater-actions update-plugins" style="background-color:#ff0000;margin-left: 5px;"><span class="aws-updater-actions-count">' . $notices_num . '</span></span>';
+            if ( ! current_user_can( AWS_Admin_Helpers::user_admin_capability() ) ) {
+                return;
+            }
 
-            if ( current_user_can( AWS_Admin_Helpers::user_admin_capability() ) ) {
-
-                if ( $menu ) {
-                    foreach ( $menu as $menu_key => $menu_item ) {
-                        if ( $menu_item[2] === 'aws-options' ) {
-                            $menu[$menu_key][0] = '<div style="position:relative;white-space:nowrap;">' .  $menu[$menu_key][0] . '<span style="position:absolute;right:4px;">' . $license_action_html . '</span></div>';
-                        }
+            if ( $menu ) {
+                $menu_action_html = $this->get_menu_counter_html( $menu_num );
+                foreach ( $menu as $menu_key => $menu_item ) {
+                    if ( $menu_item[2] === 'aws-options' ) {
+                        $menu[$menu_key][0] = '<div style="position:relative;white-space:nowrap;">' .  $menu[$menu_key][0] . '<span style="position:absolute;right:4px;">' . $menu_action_html . '</span></div>';
                     }
                 }
+            }
 
-                if ( $submenu ) {
-                    foreach ( $submenu as $submenu_key => $submenu_items ) {
-                        if ( $submenu_key === 'aws-options' && $submenu_items ) {
-                            foreach ( $submenu_items as $submenu_item_key => $submenu_item ) {
-                                if ( $submenu_item[2] === 'aws-options-updates' ) {
-                                    $submenu[$submenu_key][$submenu_item_key][0] .= $license_action_html;
-                                }
+            if ( $submenu ) {
+
+                /*
+                 * Inside the menu each counter sits on the page it is about: a license problem is
+                 * solved on the license page, a remote notice is read on the settings page, which
+                 * is where its banner waits. The top level item above carries both at once, so
+                 * nothing is lost while the submenu is folded away.
+                 */
+                $submenu_counters = array(
+                    'aws-options'         => $remote_num,
+                    'aws-options-updates' => $notices_num,
+                );
+
+                foreach ( $submenu as $submenu_key => $submenu_items ) {
+                    if ( $submenu_key === 'aws-options' && $submenu_items ) {
+                        foreach ( $submenu_items as $submenu_item_key => $submenu_item ) {
+                            $page = isset( $submenu_item[2] ) ? $submenu_item[2] : '';
+                            if ( ! empty( $submenu_counters[ $page ] ) ) {
+                                $submenu[$submenu_key][$submenu_item_key][0] .= $this->get_menu_counter_html( $submenu_counters[ $page ] );
                             }
                         }
                     }
                 }
 
             }
+
+        }
+
+        /*
+         * Markup of the menu counter bubble
+         *
+         * @param int $num Number inside the bubble
+         *
+         * @return string
+         */
+        private function get_menu_counter_html( $num ) {
+
+            /*
+             * No colour of its own: .update-plugins is painted by the admin colour scheme the user
+             * picked, and darkened on hover by the same stylesheet, exactly as the bubble the
+             * Plugins menu carries for pending updates. A colour set here would override both.
+             */
+            return '<span class="aws-updater-actions update-plugins" style="margin-left: 5px;"><span class="aws-updater-actions-count">' . intval( $num ) . '</span></span>';
 
         }
 

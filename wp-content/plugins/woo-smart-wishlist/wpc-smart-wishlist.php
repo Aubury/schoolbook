@@ -8,15 +8,17 @@ Author URI: https://wpclever.net
 Text Domain: woo-smart-wishlist
 Domain Path: /languages/
 Requires Plugins: woocommerce
-Version: 6.2.2
+Version: 6.3.0
 Requires at least: 5.9
 WC requires at least: 3.0
 WC tested up to: 11.3
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSW_VERSION' ) && define( 'WOOSW_VERSION', '6.2.2' );
+! defined( 'WOOSW_VERSION' ) && define( 'WOOSW_VERSION', '6.3.0' );
 ! defined( 'WOOSW_FILE' ) && define( 'WOOSW_FILE', __FILE__ );
 ! defined( 'WOOSW_URI' ) && define( 'WOOSW_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSW_DIR' ) && define( 'WOOSW_DIR', plugin_dir_path( __FILE__ ) );
@@ -78,6 +80,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                     // menu
                     add_action( 'admin_init', [ $this, 'register_settings' ] );
+                    add_action( 'admin_init', [ $this, 'add_privacy_policy_content' ] );
                     add_filter( 'pre_update_option', [ $this, 'last_saved' ], 10, 2 );
                     add_action( 'admin_menu', [ $this, 'admin_menu' ] );
 
@@ -182,7 +185,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                 function document_title_parts( $title_parts ) {
                     $page_id = Woosw_Helper::get_page_id();
 
-                    if ( $page_id && is_page( $page_id ) && ( $key = get_query_var( 'woosw_id' ) ) ) {
+                    if ( $page_id && is_page( $page_id ) && ( $key = Woosw_Helper::sanitize_key( get_query_var( 'woosw_id' ) ) ) ) {
                         // skip if this is the primary wishlist
                         if ( Woosw_Helper::is_primary( $key ) ) {
                             return $title_parts;
@@ -199,9 +202,6 @@ if ( ! function_exists( 'woosw_init' ) ) {
                 }
 
                 function init() {
-                    // load text-domain
-                    load_plugin_textdomain( 'woo-smart-wishlist', false, basename( WOOSW_DIR ) . '/languages/' );
-
                     // get key
                     $key = Woosw_Helper::get_key();
 
@@ -289,7 +289,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                 function add_to_cart( $cart_item_key, $product_id ) {
                     $key = Woosw_Helper::get_key();
 
-                    if ( $key !== '#' ) {
+                    if ( $key !== '#' && Woosw_Helper::can_edit( $key ) ) {
                         $products = Woosw_Helper::get_ids( $key );
 
                         if ( array_key_exists( $product_id, $products ) ) {
@@ -302,7 +302,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                 }
 
                 function wishlist_add_by_link() {
-                    if ( ! isset( $_REQUEST['add-to-wishlist'] ) && ! isset( $_REQUEST['add_to_wishlist'] ) ) {
+                    if ( ! isset( $_REQUEST['add-to-wishlist'] ) && ! isset( $_REQUEST['add_to_wishlist'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public add-to-wishlist URL query parameter on cacheable product links.
                         return false;
                     }
 
@@ -310,31 +310,42 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     $product_id = absint( isset( $_REQUEST['add_to_wishlist'] ) ? (int) sanitize_text_field( wp_unslash( $_REQUEST['add_to_wishlist'] ?? '' ) ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                     $product_id = absint( isset( $_REQUEST['add-to-wishlist'] ) ? (int) sanitize_text_field( wp_unslash( $_REQUEST['add-to-wishlist'] ?? '' ) ) : $product_id ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-                    if ( $product_id ) {
-                        if ( $key !== '#' && $key !== 'WOOSW' ) {
-                            $product  = wc_get_product( $product_id );
-                            $products = Woosw_Helper::get_ids( $key );
+                    if ( $product_id && $key !== '#' ) {
+                        $product = wc_get_product( $product_id );
 
-                            if ( ! array_key_exists( $product_id, $products ) ) {
-                                // insert if not exists
-                                $products = [
-                                                    $product_id => [
-                                                            'time'   => time(),
-                                                            'price'  => is_a( $product, 'WC_Product' ) ? $product->get_price() : 0,
-                                                            'parent' => wp_get_post_parent_id( $product_id ) ?: 0,
-                                                            'note'   => ''
-                                                    ]
-                                            ] + $products;
-                                update_option( 'woosw_list_' . $key, $products, false );
-                                Woosw_Helper::clear_internal_cache( $key );
+                        if ( Woosw_Helper::can_add_product( $product ) ) {
+                            // Lazily issue woosw_key on first add-to-wishlist link click for guests without a cookie
+                            if ( $key === 'WOOSW' && ! is_user_logged_in() ) {
+                                $key = Woosw_Helper::get_key( true );
+                                Woosw_Helper::set_cookie( 'woosw_key', $key );
+                                $_COOKIE['woosw_key'] = $key;
+                                Woosw_Helper::clear_internal_cache();
+                            }
+
+                            if ( $key !== 'WOOSW' && Woosw_Helper::can_edit( $key ) ) {
+                                $products = Woosw_Helper::get_ids( $key );
+
+                                if ( ! array_key_exists( $product_id, $products ) ) {
+                                    // insert if not exists
+                                    $products = [
+                                                        $product_id => [
+                                                                'time'   => time(),
+                                                                'price'  => $product->get_price(),
+                                                                'parent' => wp_get_post_parent_id( $product_id ) ?: 0,
+                                                                'note'   => ''
+                                                        ]
+                                                ] + $products;
+                                    update_option( 'woosw_list_' . $key, $products, false );
+                                    Woosw_Helper::claim_guest_key( $key );
+                                    Woosw_Helper::clear_internal_cache( $key );
+                                }
                             }
                         }
                     }
 
                     // redirect to wishlist page
                     wp_safe_redirect( Woosw_Helper::get_url( $key, true ) );
-
-                    return null;
+                    exit;
                 }
 
                 function ajax_add() {
@@ -345,7 +356,8 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     }
 
                     $return  = [];
-                    $req_key = sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) );
+                    $req_key = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) ) );
+
                     if ( ! empty( $req_key ) && Woosw_Helper::can_edit( $req_key ) ) {
                         $key = $req_key;
                     } else {
@@ -357,56 +369,81 @@ if ( ! function_exists( 'woosw_init' ) ) {
                             $return['status']  = 0;
                             $return['notice']  = Woosw_Helper::localization( 'login_message', esc_html__( 'Please log in to use the Wishlist!', 'woo-smart-wishlist' ) );
                             $return['content'] = self::wishlist_content( $key, Woosw_Helper::localization( 'empty_message', esc_html__( 'There are no products on the Wishlist!', 'woo-smart-wishlist' ) ) );
-                        } else {
-                            $products = Woosw_Helper::get_ids( $key );
+                            wp_send_json( $return );
+                        }
 
-                            if ( ! array_key_exists( $product_id, $products ) ) {
-                                // insert if not exists
-                                $product = wc_get_product( $product_id );
+                        $product = wc_get_product( $product_id );
 
-                                $added_by = get_current_user_id();
-                                $is_owner = Woosw_Helper::is_owner( $key );
+                        if ( ! Woosw_Helper::can_add_product( $product ) ) {
+                            $return['status'] = 0;
+                            $return['notice'] = Woosw_Helper::localization( 'error_message', esc_html__( 'Have an error, please try again!', 'woo-smart-wishlist' ) );
+                            wp_send_json( $return );
+                        }
 
-                                $new_item = [
-                                        'time'   => time(),
-                                        'price'  => is_a( $product, 'WC_Product' ) ? $product->get_price() : 0,
-                                        'parent' => wp_get_post_parent_id( $product_id ) ?: 0,
-                                        'note'   => ''
-                                ];
+                        // Lazily create woosw_key on first add-to-wishlist request if no guest cookie exists yet
+                        if ( $key === 'WOOSW' && empty( $req_key ) && ! is_user_logged_in() ) {
+                            $key = Woosw_Helper::get_key( true );
+                            Woosw_Helper::set_cookie( 'woosw_key', $key );
+                            $_COOKIE['woosw_key'] = $key;
+                            Woosw_Helper::clear_internal_cache();
+                        }
 
-                                if ( ! $is_owner ) {
-                                    $new_item['user_id'] = $added_by;
-                                }
+                        if ( ! Woosw_Helper::can_edit( $key ) ) {
+                            $return['status'] = 0;
+                            $return['notice'] = Woosw_Helper::localization( 'error_message', esc_html__( 'Have an error, please try again!', 'woo-smart-wishlist' ) );
+                            wp_send_json( $return );
+                        }
 
-                                $products = [ $product_id => $new_item ] + $products;
-                                update_option( 'woosw_list_' . $key, $products, false );
-                                Woosw_Helper::clear_internal_cache( $key );
-                                self::update_product_count( $product_id, 'add' );
-                                $return['notice'] = Woosw_Helper::localization( 'added_message', esc_html__( '{name} has been added to Wishlist.', 'woo-smart-wishlist' ) );
-                            } else {
-                                $return['notice'] = Woosw_Helper::localization( 'already_message', esc_html__( '{name} is already in the Wishlist.', 'woo-smart-wishlist' ) );
-                            }
+                        $products = Woosw_Helper::get_ids( $key );
+                        $added    = false;
 
-                            $return['status'] = 1;
-                            $return['count']  = count( $products );
-                            $return['items']  = self::get_items( $key, 'table' );
-                            $return['data']   = [
-                                    'key'       => $key,
-                                    'ids'       => Woosw_Helper::get_ids( $key ),
-                                    'fragments' => self::get_fragments(),
+                        if ( ! array_key_exists( $product_id, $products ) ) {
+                            // insert if not exists
+                            $added_by = get_current_user_id();
+                            $is_owner = Woosw_Helper::is_owner( $key );
+
+                            $new_item = [
+                                    'time'   => time(),
+                                    'price'  => $product->get_price(),
+                                    'parent' => wp_get_post_parent_id( $product_id ) ?: 0,
+                                    'note'   => ''
                             ];
 
-                            if ( Woosw_Helper::get_setting( 'button_action', 'list' ) === 'list' ) {
-                                $return['content'] = self::wishlist_content( $key );
+                            if ( ! $is_owner ) {
+                                $new_item['user_id'] = $added_by;
                             }
+
+                            $products = [ $product_id => $new_item ] + $products;
+                            update_option( 'woosw_list_' . $key, $products, false );
+                            Woosw_Helper::claim_guest_key( $key );
+                            Woosw_Helper::clear_internal_cache( $key );
+                            self::update_product_count( $product_id, 'add' );
+                            $return['notice'] = Woosw_Helper::localization( 'added_message', esc_html__( '{name} has been added to Wishlist.', 'woo-smart-wishlist' ) );
+                            $added            = true;
+                        } else {
+                            $return['notice'] = Woosw_Helper::localization( 'already_message', esc_html__( '{name} is already in the Wishlist.', 'woo-smart-wishlist' ) );
+                        }
+
+                        $return['status'] = 1;
+                        $return['count']  = count( $products );
+                        $return['items']  = self::get_items( $key, 'table' );
+                        $return['data']   = [
+                                'key'       => $key,
+                                'ids'       => Woosw_Helper::get_ids( $key ),
+                                'fragments' => self::get_fragments(),
+                        ];
+
+                        if ( Woosw_Helper::get_setting( 'button_action', 'list' ) === 'list' ) {
+                            $return['content'] = self::wishlist_content( $key );
+                        }
+
+                        if ( $added ) {
+                            do_action( 'woosw_add', $product_id, $key );
                         }
                     } else {
-                        $product_id       = 0;
                         $return['status'] = 0;
                         $return['notice'] = Woosw_Helper::localization( 'error_message', esc_html__( 'Have an error, please try again!', 'woo-smart-wishlist' ) );
                     }
-
-                    do_action( 'woosw_add', $product_id, $key );
 
                     wp_send_json( $return );
                 }
@@ -419,10 +456,15 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     }
 
                     $return = [ 'status' => 0 ];
-                    $key    = sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) );
+                    $key    = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) ) );
 
                     if ( empty( $key ) ) {
                         $key = Woosw_Helper::get_key();
+                    }
+
+                    if ( $key === '#' ) {
+                        $return['notice'] = Woosw_Helper::localization( 'login_message', esc_html__( 'Please log in to use the Wishlist!', 'woo-smart-wishlist' ) );
+                        wp_send_json( $return );
                     }
 
                     if ( ! Woosw_Helper::can_edit( $key ) ) {
@@ -431,38 +473,33 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     }
 
                     if ( ( $product_id = (int) sanitize_text_field( wp_unslash( $_POST['product_id'] ?? 0 ) ) ) > 0 ) {
-                        if ( $key === '#' ) {
-                            $return['notice'] = Woosw_Helper::localization( 'login_message', esc_html__( 'Please log in to use the Wishlist!', 'woo-smart-wishlist' ) );
-                        } else {
-                            $products = Woosw_Helper::get_ids( $key );
+                        $products = Woosw_Helper::get_ids( $key );
 
-                            if ( array_key_exists( $product_id, $products ) ) {
-                                unset( $products[ $product_id ] );
-                                update_option( 'woosw_list_' . $key, $products, false );
-                                Woosw_Helper::clear_internal_cache( $key );
-                                self::update_product_count( $product_id, 'remove' );
-                                $return['count']  = count( $products );
-                                $return['status'] = 1;
-                                $return['notice'] = Woosw_Helper::localization( 'removed_message', esc_html__( 'Product has been removed from the Wishlist.', 'woo-smart-wishlist' ) );
-                                $return['data']   = [
-                                        'key'       => Woosw_Helper::get_key(),
-                                        'ids'       => Woosw_Helper::get_ids(),
-                                        'fragments' => self::get_fragments(),
-                                ];
+                        if ( array_key_exists( $product_id, $products ) ) {
+                            unset( $products[ $product_id ] );
+                            update_option( 'woosw_list_' . $key, $products, false );
+                            Woosw_Helper::clear_internal_cache( $key );
+                            self::update_product_count( $product_id, 'remove' );
+                            $return['count']  = count( $products );
+                            $return['status'] = 1;
+                            $return['notice'] = Woosw_Helper::localization( 'removed_message', esc_html__( 'Product has been removed from the Wishlist.', 'woo-smart-wishlist' ) );
+                            $return['data']   = [
+                                    'key'       => Woosw_Helper::get_key(),
+                                    'ids'       => Woosw_Helper::get_ids(),
+                                    'fragments' => self::get_fragments(),
+                            ];
 
-                                if ( empty( $products ) ) {
-                                    $return['content'] = self::wishlist_content( $key, Woosw_Helper::localization( 'empty_message', esc_html__( 'There are no products on the Wishlist!', 'woo-smart-wishlist' ) ) ) . '</div>';
-                                }
-                            } else {
-                                $return['notice'] = Woosw_Helper::localization( 'not_exist_message', esc_html__( 'The product does not exist on the Wishlist!', 'woo-smart-wishlist' ) );
+                            if ( empty( $products ) ) {
+                                $return['content'] = self::wishlist_content( $key, Woosw_Helper::localization( 'empty_message', esc_html__( 'There are no products on the Wishlist!', 'woo-smart-wishlist' ) ) ) . '</div>';
                             }
+
+                            do_action( 'woosw_remove', $product_id, $key );
+                        } else {
+                            $return['notice'] = Woosw_Helper::localization( 'not_exist_message', esc_html__( 'The product does not exist on the Wishlist!', 'woo-smart-wishlist' ) );
                         }
                     } else {
-                        $product_id       = 0;
                         $return['notice'] = Woosw_Helper::localization( 'error_message', esc_html__( 'Have an error, please try again!', 'woo-smart-wishlist' ) );
                     }
-
-                    do_action( 'woosw_remove', $product_id, $key );
 
                     wp_send_json( $return );
                 }
@@ -475,10 +512,15 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     }
 
                     $return = [ 'status' => 0 ];
-                    $key    = sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) );
+                    $key    = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) ) );
 
                     if ( empty( $key ) ) {
                         $key = Woosw_Helper::get_key();
+                    }
+
+                    if ( $key === '#' ) {
+                        $return['notice'] = Woosw_Helper::localization( 'login_message', esc_html__( 'Please log in to use the Wishlist!', 'woo-smart-wishlist' ) );
+                        wp_send_json( $return );
                     }
 
                     if ( ! Woosw_Helper::can_edit( $key ) ) {
@@ -486,31 +528,31 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         wp_send_json( $return );
                     }
 
-                    if ( $key === '#' ) {
-                        $return['notice'] = Woosw_Helper::localization( 'login_message', esc_html__( 'Please log in to use the Wishlist!', 'woo-smart-wishlist' ) );
-                    } else {
-                        if ( ( $products = Woosw_Helper::get_ids( $key ) ) && ! empty( $products ) ) {
-                            foreach ( array_keys( $products ) as $product_id ) {
-                                // update count
-                                self::update_product_count( $product_id, 'remove' );
-                            }
-                        }
+                    $products = Woosw_Helper::get_ids( $key );
 
-                        // remove option
-                        update_option( 'woosw_list_' . $key, [], false );
-                        Woosw_Helper::clear_internal_cache( $key );
-                        $return['status']  = 1;
-                        $return['count']   = 0;
-                        $return['notice']  = Woosw_Helper::localization( 'empty_notice', esc_html__( 'All products have been removed from the Wishlist!', 'woo-smart-wishlist' ) );
-                        $return['content'] = self::wishlist_content( $key, Woosw_Helper::localization( 'empty_message', esc_html__( 'There are no products on the Wishlist!', 'woo-smart-wishlist' ) ) );
-                        $return['data']    = [
-                                'key'       => Woosw_Helper::get_key(),
-                                'ids'       => Woosw_Helper::get_ids(),
-                                'fragments' => self::get_fragments(),
-                        ];
+                    if ( ! empty( $products ) ) {
+                        foreach ( array_keys( $products ) as $product_id ) {
+                            // update count
+                            self::update_product_count( $product_id, 'remove' );
+                        }
                     }
 
-                    do_action( 'woosw_empty', $key );
+                    // remove option
+                    update_option( 'woosw_list_' . $key, [], false );
+                    Woosw_Helper::clear_internal_cache( $key );
+                    $return['status']  = 1;
+                    $return['count']   = 0;
+                    $return['notice']  = Woosw_Helper::localization( 'empty_notice', esc_html__( 'All products have been removed from the Wishlist!', 'woo-smart-wishlist' ) );
+                    $return['content'] = self::wishlist_content( $key, Woosw_Helper::localization( 'empty_message', esc_html__( 'There are no products on the Wishlist!', 'woo-smart-wishlist' ) ) );
+                    $return['data']    = [
+                            'key'       => Woosw_Helper::get_key(),
+                            'ids'       => Woosw_Helper::get_ids(),
+                            'fragments' => self::get_fragments(),
+                    ];
+
+                    if ( ! empty( $products ) ) {
+                        do_action( 'woosw_empty', $key, $products );
+                    }
 
                     wp_send_json( $return );
                 }
@@ -573,7 +615,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         }
                     }
 
-                    $req_key = sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) );
+                    $req_key = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) ) );
                     if ( ! empty( $req_key ) && Woosw_Helper::can_edit( $req_key ) ) {
                         $key = $req_key;
                     } else {
@@ -613,7 +655,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     }
 
 
-                    $key  = sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) );
+                    $key  = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) ) );
                     $name = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
 
                     if ( empty( $key ) || strlen( $name ) === 0 ) {
@@ -623,7 +665,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         ] );
                     }
 
-                    // Only the original creator (owner) can rename — collab members, guests, and other users are all blocked
+                    // Only the wishlist owner (registered owner or verified guest creator) is allowed to rename
                     if ( ! Woosw_Helper::is_owner( $key ) ) {
                         wp_send_json( [
                                 'status' => 0,
@@ -646,8 +688,10 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                         $keys[ $key ]['name'] = $name;
                         update_user_meta( $user_id, 'woosw_keys', $keys );
+                        delete_option( 'woosw_name_' . $key );
                     } else {
                         update_option( 'woosw_name_' . $key, $name, false );
+                        Woosw_Helper::claim_guest_key( $key );
                     }
 
                     wp_send_json( [
@@ -769,40 +813,48 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         $return_html = '<div class="woosw-list-ajax"></div>';
                     } else {
                         if ( ! empty( $attrs['key'] ) ) {
-                            $key = $attrs['key'];
+                            $key = Woosw_Helper::sanitize_key( $attrs['key'] );
                         } else {
                             if ( get_query_var( 'woosw_id' ) ) {
-                                $key = get_query_var( 'woosw_id' );
-                            } elseif ( ! empty( $_REQUEST['wid'] ) ) {
-                                $key = sanitize_text_field( wp_unslash( $_REQUEST['wid'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-                            } elseif ( ! empty( $_REQUEST['wl'] ) ) {
-                                $key = sanitize_text_field( wp_unslash( $_REQUEST['wl'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                                $key = Woosw_Helper::sanitize_key( get_query_var( 'woosw_id' ) );
+                            } elseif ( ! empty( $_REQUEST['wid'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only public wishlist share URL query parameter.
+                                $key = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_REQUEST['wid'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                            } elseif ( ! empty( $_REQUEST['wl'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only public wishlist share URL query parameter.
+                                $key = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_REQUEST['wl'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                             } else {
                                 $key = Woosw_Helper::get_key();
                             }
                         }
 
-                        $return_html = self::get_list( $key );
+                        if ( $key === '#' ) {
+                            $return_html = '<div class="woosw-list">' . Woosw_Helper::localization( 'login_message', esc_html__( 'Please log in to use Wishlist!', 'woo-smart-wishlist' ) ) . '</div>';
+                        } else {
+                            $return_html = self::get_list( $key );
+                        }
                     }
 
                     return apply_filters( 'woosw_list_html', $return_html, $attrs );
                 }
 
                 function get_list( $key ) {
+                    $key      = Woosw_Helper::sanitize_key( $key );
                     $is_valid = false;
-                    if ( get_option( 'woosw_list_' . $key ) !== false ) {
-                        $is_valid = true;
-                    } else {
-                        $owner_id = Woosw_Helper::get_owner_id( $key );
-                        if ( $owner_id ) {
-                            $owner_keys = get_user_meta( $owner_id, 'woosw_keys', true ) ?: [];
-                            if ( isset( $owner_keys[ $key ] ) ) {
+
+                    if ( ! empty( $key ) ) {
+                        if ( get_option( 'woosw_list_' . $key ) !== false ) {
+                            $is_valid = true;
+                        } else {
+                            $owner_id = Woosw_Helper::get_owner_id( $key );
+                            if ( $owner_id ) {
+                                $owner_keys = get_user_meta( $owner_id, 'woosw_keys', true ) ?: [];
+                                if ( isset( $owner_keys[ $key ] ) ) {
+                                    $is_valid = true;
+                                }
+                            } elseif ( ! is_user_logged_in() && Woosw_Helper::is_owner( $key ) ) {
+                                $is_valid = true;
+                            } elseif ( $key === 'WOOSW' ) {
                                 $is_valid = true;
                             }
-                        } elseif ( ! is_user_logged_in() && isset( $_COOKIE['woosw_key'] ) && $_COOKIE['woosw_key'] === $key ) {
-                            $is_valid = true;
-                        } elseif ( $key === 'WOOSW' ) {
-                            $is_valid = true;
                         }
                     }
 
@@ -975,6 +1027,30 @@ if ( ! function_exists( 'woosw_init' ) ) {
                             'type'              => 'array',
                             'sanitize_callback' => [ $this, 'sanitize_array' ],
                     ] );
+                }
+
+                function add_privacy_policy_content() {
+                    if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+                        return;
+                    }
+
+                    $content = sprintf(
+                            '<h2>%s</h2><p class="privacy-policy-tutorial">%s</p><p><strong>%s</strong> %s</p><p>%s</p><ul><li>%s</li><li>%s</li><li>%s</li></ul><p>%s</p>',
+                            esc_html__( 'Wishlist Cookies & Data', 'woo-smart-wishlist' ),
+                            esc_html__( 'Suggested text you can include in your store privacy policy regarding the wishlist feature:', 'woo-smart-wishlist' ),
+                            esc_html__( 'Suggested text:', 'woo-smart-wishlist' ),
+                            esc_html__( 'When you add products to your wishlist on our store, we save the selected product IDs, timestamps, and optional notes so you can view or purchase those items later.', 'woo-smart-wishlist' ),
+                            esc_html__( 'To provide this functionality, we use the following functional cookies (none of which are set for guests until you first add an item to your wishlist):', 'woo-smart-wishlist' ),
+                            wp_kses_post( __( '<code>woosw_key</code> (expires after 7 days): Stores a random alphanumeric wishlist identifier so your saved items can be retrieved across visits. It does not contain personal or payment data.', 'woo-smart-wishlist' ) ),
+                            wp_kses_post( __( '<code>woosw_token</code> (expires after 7 days, HttpOnly): Verifies ownership of a guest wishlist in your browser to prevent unauthorized modifications.', 'woo-smart-wishlist' ) ),
+                            wp_kses_post( __( '<code>woosw_key_ori</code> (expires up to 7 days, HttpOnly): Temporarily remembers an existing guest wishlist identifier when you sign in so it can be restored when you sign out, and is removed upon logout.', 'woo-smart-wishlist' ) ),
+                            esc_html__( 'If you are signed in to an account, your wishlist identifiers are linked to your user profile in our database.', 'woo-smart-wishlist' )
+                    );
+
+                    wp_add_privacy_policy_content(
+                            defined( 'WOOSW_PREMIUM' ) ? 'WPC Smart Wishlist for WooCommerce (Premium)' : 'WPC Smart Wishlist for WooCommerce',
+                            wp_kses_post( apply_filters( 'woosw_privacy_policy_content', $content ) )
+                    );
                 }
 
                 function last_saved( $value, $option ) {
@@ -1763,7 +1839,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                                 <th scope="row"><?php esc_html_e( 'Wishlist page', 'woo-smart-wishlist' ); ?></th>
                                                 <td>
                                                     <?php wp_dropdown_pages( [
-                                                            'selected'          => Woosw_Helper::get_setting( 'page_id', '' ),
+                                                            'selected'          => esc_attr( Woosw_Helper::get_setting( 'page_id', '' ) ),
                                                             'name'              => 'woosw_settings[page_id]',
                                                             'show_option_none'  => esc_html__( 'Choose a page', 'woo-smart-wishlist' ),
                                                             'option_none_value' => '',
@@ -2443,8 +2519,9 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     // main style
                     wp_enqueue_style( 'woosw-icons', WOOSW_URI . 'assets/css/icons.css', [], WOOSW_VERSION );
                     wp_enqueue_style( 'woosw-frontend', WOOSW_URI . 'assets/css/frontend.css', [], WOOSW_VERSION );
-                    $color_default = apply_filters( 'woosw_color_default', '#5fbd74' );
-                    $color         = apply_filters( 'woosw_color', Woosw_Helper::get_setting( 'color', $color_default ) );
+                    $color_default = sanitize_hex_color( (string) apply_filters( 'woosw_color_default', '#5fbd74' ) ) ?: '#5fbd74';
+                    $raw_color     = apply_filters( 'woosw_color', Woosw_Helper::get_setting( 'color', $color_default ) );
+                    $color         = sanitize_hex_color( (string) $raw_color ) ?: $color_default;
                     $custom_css    = ".woosw-popup .woosw-popup-inner .woosw-popup-content .woosw-popup-content-bot .woosw-notice { background-color: {$color}; } ";
                     $custom_css    .= ".woosw-popup .woosw-popup-inner .woosw-popup-content .woosw-popup-content-bot .woosw-popup-content-bot-inner a:hover { color: {$color}; border-color: {$color}; } ";
                     wp_add_inline_style( 'woosw-frontend', $custom_css );
@@ -2466,7 +2543,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                     if ( is_array( $requests ) && ! empty( $requests ) ) {
                         foreach ( $requests as $request ) {
-                            if ( isset( $_REQUEST[ $request ] ) ) {
+                            if ( isset( $_REQUEST[ $request ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only detection of WooCommerce add-to-cart query flag.
                                 $added_to_cart = 'yes';
                                 break;
                             }
@@ -2484,6 +2561,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                     'cookie_path'                   => Woosw_Helper::get_cookie_config()['path'],
                                     'cookie_domain'                 => Woosw_Helper::get_cookie_config()['domain'],
                                     'nonce'                         => wp_create_nonce( 'woosw-security' ),
+                                    'disable_unauthenticated'       => Woosw_Helper::get_setting( 'disable_unauthenticated', 'no' ),
                                     'added_to_cart'                 => apply_filters( 'woosw_added_to_cart', $added_to_cart ),
                                     'auto_remove'                   => Woosw_Helper::get_setting( 'auto_remove', 'no' ),
                                     'page_myaccount'                => Woosw_Helper::get_setting( 'page_myaccount', 'yes' ),
@@ -2527,23 +2605,37 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         return null;
                     }
 
-                    add_thickbox();
-                    wp_enqueue_style( 'wp-color-picker' );
-                    wp_enqueue_style( 'fonticonpicker', WOOSW_URI . 'assets/libs/fonticonpicker/css/jquery.fonticonpicker.css', [], WOOSW_VERSION );
-                    wp_enqueue_script( 'fonticonpicker', WOOSW_URI . 'assets/libs/fonticonpicker/js/jquery.fonticonpicker.min.js', [ 'jquery' ], WOOSW_VERSION, true );
+                    $is_settings_page = ( strpos( (string) $hook, 'wpclever-woosw' ) !== false );
+                    $is_products_list = ( $hook === 'edit.php' && ( sanitize_key( wp_unslash( $_GET['post_type'] ?? '' ) ) === 'product' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    $is_users_list    = ( $hook === 'users.php' );
+                    $should_load      = apply_filters( 'woosw_load_backend_scripts', ( $is_settings_page || $is_products_list || $is_users_list ), $hook );
+
+                    if ( ! $should_load ) {
+                        return null;
+                    }
+
+                    $deps = [
+                            'jquery',
+                            'jquery-ui-dialog',
+                    ];
+
+                    if ( $is_settings_page ) {
+                        add_thickbox();
+                        wp_enqueue_style( 'wp-color-picker' );
+                        wp_enqueue_style( 'fonticonpicker', WOOSW_URI . 'assets/libs/fonticonpicker/css/jquery.fonticonpicker.css', [], WOOSW_VERSION );
+                        wp_enqueue_script( 'fonticonpicker', WOOSW_URI . 'assets/libs/fonticonpicker/js/jquery.fonticonpicker.min.js', [ 'jquery' ], WOOSW_VERSION, true );
+                        $deps[] = 'wp-color-picker';
+                        $deps[] = 'selectWoo';
+                    }
+
                     wp_enqueue_style( 'woosw-icons', WOOSW_URI . 'assets/css/icons.css', [], WOOSW_VERSION );
                     wp_enqueue_style( 'woosw-backend', WOOSW_URI . 'assets/css/backend.css', [ 'woocommerce_admin_styles' ], WOOSW_VERSION );
-                    wp_enqueue_script( 'woosw-backend', WOOSW_URI . 'assets/js/backend.js', [
-                            'jquery',
-                            'wp-color-picker',
-                            'jquery-ui-dialog',
-                            'selectWoo',
-                    ], WOOSW_VERSION, true );
+                    wp_enqueue_script( 'woosw-backend', WOOSW_URI . 'assets/js/backend.js', $deps, WOOSW_VERSION, true );
                     wp_localize_script(
                             'woosw-backend',
                             'woosw_vars',
                             [
-                                    'nonce' => wp_create_nonce( 'woosw-security' ),
+                                    'nonce' => current_user_can( 'manage_options' ) ? wp_create_nonce( 'woosw-security' ) : '',
                             ]
                     );
                 }
@@ -2598,13 +2690,13 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     $suggested_products = [];
 
                     if ( $layout === 'table' ) {
-                        $table_tag = esc_attr( 'table' );
-                        $tr_tag    = esc_attr( 'tr' );
-                        $td_tag    = esc_attr( 'td' );
+                        $table_tag = 'table';
+                        $tr_tag    = 'tr';
+                        $td_tag    = 'td';
                     } else {
-                        $table_tag = esc_attr( 'div' );
-                        $tr_tag    = esc_attr( 'div' );
-                        $td_tag    = esc_attr( 'div' );
+                        $table_tag = 'div';
+                        $tr_tag    = 'div';
+                        $td_tag    = 'div';
                     }
 
                     do_action( 'woosw_before_items', $key, $products );
@@ -2628,13 +2720,15 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                 $product_time = wp_date( get_option( 'date_format' ), $product_data );
                             }
 
-                            if ( is_array( $product_data ) && ! empty( $product_data['note'] ) ) {
+                            $can_view_note = Woosw_Helper::is_note_enabled() && ( Woosw_Helper::can_edit( $key ) || ( Woosw_Helper::get_setting( 'show_note', 'no' ) === 'yes' ) );
+
+                            if ( $can_view_note && is_array( $product_data ) && ! empty( $product_data['note'] ) ) {
                                 $product_note = $product_data['note'];
                             } else {
                                 $product_note = '';
                             }
 
-                            echo '<' . $tr_tag . ' class="' . esc_attr( 'woosw-item woosw-item-' . $product_id ) . '" data-id="' . esc_attr( $product_id ) . '" data-name="' . esc_attr( $product->get_name() ) . '" data-note="' . esc_attr( $product_note ) . '">';
+                            echo '<' . esc_attr( $tr_tag ) . ' class="' . esc_attr( 'woosw-item woosw-item-' . $product_id ) . '" data-id="' . esc_attr( $product_id ) . '" data-name="' . esc_attr( $product->get_name() ) . '" data-note="' . esc_attr( $product_note ) . '">';
 
                             if ( $layout !== 'table' ) {
                                 echo '<div class="woosw-item-inner">';
@@ -2644,11 +2738,11 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                             if ( Woosw_Helper::can_edit( $key ) ) {
                                 // remove
-                                echo '<' . $td_tag . ' class="woosw-item--remove"><span></span></' . $td_tag . '>';
+                                echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--remove"><span></span></' . esc_attr( $td_tag ) . '>';
                             }
 
                             // image
-                            echo '<' . $td_tag . ' class="woosw-item--image">';
+                            echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--image">';
                             do_action( 'woosw_wishlist_item_image_before', $product, $key );
 
                             if ( $link !== 'no' ) {
@@ -2661,10 +2755,10 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                             do_action( 'woosw_wishlist_item_image', $product, $key );
                             do_action( 'woosw_wishlist_item_image_after', $product, $key );
-                            echo '</' . $td_tag . '>';
+                            echo '</' . esc_attr( $td_tag ) . '>';
 
                             // info
-                            echo '<' . $td_tag . ' class="woosw-item--info">';
+                            echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--info">';
                             do_action( 'woosw_wishlist_item_info_before', $product, $key );
 
                             if ( $link !== 'no' ) {
@@ -2734,7 +2828,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                                     if ( empty( $product_note ) ) {
                                         if ( Woosw_Helper::can_edit( $key ) ) {
-                                            echo Woosw_Helper::localization( 'add_note', esc_html__( 'Add note', 'woo-smart-wishlist' ) );
+                                            echo esc_html( Woosw_Helper::localization( 'add_note', esc_html__( 'Add note', 'woo-smart-wishlist' ) ) );
                                         }
                                     } else {
                                         echo nl2br( esc_html( $product_note ) );
@@ -2750,18 +2844,18 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                             do_action( 'woosw_wishlist_item_info', $product, $key );
                             do_action( 'woosw_wishlist_item_info_after', $product, $key );
-                            echo '</' . $td_tag . '>';
+                            echo '</' . esc_attr( $td_tag ) . '>';
 
                             // action
-                            echo '<' . $td_tag . ' class="woosw-item--actions">';
+                            echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--actions">';
                             do_action( 'woosw_wishlist_item_actions_before', $product, $key );
 
                             echo '<div class="woosw-item--stock">' . wp_kses_post( apply_filters( 'woosw_item_stock', wc_get_stock_html( $product ), $product ) ) . '</div>';
-                            echo '<div class="woosw-item--atc">' . apply_filters( 'woosw_item_add_to_cart', do_shortcode( '[add_to_cart style="" show_price="false" id="' . esc_attr( $product_id ) . '"]' ), $product ) . '</div>';
+                            echo '<div class="woosw-item--atc">' . wp_kses( apply_filters( 'woosw_item_add_to_cart', do_shortcode( '[add_to_cart style="" show_price="false" id="' . esc_attr( $product_id ) . '"]' ), $product ), Woosw_Helper::kses_allowed_html() ) . '</div>';
 
                             do_action( 'woosw_wishlist_item_actions', $product, $key );
                             do_action( 'woosw_wishlist_item_actions_after', $product, $key );
-                            echo '</' . $td_tag . '>';
+                            echo '</' . esc_attr( $td_tag ) . '>';
 
                             do_action( 'woosw_wishlist_item_after', $product, $key );
 
@@ -2769,7 +2863,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                 echo '</div><!-- /woosw-item-inner -->';
                             }
 
-                            echo '</' . $tr_tag . '>';
+                            echo '</' . esc_attr( $tr_tag ) . '>';
 
                             $real_products[ $product_id ] = $product_data;
                             $real_count ++;
@@ -2808,7 +2902,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         do_action( 'woosw_wishlist_items_after', $key, $products );
                         echo '</' . esc_attr( $table_tag ) . '>';
                     } else {
-                        echo '<div class="woosw-popup-content-mid-message">' . Woosw_Helper::localization( 'empty_message', esc_html__( 'There are no products on the Wishlist!', 'woo-smart-wishlist' ) ) . '</div>';
+                        echo '<div class="woosw-popup-content-mid-message">' . esc_html( Woosw_Helper::localization( 'empty_message', esc_html__( 'There are no products on the Wishlist!', 'woo-smart-wishlist' ) ) ) . '</div>';
                     }
 
                     do_action( 'woosw_after_items', $key, $products );
@@ -2821,7 +2915,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         $suggested_products = apply_filters( 'woosw_suggested_products', $suggested_products, $products );
 
                         if ( is_array( $suggested_products ) && ! empty( $suggested_products ) ) {
-                            echo '<div class="woosw-suggested"><div class="woosw-suggested-heading"><span>' . Woosw_Helper::localization( 'suggested', esc_html__( 'You may be interested in&hellip;', 'woo-smart-wishlist' ) ) . '</span></div></div>';
+                            echo '<div class="woosw-suggested"><div class="woosw-suggested-heading"><span>' . esc_html( Woosw_Helper::localization( 'suggested', esc_html__( 'You may be interested in&hellip;', 'woo-smart-wishlist' ) ) ) . '</span></div></div>';
                             echo '<' . esc_attr( $table_tag ) . ' class="woosw-items woosw-suggested-items">';
 
                             foreach ( $suggested_products as $suggested_product ) {
@@ -2833,7 +2927,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                     continue;
                                 }
 
-                                echo '<' . $tr_tag . ' class="' . esc_attr( 'woosw-item woosw-item-' . $product_id ) . '" data-id="' . esc_attr( $product_id ) . '" data-product_name="' . esc_attr( $product->get_name() ) . '">';
+                                echo '<' . esc_attr( $tr_tag ) . ' class="' . esc_attr( 'woosw-item woosw-item-' . $product_id ) . '" data-id="' . esc_attr( $product_id ) . '" data-product_name="' . esc_attr( $product->get_name() ) . '">';
 
                                 if ( $layout !== 'table' ) {
                                     echo '<div class="woosw-item-inner">';
@@ -2841,11 +2935,11 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                                 if ( Woosw_Helper::can_edit( $key ) ) {
                                     // add
-                                    echo '<' . $td_tag . ' class="woosw-item--add"><span></span></' . $td_tag . '>';
+                                    echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--add"><span></span></' . esc_attr( $td_tag ) . '>';
                                 }
 
                                 // image
-                                echo '<' . $td_tag . ' class="woosw-item--image">';
+                                echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--image">';
 
                                 if ( $link !== 'no' ) {
                                     echo '<a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . esc_attr( $product_id ) . '" data-context="woosw"' : '' ) . ' href="' . esc_url( $product->get_permalink() ) . '" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>';
@@ -2855,10 +2949,10 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                     echo wp_kses_post( apply_filters( 'woosw_item_image', $product->get_image(), $product ) );
                                 }
 
-                                echo '</' . $td_tag . '>';
+                                echo '</' . esc_attr( $td_tag ) . '>';
 
                                 // info
-                                echo '<' . $td_tag . ' class="woosw-item--info">';
+                                echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--info">';
 
                                 if ( $link !== 'no' ) {
                                     echo '<div class="woosw-item--name"><a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . esc_attr( $product_id ) . '" data-context="woosw"' : '' ) . ' href="' . esc_url( $product->get_permalink() ) . '" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>' . wp_kses_post( apply_filters( 'woosw_item_name', $product->get_name(), $product ) ) . '</a></div>';
@@ -2867,19 +2961,19 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                 }
 
                                 echo '<div class="woosw-item--price">' . wp_kses_post( apply_filters( 'woosw_item_price', $product->get_price_html(), $product ) ) . '</div>';
-                                echo '</' . $td_tag . '>';
+                                echo '</' . esc_attr( $td_tag ) . '>';
 
                                 // action
-                                echo '<' . $td_tag . ' class="woosw-item--actions">';
+                                echo '<' . esc_attr( $td_tag ) . ' class="woosw-item--actions">';
                                 echo '<div class="woosw-item--stock">' . wp_kses_post( apply_filters( 'woosw_item_stock', wc_get_stock_html( $product ), $product ) ) . '</div>';
-                                echo '<div class="woosw-item--atc">' . apply_filters( 'woosw_item_add_to_cart', do_shortcode( '[add_to_cart style="" show_price="false" id="' . esc_attr( $product_id ) . '"]' ), $product ) . '</div>';
-                                echo '</' . $td_tag . '>';
+                                echo '<div class="woosw-item--atc">' . wp_kses( apply_filters( 'woosw_item_add_to_cart', do_shortcode( '[add_to_cart style="" show_price="false" id="' . esc_attr( $product_id ) . '"]' ), $product ), Woosw_Helper::kses_allowed_html() ) . '</div>';
+                                echo '</' . esc_attr( $td_tag ) . '>';
 
                                 if ( $layout !== 'table' ) {
                                     echo '</div><!-- /woosw-item-inner -->';
                                 }
 
-                                echo '</' . $tr_tag . '>';
+                                echo '</' . esc_attr( $tr_tag ) . '>';
                             }
 
                             echo '</' . esc_attr( $table_tag ) . '>';
@@ -2984,13 +3078,13 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                 echo '<span class="woosw-count">' . esc_html( $count ) . '</span>';
 
                                 if ( Woosw_Helper::get_setting( 'empty_button', 'no' ) === 'yes' ) {
-                                    echo '<span class="woosw-empty"' . ( $count ? '' : ' style="display:none"' ) . ' data-key="' . esc_attr( $key ) . '">' . Woosw_Helper::localization( 'empty_button', esc_html__( 'remove all', 'woo-smart-wishlist' ) ) . '</span>';
+                                    echo '<span class="woosw-empty"' . ( $count ? '' : ' style="display:none"' ) . ' data-key="' . esc_attr( $key ) . '">' . esc_html( Woosw_Helper::localization( 'empty_button', esc_html__( 'remove all', 'woo-smart-wishlist' ) ) ) . '</span>';
                                 }
 
                                 echo '</span>';
 
                                 if ( Woosw_Helper::is_multiple_enabled() && is_user_logged_in() ) {
-                                    echo '<span class="woosw-manage">' . Woosw_Helper::localization( 'manage_wishlists', esc_html__( 'Manage wishlists', 'woo-smart-wishlist' ) ) . '</span>';
+                                    echo '<span class="woosw-manage">' . esc_html( Woosw_Helper::localization( 'manage_wishlists', esc_html__( 'Manage wishlists', 'woo-smart-wishlist' ) ) ) . '</span>';
                                 }
                                 ?>
                                 <span class="woosw-popup-close"></span>
@@ -3006,19 +3100,19 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                 <?php if ( ! empty( $message ) ) {
                                     echo '<div class="woosw-popup-content-mid-message">' . esc_html( $message ) . '</div>';
                                 } else {
-                                    echo self::get_items( $key );
+                                    echo wp_kses( self::get_items( $key ), Woosw_Helper::kses_allowed_html() );
                                 } ?>
                             </div>
                             <div class="woosw-popup-content-bot">
                                 <div class="woosw-popup-content-bot-inner">
                                     <a class="woosw-page"
                                        href="<?php echo esc_url( Woosw_Helper::get_url( $key, true ) ); ?>">
-                                        <?php echo Woosw_Helper::localization( 'open_page', esc_html__( 'Open wishlist page', 'woo-smart-wishlist' ) ); ?>
+                                        <?php echo esc_html( Woosw_Helper::localization( 'open_page', esc_html__( 'Open wishlist page', 'woo-smart-wishlist' ) ) ); ?>
                                     </a>
                                     <a class="woosw-continue"
                                        href="<?php echo esc_url( Woosw_Helper::get_setting( 'continue_url' ) ); ?>"
                                        data-url="<?php echo esc_url( Woosw_Helper::get_setting( 'continue_url' ) ); ?>">
-                                        <?php echo Woosw_Helper::localization( 'continue', esc_html__( 'Continue shopping', 'woo-smart-wishlist' ) ); ?>
+                                        <?php echo esc_html( Woosw_Helper::localization( 'continue', esc_html__( 'Continue shopping', 'woo-smart-wishlist' ) ) ); ?>
                                     </a>
                                 </div>
                                 <div class="woosw-notice"></div>
@@ -3034,7 +3128,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     <div class="woosw-popup-inner">
                         <div class="woosw-popup-content">
                             <div class="woosw-popup-content-top">
-                                <?php echo Woosw_Helper::localization( 'manage_wishlists', esc_html__( 'Manage wishlists', 'woo-smart-wishlist' ) ); ?>
+                                <?php echo esc_html( Woosw_Helper::localization( 'manage_wishlists', esc_html__( 'Manage wishlists', 'woo-smart-wishlist' ) ) ); ?>
                                 <span class="woosw-popup-close"></span>
                             </div>
                             <div class="woosw-popup-content-mid">
@@ -3087,21 +3181,12 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                                     echo '<a class="woosw-view-wishlist" href="' . esc_url( Woosw_Helper::get_url( $k, true ) ) . '" data-key="' . esc_attr( $k ) . '">' . esc_html( $display_name ) . '</a> (' . absint( $count ) . ')';
                                                     echo ' <button type="button" class="woosw-rename-btn" data-key="' . esc_attr( $k ) . '" data-name="' . esc_attr( $display_name ) . '" title="' . esc_attr__( 'Rename', 'woo-smart-wishlist' ) . '">&#9998;</button>';
                                                     echo '</span>';
-                                                    echo '<div class="woosw-item--badges"><small class="woosw-badge">' . Woosw_Helper::localization( 'badge_primary', esc_html__( 'Primary', 'woo-smart-wishlist' ) ) . '</small></div>';
+                                                    echo '<div class="woosw-item--badges"><small class="woosw-badge">' . esc_html( Woosw_Helper::localization( 'badge_primary', esc_html__( 'Primary', 'woo-smart-wishlist' ) ) ) . '</small></div>';
                                                 } else {
-                                                    $is_collab   = isset( $wl['type'] ) && in_array( $wl['type'], [
+                                                    $is_collab = isset( $wl['type'] ) && in_array( $wl['type'], [
                                                                     'collab',
                                                                     'follow'
                                                             ], true );
-                                                    $name_suffix = '';
-                                                    if ( $is_collab ) {
-                                                        $name_suffix = '<div class="woosw-item--badges">';
-                                                        $name_suffix .= '<small class="woosw-badge">' . Woosw_Helper::localization( 'badge_followed', esc_html__( 'Followed', 'woo-smart-wishlist' ) ) . '</small>';
-                                                        if ( Woosw_Helper::can_edit( $k ) ) {
-                                                            $name_suffix .= '<small class="woosw-badge">' . Woosw_Helper::localization( 'badge_collabable', esc_html__( 'Collabable', 'woo-smart-wishlist' ) ) . '</small>';
-                                                        }
-                                                        $name_suffix .= '</div>';
-                                                    }
                                                     $display_name = Woosw_Helper::get_name( $k );
                                                     $can_rename   = ! $is_collab || Woosw_Helper::is_owner( $k );
 
@@ -3111,15 +3196,22 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                                         echo ' <button type="button" class="woosw-rename-btn" data-key="' . esc_attr( $k ) . '" data-name="' . esc_attr( $display_name ) . '" title="' . esc_attr__( 'Rename', 'woo-smart-wishlist' ) . '">&#9998;</button>';
                                                     }
                                                     echo '</span>';
-                                                    echo $name_suffix;
+                                                    if ( $is_collab ) {
+                                                        echo '<div class="woosw-item--badges">';
+                                                        echo '<small class="woosw-badge">' . esc_html( Woosw_Helper::localization( 'badge_followed', esc_html__( 'Followed', 'woo-smart-wishlist' ) ) ) . '</small>';
+                                                        if ( Woosw_Helper::can_edit( $k ) ) {
+                                                            echo '<small class="woosw-badge">' . esc_html( Woosw_Helper::localization( 'badge_collabable', esc_html__( 'Collabable', 'woo-smart-wishlist' ) ) ) . '</small>';
+                                                        }
+                                                        echo '</div>';
+                                                    }
                                                 }
 
                                                 echo '</div><div class="woosw-item--actions">';
 
                                                 if ( $key === $k ) {
-                                                    echo '<span class="woosw-default">' . Woosw_Helper::localization( 'is_default', esc_html__( 'Default', 'woo-smart-wishlist' ) ) . '</span>';
+                                                    echo '<span class="woosw-default">' . esc_html( Woosw_Helper::localization( 'is_default', esc_html__( 'Default', 'woo-smart-wishlist' ) ) ) . '</span>';
                                                 } elseif ( Woosw_Helper::can_edit( $k ) ) {
-                                                    echo '<a class="woosw-set-default" data-key="' . esc_attr( $k ) . '" href="#">' . Woosw_Helper::localization( 'set_default', esc_html__( 'set default', 'woo-smart-wishlist' ) ) . '</a>';
+                                                    echo '<a class="woosw-set-default" data-key="' . esc_attr( $k ) . '" href="#">' . esc_html( Woosw_Helper::localization( 'set_default', esc_html__( 'set default', 'woo-smart-wishlist' ) ) ) . '</a>';
                                                 }
 
                                                 if ( ( ! isset( $wl['type'] ) || $wl['type'] !== 'primary' ) && ( $key !== $k ) ) {
@@ -3128,7 +3220,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                                                     'follow'
                                                             ], true );
                                                     $action_text = $is_collab ? esc_html__( 'unfollow', 'woo-smart-wishlist' ) : Woosw_Helper::localization( 'delete', esc_html__( 'delete', 'woo-smart-wishlist' ) );
-                                                    echo '<a class="woosw-delete-wishlist" data-key="' . esc_attr( $k ) . '" href="#">' . $action_text . '</a>';
+                                                    echo '<a class="woosw-delete-wishlist" data-key="' . esc_attr( $k ) . '" href="#">' . esc_html( $action_text ) . '</a>';
                                                 }
 
                                                 echo '</div></div></div>';
@@ -3193,9 +3285,13 @@ if ( ! function_exists( 'woosw_init' ) ) {
                 }
 
                 function ajax_wishlist_quickview() {
+                    if ( ! current_user_can( 'manage_options' ) ) {
+                        wp_die( 'Permissions check failed!' );
+                    }
+
                     if ( ! apply_filters( 'woosw_disable_nonce_check', false, 'wishlist_quickview' ) ) {
-                        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['nonce'] ) ), 'woosw-security' ) || ! current_user_can( 'manage_options' ) ) {
-                            die( 'Permissions check failed!' );
+                        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['nonce'] ) ), 'woosw-security' ) ) {
+                            wp_die( 'Permissions check failed!' );
                         }
                     }
 
@@ -3204,26 +3300,24 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     echo '<div class="woosw-quickview-items">';
 
                     if ( isset( $_POST['key'] ) && $_POST['key'] != '' ) {
-                        $key      = sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) );
+                        $key      = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_POST['key'] ?? '' ) ) );
                         $products = Woosw_Helper::get_ids( $key );
                         $count    = count( $products );
 
                         if ( count( $products ) > 0 ) {
-                            $user = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id FROM `' . $wpdb->usermeta . '` WHERE `meta_key` = "woosw_keys" AND `meta_value` LIKE %s LIMIT 1', '%"' . $key . '"%' ) );
+                            $owner_id  = Woosw_Helper::get_owner_id( $key );
+                            $user_data = $owner_id ? get_userdata( $owner_id ) : false;
 
                             echo '<div class="woosw-quickview-item">';
                             echo '<div class="woosw-quickview-item-image"><a href="' . esc_url( Woosw_Helper::get_url( $key, true ) ) . '" target="_blank">' . esc_html( $key ) . '</a></div>';
                             echo '<div class="woosw-quickview-item-info">';
 
-                            if ( ! empty( $user ) ) {
-                                $user_id   = $user[0]->user_id;
-                                $user_data = get_userdata( $user_id );
-
-                                echo '<div class="woosw-quickview-item-title"><a href="#" class="woosw_action" data-uid="' . esc_attr( $user_id ) . '">' . esc_html( $user_data->user_login ) . '</a></div>';
-                                echo '<div class="woosw-quickview-item-data">' . esc_html( $user_data->user_email ) . ' | ' . sprintf( /* translators: count */ _n( '%s product', '%s products', $count, 'woo-smart-wishlist' ), esc_html( number_format_i18n( $count ) ) ) . '</div>';
+                            if ( $user_data ) {
+                                echo '<div class="woosw-quickview-item-title"><a href="#" class="woosw_action" data-uid="' . esc_attr( $owner_id ) . '">' . esc_html( $user_data->user_login ) . '</a></div>';
+                                echo '<div class="woosw-quickview-item-data">' . esc_html( $user_data->user_email ) . ' | ' . esc_html( sprintf( /* translators: count */ _n( '%s product', '%s products', $count, 'woo-smart-wishlist' ), number_format_i18n( $count ) ) ) . '</div>';
                             } else {
                                 echo '<div class="woosw-quickview-item-title">' . esc_html__( 'Guest', 'woo-smart-wishlist' ) . '</div>';
-                                echo '<div class="woosw-quickview-item-data">' . sprintf( /* translators: count */ _n( '%s product', '%s products', $count, 'woo-smart-wishlist' ), esc_html( number_format_i18n( $count ) ) ) . '</div>';
+                                echo '<div class="woosw-quickview-item-data">' . esc_html( sprintf( /* translators: count */ _n( '%s product', '%s products', $count, 'woo-smart-wishlist' ), number_format_i18n( $count ) ) ) . '</div>';
                             }
 
                             echo '</div><!-- /woosw-quickview-item-info -->';
@@ -3234,8 +3328,8 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                     echo '<div class="woosw-quickview-item">';
                                     echo '<div class="woosw-quickview-item-image">' . wp_kses_post( $_product->get_image() ) . '</div>';
                                     echo '<div class="woosw-quickview-item-info">';
-                                    echo '<div class="woosw-quickview-item-title"><a href="' . esc_url( get_edit_post_link( $pid ) ) . '" target="_blank">' . $_product->get_name() . '</a></div>';
-                                    echo '<div class="woosw-quickview-item-data">' . wp_date( get_option( 'date_format' ), $data['time'] ) . ' <span class="woosw-quickview-item-links">| ' . sprintf( /* translators: product id */ esc_html__( 'Product ID: %s', 'woo-smart-wishlist' ), absint( $pid ) ) . ' | <a href="#" class="woosw_action" data-pid="' . esc_attr( $pid ) . '">' . esc_html__( 'See in wishlist', 'woo-smart-wishlist' ) . '</a></span></div>';
+                                    echo '<div class="woosw-quickview-item-title"><a href="' . esc_url( get_edit_post_link( $pid ) ) . '" target="_blank">' . esc_html( $_product->get_name() ) . '</a></div>';
+                                    echo '<div class="woosw-quickview-item-data">' . esc_html( wp_date( get_option( 'date_format' ), $data['time'] ) ) . ' <span class="woosw-quickview-item-links">| ' . sprintf( /* translators: product id */ esc_html__( 'Product ID: %s', 'woo-smart-wishlist' ), absint( $pid ) ) . ' | <a href="#" class="woosw_action" data-pid="' . esc_attr( $pid ) . '">' . esc_html__( 'See in wishlist', 'woo-smart-wishlist' ) . '</a></span></div>';
                                     echo '</div><!-- /woosw-quickview-item-info -->';
                                     echo '</div><!-- /woosw-quickview-item -->';
                                 } else {
@@ -3252,7 +3346,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                             echo '<div class="woosw-quickview-item">';
                             echo '<div class="woosw-quickview-item-image">' . wp_kses_post( wc_placeholder_img() ) . '</div>';
                             echo '<div class="woosw-quickview-item-info">';
-                            echo '<div class="woosw-quickview-item-title">' . sprintf( /* translators: wishlist key */ esc_html__( 'Wishlist #%s', 'woo-smart-wishlist' ), $key ) . '</div>';
+                            echo '<div class="woosw-quickview-item-title">' . sprintf( /* translators: wishlist key */ esc_html__( 'Wishlist #%s', 'woo-smart-wishlist' ), esc_html( $key ) ) . '</div>';
                             echo '<div class="woosw-quickview-item-data">' . esc_html__( 'This wishlist have no product!', 'woo-smart-wishlist' ) . '</div>';
                             echo '</div><!-- /woosw-quickview-item-info -->';
                             echo '</div><!-- /woosw-quickview-item -->';
@@ -3260,11 +3354,13 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     } elseif ( isset( $_POST['pid'] ) ) {
                         $pid       = absint( sanitize_text_field( wp_unslash( $_POST['pid'] ?? 0 ) ) );
                         $per_page  = absint( apply_filters( 'woosw_quickview_per_page', 10 ) );
-                        $page      = absint( wp_unslash( $_POST['page'] ?? 1 ) );
+                        $page      = max( 1, absint( wp_unslash( $_POST['page'] ?? 1 ) ) );
                         $offset    = ( $page - 1 ) * $per_page;
                         $like_name = $wpdb->esc_like( 'woosw_list_' ) . '%';
-                        $like_val  = '%i:' . $pid . ';%';
+                        $like_val  = '%' . $wpdb->esc_like( 'i:' . $pid . ';' ) . '%';
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- On-demand admin quickview count across dynamic woosw_list_* option rows (no core API for wildcard option searches).
                         $total     = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM `' . $wpdb->prefix . 'options` WHERE `option_name` LIKE %s AND `option_value` LIKE %s', $like_name, $like_val ) );
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- On-demand paginated admin quickview lookup across dynamic woosw_list_* option rows.
                         $keys      = $wpdb->get_results( $wpdb->prepare( 'SELECT option_name FROM `' . $wpdb->prefix . 'options` WHERE `option_name` LIKE %s AND `option_value` LIKE %s LIMIT %d OFFSET %d', $like_name, $like_val, $per_page, $offset ) );
 
                         if ( $total && is_countable( $keys ) && count( $keys ) ) {
@@ -3273,8 +3369,8 @@ if ( ! function_exists( 'woosw_init' ) ) {
                             if ( $_product = wc_get_product( $pid ) ) {
                                 echo '<div class="woosw-quickview-item-image">' . wp_kses_post( $_product->get_image() ) . '</div>';
                                 echo '<div class="woosw-quickview-item-info">';
-                                echo '<div class="woosw-quickview-item-title"><a href="' . esc_url( get_edit_post_link( $pid ) ) . '" target="_blank">' . $_product->get_name() . '</a></div>';
-                                echo '<div class="woosw-quickview-item-data">' . sprintf( /* translators: product id */ esc_html__( 'Product ID: %s', 'woo-smart-wishlist' ), absint( $pid ) ) . ' | ' . sprintf( /* translators: count */ _n( '%s wishlist', '%s wishlists', $total, 'woo-smart-wishlist' ), esc_html( number_format_i18n( $total ) ) ) . '</div>';
+                                echo '<div class="woosw-quickview-item-title"><a href="' . esc_url( get_edit_post_link( $pid ) ) . '" target="_blank">' . esc_html( $_product->get_name() ) . '</a></div>';
+                                echo '<div class="woosw-quickview-item-data">' . sprintf( /* translators: product id */ esc_html__( 'Product ID: %s', 'woo-smart-wishlist' ), absint( $pid ) ) . ' | ' . esc_html( sprintf( /* translators: count */ _n( '%s wishlist', '%s wishlists', $total, 'woo-smart-wishlist' ), number_format_i18n( $total ) ) ) . '</div>';
                             } else {
                                 echo '<div class="woosw-quickview-item-image">' . wp_kses_post( wc_placeholder_img() ) . '</div>';
                                 echo '<div class="woosw-quickview-item-info">';
@@ -3303,23 +3399,21 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                             foreach ( $keys as $item ) {
                                 $products       = get_option( $item->option_name );
-                                $products_count = count( $products );
-                                $key            = str_replace( 'woosw_list_', '', $item->option_name );
-                                $user           = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id FROM `' . $wpdb->usermeta . '` WHERE `meta_key` = "woosw_keys" AND `meta_value` LIKE %s LIMIT 1', '%"' . $key . '"%' ) );
+                                $products_count = is_array( $products ) ? count( $products ) : 0;
+                                $key            = Woosw_Helper::sanitize_key( str_replace( 'woosw_list_', '', $item->option_name ) );
+                                $owner_id       = Woosw_Helper::get_owner_id( $key );
+                                $user_data      = $owner_id ? get_userdata( $owner_id ) : false;
 
                                 echo '<div class="woosw-quickview-item">';
                                 echo '<div class="woosw-quickview-item-image"><a href="' . esc_url( Woosw_Helper::get_url( $key, true ) ) . '" target="_blank">' . esc_html( $key ) . '</a></div>';
                                 echo '<div class="woosw-quickview-item-info">';
 
-                                if ( ! empty( $user ) ) {
-                                    $user_id   = $user[0]->user_id;
-                                    $user_data = get_userdata( $user_id );
-
-                                    echo '<div class="woosw-quickview-item-title"><a href="#" class="woosw_action" data-uid="' . esc_attr( $user_id ) . '">' . esc_html( $user_data->user_login ) . '</a></div>';
-                                    echo '<div class="woosw-quickview-item-data">' . esc_html( $user_data->user_email ) . '  | <a href="#" class="woosw_action woosw_action_' . absint( $products_count ) . '" data-key="' . esc_attr( $key ) . '">' . sprintf( /* translators: count */ _n( '%s product', '%s products', $products_count, 'woo-smart-wishlist' ), esc_html( number_format_i18n( $products_count ) ) ) . '</a></div>';
+                                if ( $user_data ) {
+                                    echo '<div class="woosw-quickview-item-title"><a href="#" class="woosw_action" data-uid="' . esc_attr( $owner_id ) . '">' . esc_html( $user_data->user_login ) . '</a></div>';
+                                    echo '<div class="woosw-quickview-item-data">' . esc_html( $user_data->user_email ) . '  | <a href="#" class="woosw_action woosw_action_' . absint( $products_count ) . '" data-key="' . esc_attr( $key ) . '">' . esc_html( sprintf( /* translators: count */ _n( '%s product', '%s products', $products_count, 'woo-smart-wishlist' ), number_format_i18n( $products_count ) ) ) . '</a></div>';
                                 } else {
                                     echo '<div class="woosw-quickview-item-title">' . esc_html__( 'Guest', 'woo-smart-wishlist' ) . '</div>';
-                                    echo '<div class="woosw-quickview-item-data"><a href="#" class="woosw_action" data-key="' . esc_attr( $key ) . '">' . sprintf( /* translators: count */ _n( '%s product', '%s products', $products_count, 'woo-smart-wishlist' ), esc_html( number_format_i18n( $products_count ) ) ) . '</a></div>';
+                                    echo '<div class="woosw-quickview-item-data"><a href="#" class="woosw_action" data-key="' . esc_attr( $key ) . '">' . esc_html( sprintf( /* translators: count */ _n( '%s product', '%s products', $products_count, 'woo-smart-wishlist' ), number_format_i18n( $products_count ) ) ) . '</a></div>';
                                 }
 
                                 echo '</div><!-- /woosw-quickview-item-info -->';
@@ -3349,7 +3443,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                 echo '<div class="woosw-quickview-item-image"><a href="' . esc_url( Woosw_Helper::get_url( $key, true ) ) . '" target="_blank">' . esc_html( $key ) . '</a></div>';
                                 echo '<div class="woosw-quickview-item-info">';
                                 echo '<div class="woosw-quickview-item-title">' . ( ! empty( $data['name'] ) ? esc_html( $data['name'] ) : 'Primary' ) . '</div>';
-                                echo '<div class="woosw-quickview-item-data"><a href="#" class="woosw_action woosw_action_' . absint( $products_count ) . '" data-key="' . esc_attr( $key ) . '">' . sprintf( /* translators: count */ _n( '%s product', '%s products', $products_count, 'woo-smart-wishlist' ), esc_html( number_format_i18n( $products_count ) ) ) . '</a></div>';
+                                echo '<div class="woosw-quickview-item-data"><a href="#" class="woosw_action woosw_action_' . absint( $products_count ) . '" data-key="' . esc_attr( $key ) . '">' . esc_html( sprintf( /* translators: count */ _n( '%s product', '%s products', $products_count, 'woo-smart-wishlist' ), number_format_i18n( $products_count ) ) ) . '</a></div>';
                                 echo '</div><!-- /woosw-quickview-item-info -->';
                                 echo '</div><!-- /woosw-quickview-item -->';
                             }
@@ -3357,7 +3451,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                     }
 
                     echo '</div><!-- /woosw-quickview-items -->';
-                    echo wp_kses_post( apply_filters( 'woosw_wishlist_quickview', ob_get_clean() ) );
+                    echo wp_kses( apply_filters( 'woosw_wishlist_quickview', ob_get_clean() ), Woosw_Helper::kses_allowed_html() );
                     die();
                 }
 
@@ -3370,6 +3464,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
                 function request( $vars ) {
                     if ( isset( $vars['orderby'] ) && 'woosw' == $vars['orderby'] ) {
                         $vars = array_merge( $vars, [
+                                // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin-only sorting by wishlist count column in the products list table.
                                 'meta_key' => 'woosw_count',
                                 'orderby'  => 'meta_value_num'
                         ] );
@@ -3405,8 +3500,10 @@ if ( ! function_exists( 'woosw_init' ) ) {
                             ] );
                         }
 
-                        if ( ! empty( $_COOKIE['woosw_key'] ) ) {
-                            Woosw_Helper::set_cookie( 'woosw_key_ori', sanitize_text_field( wp_unslash( $_COOKIE['woosw_key'] ) ), null, true );
+                        $guest_key = isset( $_COOKIE['woosw_key'] ) ? Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_COOKIE['woosw_key'] ) ) ) : '';
+
+                        if ( ! empty( $guest_key ) && $guest_key !== 'WOOSW' && Woosw_Helper::get_owner_id( $guest_key ) === 0 ) {
+                            Woosw_Helper::set_cookie( 'woosw_key_ori', $guest_key, null, true );
                         }
 
                         Woosw_Helper::set_cookie( 'woosw_key', $key );
@@ -3414,12 +3511,18 @@ if ( ! function_exists( 'woosw_init' ) ) {
                 }
 
                 function wp_logout( $user_id ) {
-                    if ( ! empty( $_COOKIE['woosw_key_ori'] ) ) {
-                        Woosw_Helper::set_cookie( 'woosw_key', sanitize_text_field( wp_unslash( $_COOKIE['woosw_key_ori'] ) ) );
+                    $ori_key = isset( $_COOKIE['woosw_key_ori'] ) ? Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_COOKIE['woosw_key_ori'] ) ) ) : '';
+
+                    if ( ! empty( $ori_key ) && $ori_key !== 'WOOSW' && Woosw_Helper::get_owner_id( $ori_key ) === 0 && Woosw_Helper::verify_guest_token( $ori_key ) ) {
+                        Woosw_Helper::set_cookie( 'woosw_key', $ori_key );
+                        Woosw_Helper::delete_cookie( 'woosw_key_ori', true );
+                        unset( $_COOKIE['woosw_key_ori'] );
                     } else {
                         Woosw_Helper::delete_cookie( 'woosw_key_ori', true );
+                        Woosw_Helper::delete_cookie( 'woosw_token', true );
                         Woosw_Helper::delete_cookie( 'woosw_key' );
                         unset( $_COOKIE['woosw_key_ori'] );
+                        unset( $_COOKIE['woosw_token'] );
                         unset( $_COOKIE['woosw_key'] );
                     }
                 }

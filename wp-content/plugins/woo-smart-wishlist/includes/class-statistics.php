@@ -40,7 +40,7 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             if ( $enable_statistics === 'yes' ) {
                 add_action( 'woosw_add', [ $this, 'track_add' ], 10, 2 );
                 add_action( 'woosw_remove', [ $this, 'track_remove' ], 10, 2 );
-                add_action( 'woosw_empty', [ $this, 'track_empty' ] );
+                add_action( 'woosw_empty', [ $this, 'track_empty' ], 10, 2 );
                 add_action( 'wp_ajax_woosw_get_stats', [ $this, 'ajax_get_stats' ] );
             }
         }
@@ -65,6 +65,7 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             global $wpdb;
 
             if ( ! empty( $product_id ) ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Direct insert into plugin custom statistics table (wpc_wishlist_stats).
                 $wpdb->insert(
                         $wpdb->prefix . 'wpc_wishlist_stats',
                         [
@@ -82,6 +83,7 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             global $wpdb;
 
             if ( ! empty( $product_id ) ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Direct insert into plugin custom statistics table (wpc_wishlist_stats).
                 $wpdb->insert(
                         $wpdb->prefix . 'wpc_wishlist_stats',
                         [
@@ -95,12 +97,16 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             }
         }
 
-        public function track_empty( $key ) {
+        public function track_empty( $key, $products = [] ) {
             global $wpdb;
-            $products = Woosw_Helper::get_ids( $key );
+
+            if ( empty( $products ) || ! is_array( $products ) ) {
+                $products = Woosw_Helper::get_ids( $key );
+            }
 
             if ( ! empty( $products ) ) {
                 foreach ( array_keys( $products ) as $product_id ) {
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Direct insert into plugin custom statistics table (wpc_wishlist_stats).
                     $wpdb->insert(
                             $wpdb->prefix . 'wpc_wishlist_stats',
                             [
@@ -123,32 +129,38 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             }
 
             global $wpdb;
-            $table_name = $wpdb->prefix . 'wpc_wishlist_stats';
-            $period     = sanitize_text_field( wp_unslash( $_POST['period'] ?? '7days' ) );
-            $from       = sanitize_text_field( wp_unslash( $_POST['from'] ?? '' ) );
-            $to         = sanitize_text_field( wp_unslash( $_POST['to'] ?? '' ) );
+            $period = sanitize_text_field( wp_unslash( $_POST['period'] ?? '7days' ) );
+            $from   = sanitize_text_field( wp_unslash( $_POST['from'] ?? '' ) );
+            $to     = sanitize_text_field( wp_unslash( $_POST['to'] ?? '' ) );
 
-            $start_date = '';
+            $start_date = gmdate( 'Y-m-d 00:00:00', strtotime( '-6 days' ) );
             $end_date   = current_time( 'mysql' );
 
-            if ( $period === '7days' ) {
-                $start_date = gmdate( 'Y-m-d 00:00:00', strtotime( '-6 days' ) );
-            } elseif ( $period === '30days' ) {
+            if ( $period === '30days' ) {
                 $start_date = gmdate( 'Y-m-d 00:00:00', strtotime( '-29 days' ) );
-            } elseif ( $period === 'custom' && ! empty( $from ) && ! empty( $to ) ) {
-                $start_date = $from . ' 00:00:00';
-                $end_date   = $to . ' 23:59:59';
-            } else {
-                $start_date = gmdate( 'Y-m-d 00:00:00', strtotime( '-6 days' ) );
+            } elseif ( $period === 'custom' && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ) {
+                $from_ts = strtotime( $from . ' 00:00:00 UTC' );
+                $to_ts   = strtotime( $to . ' 23:59:59 UTC' );
+
+                if ( $from_ts !== false && $to_ts !== false && $from_ts <= $to_ts ) {
+                    $max_days = max( 1, absint( apply_filters( 'woosw_stats_max_days', 366 ) ) );
+
+                    if ( ( $to_ts - $from_ts ) > ( $max_days * DAY_IN_SECONDS ) ) {
+                        $from_ts = $to_ts - ( $max_days * DAY_IN_SECONDS ) + 1;
+                    }
+
+                    $start_date = gmdate( 'Y-m-d 00:00:00', $from_ts );
+                    $end_date   = gmdate( 'Y-m-d 23:59:59', $to_ts );
+                }
             }
 
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Real-time admin dashboard aggregation query on custom table (wpc_wishlist_stats) for arbitrary date ranges.
             $results = $wpdb->get_results( $wpdb->prepare(
-                    "SELECT action, DATE(created_at) as date, COUNT(*) as count 
-                        FROM %i 
-                        WHERE created_at BETWEEN %s AND %s 
-                        GROUP BY action, DATE(created_at) 
-                        ORDER BY date ASC",
-                    $table_name,
+                    'SELECT action, DATE(created_at) as date, COUNT(*) as count
+                        FROM `' . $wpdb->prefix . 'wpc_wishlist_stats`
+                        WHERE created_at BETWEEN %s AND %s
+                        GROUP BY action, DATE(created_at)
+                        ORDER BY date ASC',
                     $start_date,
                     $end_date
             ) );
@@ -162,12 +174,14 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             $current = strtotime( $start_date );
             $last    = strtotime( $end_date );
 
-            while ( $current <= $last ) {
-                $date             = gmdate( 'Y-m-d', $current );
-                $labels[]         = $date;
-                $added[ $date ]   = 0;
-                $removed[ $date ] = 0;
-                $current          = strtotime( '+1 day', $current );
+            if ( $current !== false && $last !== false && $current <= $last ) {
+                while ( $current <= $last ) {
+                    $date             = gmdate( 'Y-m-d', $current );
+                    $labels[]         = $date;
+                    $added[ $date ]   = 0;
+                    $removed[ $date ] = 0;
+                    $current          = strtotime( '+1 day', $current );
+                }
             }
 
             foreach ( $results as $row ) {
@@ -181,14 +195,14 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             }
 
             // top added
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Real-time admin dashboard top-added aggregation on custom table (wpc_wishlist_stats) for arbitrary date ranges.
             $top_added_results = $wpdb->get_results( $wpdb->prepare(
-                    "SELECT product_id, COUNT(*) as count 
-                        FROM %i 
-                        WHERE action = 'add' AND created_at BETWEEN %s AND %s 
-                        GROUP BY product_id 
-                        ORDER BY count DESC 
+                    "SELECT product_id, COUNT(*) as count
+                        FROM `" . $wpdb->prefix . "wpc_wishlist_stats`
+                        WHERE action = 'add' AND created_at BETWEEN %s AND %s
+                        GROUP BY product_id
+                        ORDER BY count DESC
                         LIMIT 5",
-                    $table_name,
                     $start_date,
                     $end_date
             ) );
@@ -197,21 +211,21 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             foreach ( $top_added_results as $row ) {
                 $product     = wc_get_product( $row->product_id );
                 $top_added[] = [
-                        'name'  => $product ? $product->get_name() : '#' . $row->product_id,
-                        'count' => $row->count,
-                        'url'   => get_permalink( $row->product_id )
+                        'name'  => $product ? wp_strip_all_tags( $product->get_name() ) : '#' . (int) $row->product_id,
+                        'count' => (int) $row->count,
+                        'url'   => $product ? get_permalink( $row->product_id ) : ''
                 ];
             }
 
             // top removed
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Real-time admin dashboard top-removed aggregation on custom table (wpc_wishlist_stats) for arbitrary date ranges.
             $top_removed_results = $wpdb->get_results( $wpdb->prepare(
-                    "SELECT product_id, COUNT(*) as count 
-                        FROM %i 
-                        WHERE action = 'remove' AND created_at BETWEEN %s AND %s 
-                        GROUP BY product_id 
-                        ORDER BY count DESC 
+                    "SELECT product_id, COUNT(*) as count
+                        FROM `" . $wpdb->prefix . "wpc_wishlist_stats`
+                        WHERE action = 'remove' AND created_at BETWEEN %s AND %s
+                        GROUP BY product_id
+                        ORDER BY count DESC
                         LIMIT 5",
-                    $table_name,
                     $start_date,
                     $end_date
             ) );
@@ -220,9 +234,9 @@ if ( ! class_exists( 'Woosw_Statistics' ) ) {
             foreach ( $top_removed_results as $row ) {
                 $product       = wc_get_product( $row->product_id );
                 $top_removed[] = [
-                        'name'  => $product ? $product->get_name() : '#' . $row->product_id,
-                        'count' => $row->count,
-                        'url'   => get_edit_post_link( $row->product_id )
+                        'name'  => $product ? wp_strip_all_tags( $product->get_name() ) : '#' . (int) $row->product_id,
+                        'count' => (int) $row->count,
+                        'url'   => $product ? get_edit_post_link( $row->product_id, 'raw' ) : ''
                 ];
             }
 

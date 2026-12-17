@@ -2,8 +2,8 @@
 Contributors: wpclever
 Donate link: https://wpclever.net
 Tags: woocommerce, wpc, wishlist, wait-list
-Tested up to: 7.1
-Stable tag: 6.2.2
+Tested up to: 7.2
+Stable tag: 6.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,7 +95,23 @@ Example:
 
 `echo do_shortcode('[woosw id="99"]');`
 
+= What cookies does this plugin use (Suggested Privacy Policy text)? =
+
+For unauthenticated guests, no wishlist cookies are set while browsing until the visitor first clicks "Add to wishlist":
+
+* `woosw_key` (7 days): Stores a random alphanumeric wishlist identifier so saved product IDs can be retrieved across visits. Contains no personal or payment information.
+* `woosw_token` (7 days, `HttpOnly`): Verifies ownership of a guest wishlist in the creator's browser to prevent unauthorized edits.
+* `woosw_key_ori` (up to 7 days, `HttpOnly`): Temporarily preserves an existing guest wishlist identifier when a user logs in so it can be restored upon logout, and is deleted on logout.
+
+You can also view and copy the ready-to-use privacy text directly under **Settings > Privacy > Policy Guide** in your WordPress dashboard.
+
 == Changelog ==
+
+= 6.3.0 =
+* Updated: Set the wishlist cookie lazily on the first "Add to wishlist" action instead of every page load
+* Added: Suggested privacy policy text under Settings > Privacy > Policy Guide
+* Fixed: Dynamic popup height adjustment when removing or filtering products
+* Fixed: Security improvements for wishlist key validation, guest ownership verification, and AJAX permission checks
 
 = 6.2.2 =
 * Fixed: Security issue, escaped user-controllable attributes (title, product name) before rendering them in notices

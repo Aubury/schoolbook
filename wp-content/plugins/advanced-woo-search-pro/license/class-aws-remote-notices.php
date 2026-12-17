@@ -21,6 +21,40 @@ if ( ! class_exists( 'AWS_Remote_Notices' ) ) :
          */
         private $data = array();
 
+        /*
+         * Notice key that asks for a counter on the plugin menu
+         *
+         * Off unless the portal sets it. A notice that is shown everywhere has no use for it:
+         * the counter exists to bring someone to the page where the banner waits, so it is only
+         * honoured for a notice that keeps to pages of its own.
+         */
+        private $counter_key = 'menu_counter';
+
+        /*
+         * User meta holding the notices whose counter this user has already worked off
+         *
+         * Kept apart from the dismissed ones on purpose: closing a banner and walking into the
+         * page it was pointing at are two different events, and only the first one says the
+         * offer was turned down.
+         */
+        private $seen_meta = 'aws_pro_seen_remote_notices';
+
+        /*
+         * How long a dismissed or worked off notice stays quiet, 180 days
+         */
+        private $quiet_time = 15552000;
+
+        /*
+         * Pages of the plugin, any of which clears the counter
+         */
+        private $plugin_pages = array( 'aws-options', 'aws-performance', 'aws-options-updates' );
+
+        /*
+         * Conditions that tie a notice to certain pages, which the counter must ignore: it is
+         * drawn on every page of wp-admin precisely because the banner is not
+         */
+        private $page_conditions = array( 'get_page_include', 'get_page_exclude', 'screen_id_include', 'post_type' );
+
         /**
          * Main AWS_Remote_Notices Instance
          *
@@ -53,6 +87,13 @@ if ( ! class_exists( 'AWS_Remote_Notices' ) ) :
 
             // Hide notices
             add_action( 'admin_init', array( $this, 'hide_notices' ) );
+
+            // the counter is cleared before the menu is drawn, so it is already gone on the very
+            // load that brings the user to the plugin
+            add_action( 'admin_init', array( $this, 'mark_pages_seen' ), 9 );
+
+            // ?aws_notice_counter=reset puts this user back to never having seen any of it
+            add_action( 'admin_init', array( $this, 'reset_seen_notices' ), 11 );
 
         }
 
@@ -91,7 +132,7 @@ if ( ! class_exists( 'AWS_Remote_Notices' ) ) :
                     if ( $hide_option && is_array( $hide_option ) && isset( $hide_option[$notice_id] ) ) {
                         // hide if its was dismissed less than 6 months ago
                         $notice_dismiss_time = intval( $hide_option[$notice_id] );
-                        if ( ! $notice_dismiss_time || ( current_time( 'timestamp' ) - $notice_dismiss_time ) < 60 * 60 * 24 * 180 ) {
+                        if ( ! $notice_dismiss_time || ( current_time( 'timestamp' ) - $notice_dismiss_time ) < $this->quiet_time ) {
                             continue;
                         }
                     }
@@ -400,6 +441,205 @@ if ( ! class_exists( 'AWS_Remote_Notices' ) ) :
          */
         private function get_remote_notices() {
             return get_option( 'aws_pro_remote_notices' );
+        }
+
+        /*
+         * Get notices this user has already been brought to
+         */
+        private function get_seen_remote_notices() {
+            $user_id = $this->get_current_admin_user_id();
+            if ( ! $user_id ) {
+                return array();
+            }
+            return get_user_meta( $user_id, $this->seen_meta, true );
+        }
+
+        /*
+         * Is this notice quiet for this user, by the record of a dismissal or of a visit
+         *
+         * Same rule either way, and the same one the banner follows: a record keeps the notice
+         * quiet for 180 days, and a record without a readable time keeps it quiet for good.
+         *
+         * @param string $notice_id Notice id
+         * @param mixed $records Saved records, id => timestamp
+         *
+         * @return bool
+         */
+        private function is_notice_quiet( $notice_id, $records ) {
+
+            if ( ! $records || ! is_array( $records ) || ! isset( $records[$notice_id] ) ) {
+                return false;
+            }
+
+            $time = intval( $records[$notice_id] );
+
+            return ! $time || ( current_time( 'timestamp' ) - $time ) < $this->quiet_time;
+
+        }
+
+        /*
+         * Is the notice tied to pages of its own
+         *
+         * Only an include narrows a notice down to certain pages. An exclude takes a few pages
+         * away from a notice that is otherwise shown everywhere, which is not the same thing and
+         * is no reason to draw a counter.
+         *
+         * @param array $notice Notice data
+         *
+         * @return bool
+         */
+        private function has_page_conditions( $notice ) {
+
+            if ( empty( $notice['conditions'] ) || ! is_array( $notice['conditions'] ) ) {
+                return false;
+            }
+
+            foreach ( array( 'get_page_include', 'screen_id_include', 'post_type' ) as $condition ) {
+                if ( ! empty( $notice['conditions'][$condition] ) ) {
+                    return true;
+                }
+            }
+
+            return false;
+
+        }
+
+        /*
+         * Notices that have a counter waiting for this user
+         *
+         * The page conditions of a notice are left out on purpose - the counter is drawn on every
+         * page of wp-admin, which is the whole point of it - while everything else a notice asks
+         * for is checked, so a counter never outlives the banner it stands for.
+         *
+         * @return array Notice ids
+         */
+        private function get_counter_notices() {
+
+            $notices = $this->get_remote_notices();
+
+            if ( ! $notices || ! is_array( $notices ) || ! $this->get_current_admin_user_id() ) {
+                return array();
+            }
+
+            // a dismissal anywhere silences every banner for six hours, so there is nothing for a
+            // counter to point at until it passes
+            if ( get_transient( 'aws_pro_remote_notices_cooldown' ) ) {
+                return array();
+            }
+
+            $hidden = $this->get_hiden_remote_notices();
+            $seen   = $this->get_seen_remote_notices();
+            $found  = array();
+
+            foreach ( $notices as $notice ) {
+
+                if ( ! is_array( $notice ) || empty( $notice['id'] ) || empty( $notice[ $this->counter_key ] ) ) {
+                    continue;
+                }
+
+                if ( ! $this->has_page_conditions( $notice ) ) {
+                    continue;
+                }
+
+                if ( $this->is_notice_quiet( $notice['id'], $hidden ) || $this->is_notice_quiet( $notice['id'], $seen ) ) {
+                    continue;
+                }
+
+                if ( isset( $notice['conditions'] ) && is_array( $notice['conditions'] ) ) {
+                    $conditions = array_diff_key( $notice['conditions'], array_flip( $this->page_conditions ) );
+                    if ( $conditions && $this->check_notice_conditions( $conditions ) ) {
+                        continue;
+                    }
+                }
+
+                $found[] = $notice['id'];
+
+            }
+
+            return $found;
+
+        }
+
+        /*
+         * How many remote notices ask for a place in the menu counter
+         *
+         * Read by AWS_License_Notices, which owns the bubble and adds this to its own number.
+         *
+         * @return int
+         */
+        public function get_menu_counter() {
+
+            return count( $this->get_counter_notices() );
+
+        }
+
+        /*
+         * Is the user on a page of this plugin
+         *
+         * @return bool
+         */
+        private function is_plugin_page() {
+
+            $page = empty( $_GET['page'] ) ? '' : sanitize_key( wp_unslash( $_GET['page'] ) );
+
+            return in_array( $page, $this->plugin_pages, true );
+
+        }
+
+        /*
+         * Clear the counter once the user is on a page of the plugin
+         *
+         * Every waiting notice is marked, not only the one the banner happens to show: the banner
+         * shows one at a time, so the rest would have no way of ever being worked off.
+         */
+        public function mark_pages_seen() {
+
+            if ( ! $this->is_plugin_page() ) {
+                return;
+            }
+
+            // get_counter_notices() keeps quiet during the cooldown, when the user cannot have
+            // been shown anything, so nothing is marked off on those loads either
+            $notice_ids = $this->get_counter_notices();
+
+            if ( ! $notice_ids ) {
+                return;
+            }
+
+            $user_id = $this->get_current_admin_user_id();
+            $seen    = $this->get_seen_remote_notices();
+            $seen    = $seen && is_array( $seen ) ? $seen : array();
+
+            foreach ( $notice_ids as $notice_id ) {
+                $seen[$notice_id] = current_time( 'timestamp' );
+            }
+
+            update_user_meta( $user_id, $this->seen_meta, $seen );
+
+        }
+
+        /*
+         * ?aws_notice_counter=reset - forget everything this user was shown
+         *
+         * For trying a notice out: the counter, the dismissals and the cooldown go together,
+         * because a notice that is still marked as dismissed would never come back on its own.
+         */
+        public function reset_seen_notices() {
+
+            if ( empty( $_GET['aws_notice_counter'] ) || $_GET['aws_notice_counter'] !== 'reset' ) {
+                return;
+            }
+
+            $user_id = $this->get_current_admin_user_id();
+
+            if ( ! $user_id ) {
+                return;
+            }
+
+            delete_user_meta( $user_id, $this->seen_meta );
+            delete_user_meta( $user_id, 'aws_pro_hide_remote_notices' );
+            delete_transient( 'aws_pro_remote_notices_cooldown' );
+
         }
 
     }
