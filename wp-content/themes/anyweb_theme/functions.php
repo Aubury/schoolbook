@@ -141,7 +141,7 @@ function disable_plugin_updates($value) {
     return $value;
 }
 
-add_filter( 'site_transient_update_plugins', 'filter_plugin_updates_wc' );
+//add_filter( 'site_transient_update_plugins', 'filter_plugin_updates_wc' );
 
 function filter_plugin_updates_wc( $value ) {
 

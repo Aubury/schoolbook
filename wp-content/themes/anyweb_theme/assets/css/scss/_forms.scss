@@ -235,6 +235,25 @@ input[type="radio"] {
   gap: 6px;
   align-self: stretch;
 
+  &.woocommerce-invalid {
+    label {
+      color: var(--color-base) !important;
+    }
+    input {
+      border-radius: 1000px;
+      border-color: var(--border-color-error);
+      background: #FFF9F9 !important;
+    }
+
+    .account-modal__email-error {
+      color: var(--color-error);
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 120%;
+    }
+  }
+
   @include down(#{$bp-sm}) {
     gap: 4px;
   }
@@ -274,6 +293,7 @@ input[type="radio"] {
   a {
     font-size: 13px;
     font-weight: 400;
+    text-decoration: underline;
   }
 
 }
@@ -1112,6 +1132,10 @@ input[type="radio"] {
     width: 166px;
     height: 59px;
     font-size: 16px;
+  }
+
+  &[disabled] {
+    opacity: 0.3;
   }
 }
 

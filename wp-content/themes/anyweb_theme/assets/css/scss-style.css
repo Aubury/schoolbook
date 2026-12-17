@@ -570,6 +570,7 @@ main > .section {
   display: flex !important;
   justify-content: center;
   background-color: rgba(0, 0, 0, 0.4);
+  transition: all 100ms ease-in-out;
 }
 @media (max-width: 769px) {
   .modal.show {
@@ -637,6 +638,11 @@ main > .section {
 .account-modal {
   --bs-modal-width: 620px;
 }
+.account-modal .modal-dialog-scrollable {
+  justify-content: center;
+  margin-top: unset;
+  max-width: calc(100% - 32px);
+}
 .account-modal .modal-dialog-scrollable .modal-content {
   max-height: calc(100dvh - 70px) !important;
   overflow: visible;
@@ -654,8 +660,6 @@ main > .section {
 }
 @media (max-width: 769px) {
   .account-modal .modal-body {
-    width: 324px;
-    max-width: 100%;
     max-height: 100dvh !important;
     gap: 24px;
     padding: 30px 14px !important;
@@ -667,7 +671,7 @@ main > .section {
 @media (max-width: 769px) {
   .account-modal .modal-body.account-mode-recovery, .account-modal .modal-body.account-mode-recovery-sent {
     height: 478px;
-    max-height: 100%;
+    max-height: 100dvh !important;
   }
 }
 .account-modal .modal-body.account-mode-recovery-sent {
@@ -715,6 +719,15 @@ main > .section {
 
 #loginModal [data-account-panel][hidden] {
   display: none !important;
+}
+
+.account-modal__login-error {
+  color: var(--color-error);
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 16.8px */
 }
 
 .account-modal__title {
@@ -7689,6 +7702,21 @@ input[type=radio]:checked + label::before {
   gap: 6px;
   align-self: stretch;
 }
+.input-holder.woocommerce-invalid label {
+  color: var(--color-base) !important;
+}
+.input-holder.woocommerce-invalid input {
+  border-radius: 1000px;
+  border-color: var(--border-color-error);
+  background: #FFF9F9 !important;
+}
+.input-holder.woocommerce-invalid .account-modal__email-error {
+  color: var(--color-error);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%;
+}
 @media (max-width: 769px) {
   .input-holder {
     gap: 4px;
@@ -7726,6 +7754,7 @@ input[type=radio]:checked + label::before {
 .account-modal__label-row a {
   font-size: 13px;
   font-weight: 400;
+  text-decoration: underline;
 }
 
 .form-login-wrap,
@@ -8460,6 +8489,9 @@ input[type=radio]:checked + label::before {
     height: 59px;
     font-size: 16px;
   }
+}
+.account-modal__submit[disabled] {
+  opacity: 0.3;
 }
 
 .account-modal__recovery-submit {

@@ -429,6 +429,7 @@ main {
     display: flex !important;
     justify-content: center;
     background-color: rgba(0,0,0,0.4);
+    transition: all 100ms ease-in-out;
 
     @include down(#{$bp-sm}) {
       flex-direction: column;
@@ -499,6 +500,10 @@ main {
   --bs-modal-width: 620px;
 
   .modal-dialog-scrollable {
+    justify-content: center;
+    margin-top: unset;
+    max-width: calc(100% - 32px);
+
     .modal-content {
       max-height: calc(100dvh - 70px) !important;
       overflow: visible;
@@ -518,8 +523,8 @@ main {
     padding: 49px 128px 29px;
 
     @include down(#{$bp-sm}) {
-      width: 324px;
-      max-width: 100%;
+      //width: 324px;
+      //max-width: calc(100% - 32px);
       max-height: 100dvh !important;
       gap: 24px;
       padding: 30px 14px !important;
@@ -531,7 +536,7 @@ main {
 
       @include down(#{$bp-sm}) {
         height: 478px;
-        max-height: 100%;
+        max-height: 100dvh !important;
       }
     }
 
@@ -550,12 +555,6 @@ main {
         max-height: 100%;
       }
     }
-
-    //&.account-mode-register {
-    //  @include down(#{$bp-sm}) {
-    //    max-height: 85dvh;
-    //  }
-    //}
   }
 
   &[hidden] {
@@ -594,6 +593,15 @@ main {
   [data-account-panel][hidden] {
     display: none !important;
   }
+}
+
+.account-modal__login-error {
+  color: var(--color-error);
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 16.8px */
 }
 
 .account-modal__title {

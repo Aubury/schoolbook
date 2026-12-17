@@ -48,6 +48,8 @@ function creatFileAllOrders ($order) {
     $ukr_poshta_patronymic = $data_order->get_meta('mrkv_ua_shipping_ukr-poshta_address_patronymic');
     $nova_poshta_patronymic = $data_order->get_meta('mrkv_ua_shipping_nova-poshta_address_patronymic');
     $ukr_poshta_patronymic !== '' ? $patronymic = $ukr_poshta_patronymic : $patronymic = $nova_poshta_patronymic;
+    $first_discount = $order['coupon_lines'][0]['discount'] ?? '';
+    $coupon = $order['coupon_lines'] ?? '';
     
     $_update = [];
     $_update['NomerZakaza']         = $order['id'];
@@ -58,9 +60,9 @@ function creatFileAllOrders ($order) {
     $_update['last_name']           = $order['billing']['last_name'];
     $_update['patronymic']          = $patronymic;
     $_update['subtotal']            = array_sum(array_map(fn($i) => (float)$i['subtotal'], $order['line_items']));
-    $_update['discount']            = '-' . $order['coupon_lines'][0]['discount'];
+    $_update['discount']            = $first_discount !== '' ? '-' . $first_discount : '-';
     $_update['SummaZakaza']         = $order['total'];
-    $_update['coupon']              = $order['coupon_lines'];
+    $_update['coupon']              = $coupon !== '' ? $coupon : '';
     $_update['Valuta']              = $order['currency'];
     $_update['date_created']        = $order['date_created'];
     $_update['payment_method']      = $order['payment_method'];

@@ -21,11 +21,7 @@ function redirect_to_liqpay_for_prepayment($order_id) {
 
         $gateway_morkva_liqpay = new WC_Gateway_Morkva_Liqpay();
 
-        # Check test mode
-        if($gateway_morkva_liqpay->get_option( 'test_enabled_admin' ) == 'yes' && ( current_user_can('editor') || current_user_can('administrator') ))
-
-            // Store Order ID in session, so it can be re-used after payment failure.
-            WC()->session->set( 'order_awaiting_payment', $order_id );
+        WC()->session->set( 'order_awaiting_payment', $order_id );
         WC()->session->save_data();
 
         // Process Payment.
@@ -92,21 +88,40 @@ function process_payment($order_id) {
             $gateway_morkva_liqpay->get_option('private_key'));
     }
 
+    $action_pay = ($gateway_morkva_liqpay->get_option( 'use_holds' ) == 'yes') ? 'hold' : 'pay';
+
     # Create argument of query
     $arrayData = array(
         'version' => '3',
-        'action' => 'pay',
+        'action' => $action_pay,
         'amount' => $prepayment,
         'currency' => $order->get_currency(),
-        'description' => __('Передоплата замовлення № ', 'mrkv-liqpay-extended') . $order_id,
+        'description' => __('Передплата замовлення № ', 'mrkv-liqpay-extended') . $order_id,
         'order_id' => $order->get_id(),
         'result_url' => $gateway_morkva_liqpay->get_return_url($order),
         'language' => 'uk',
         'server_url' => WC()->api_request_url( 'WC_Gateway_Morkva_Liqpay' )
     );
 
+    error_log( '[Schoolbook process_payment] server_url=' . $arrayData['server_url'] );
+
+    update_post_meta($order->get_id(), 'mrkv_liqpay_accuiring_action', $action_pay);
+    $order->update_meta_data( 'mrkv_liqpay_accuiring_action',  $action_pay);
+    $order->save();
+
     # Create result link
     $url = $morkva_liqPay->cnb_link($arrayData);
+
+    $logger = wc_get_logger();
+    $context = array( 'source' => 'mrkv-liqpay-extended' );
+
+    $log_message = "--- Liqpay Request Prepayment ---\n";
+    $log_message .= "Body: " . wp_json_encode($arrayData, JSON_UNESCAPED_UNICODE) . "\n";
+
+    $log_message .= "Answer: " . wp_json_encode($url, JSON_UNESCAPED_UNICODE) . "\n";
+    $log_message .= "------------------------";
+
+    $logger->debug( $log_message, $context );
 
     # Return result
     return array(
@@ -209,4 +224,94 @@ function show_modal_on_success_payment( $order_id ) {
         <?php
 
     }
+}
+
+add_action( 'woocommerce_api_wc_gateway_morkva_liqpay', function () {
+    $logger  = function_exists( 'wc_get_logger' ) ? wc_get_logger() : null;
+    $context = array( 'source' => 'liqpay-custom-debug' );
+
+    if ( empty( $_POST['data'] ) || empty( $_POST['signature'] ) ) {
+        if ( $logger ) {
+            $logger->warning( 'Empty POST data or signature', $context );
+        }
+        return;
+    }
+
+    $data         = sanitize_text_field( wp_unslash( $_POST['data'] ) );
+    $parsed_data  = json_decode( base64_decode( $data ) );
+
+    if ( ! is_object( $parsed_data ) || empty( $parsed_data->order_id ) ) {
+        if ( $logger ) {
+            $logger->warning( 'Invalid parsed_data or missing order_id: ' . wp_json_encode( $parsed_data ), $context );
+        }
+        return;
+    }
+
+    $order_id = $parsed_data->order_id;
+    $status   = $parsed_data->status;
+
+    $order = wc_get_order( $order_id );
+    if ( ! $order ) {
+        if ( $logger ) {
+            $logger->warning( 'Order not found for order_id: ' . $order_id, $context );
+        }
+        return;
+    }
+
+    $order->update_meta_data('payment_status', $status);
+    $order->update_meta_data( '_payment_detail', $parsed_data );
+    $payment_method = $order->get_payment_method();
+
+    if ( 'cod' === $payment_method ) {
+        $prepayment_status = ( 'success' === $status ) ? 'Сплачено' : 'Очікується оплата';
+        $order->update_meta_data( '_prepayment_status', $prepayment_status );
+    }
+
+    $order->save();
+
+    if ( $logger ) {
+        $logger->info(
+            'Saved meta for order #' . $order->get_id() .
+            ' (raw order_id: ' . $order_id .
+            ', method: ' . $payment_method .
+            ', status: ' . $status .
+            ', prepayment: ' . (string) $order->get_meta( '_prepayment_status' ) . ')',
+            $context
+        );
+    }
+
+}, 20 );
+
+// Срабатывает при переводе заказа в статус "Не удалось" или "Отменён"
+add_action( 'woocommerce_order_status_failed', 'track_morkva_liqpay_failed_payment', 20, 2 );
+add_action( 'woocommerce_order_status_cancelled', 'track_morkva_liqpay_failed_payment', 20, 2 );
+function track_morkva_liqpay_failed_payment( $order_id, $order = null ) {
+    if ( ! $order ) {
+        $order = wc_get_order( $order_id );
+    }
+    if ( ! $order || strpos( $order->get_payment_method(), 'liqpay' ) === false ) {
+        return;
+    }
+
+    // Защита от повторного срабатывания
+    if ( $order->get_meta( '_my_liqpay_failed_tracked' ) ) {
+        return;
+    }
+
+    // Смотрим последнее примечание к заказу — плагин часто пишет туда причину отказа от LiqPay
+    $notes = wc_get_order_notes( [
+        'order_id' => $order_id,
+        'limit'    => 1,
+        'orderby'  => 'date_created',
+        'order'    => 'DESC',
+    ] );
+    $reason = ! empty( $notes ) ? $notes[0]->content : 'Оплата не прошла';
+
+    wc_get_logger()->warning(
+        sprintf( 'Заказ #%d: ошибка оплаты LiqPay. Статус: %s | Причина: %s', $order_id, $order->get_status(), $reason ),
+        [ 'source' => 'my-liqpay-debug' ]
+    );
+
+    $order->update_meta_data( '_my_liqpay_failed_tracked', 1 );
+    $order->save();
 }

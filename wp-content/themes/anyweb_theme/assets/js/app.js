@@ -1182,6 +1182,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	const registerPanel = modal.querySelector('[data-account-panel="register"]');
 	const registerForm = registerPanel?.querySelector('form.form-register-wrap');
 	const registerSentPanel = modal.querySelector('[data-account-panel="register-sent"]');
+	const loginForm = modal.querySelector('[data-account-panel="login"] form');
 
 	if (!modal || !title || !window.bootstrap?.Modal) return;
 
@@ -1235,6 +1236,161 @@ document.addEventListener('DOMContentLoaded', function () {
 		instance.show(link);
 	});
 
+	if (loginForm) {
+		const emailInput = loginForm.querySelector('[name="username"]');
+		const emailError = loginForm.querySelector('#account-login-email-error');
+		const emailField = emailInput.closest('[data-login-email-field]');
+		const loginError = loginForm.querySelector('[data-login-error]');
+		const loginButton = loginForm.querySelector('[type="submit"]');
+
+		const domainCorrections = new Map([
+			['gmial.com', 'gmail.com'],
+			['gamil.com', 'gmail.com'],
+			['gmail.con', 'gmail.com'],
+			['gmael.com', 'gmail.com'],
+			['outlok.com', 'outlook.com'],
+			['yaho.com', 'yahoo.com'],
+			['ucr.net', 'ukr.net' ]
+		]);
+
+		let rejectedEmail = null;
+		loginForm.noValidate = true;
+		const passwordInput = loginForm.querySelector('[name="password"]');
+		const passwordError = loginForm.querySelector('#account-login-password-error');
+		const passwordField = passwordInput.closest('[data-login-password-field]');
+		let passwordRejected = false;
+
+		function showPasswordError(message) {
+			passwordError.textContent = message;
+			passwordField?.classList.toggle('woocommerce-invalid', Boolean(message));
+
+			if (message) {
+				passwordInput.setAttribute('aria-invalid', 'true');
+			} else {
+				passwordInput.removeAttribute('aria-invalid');
+			}
+		}
+
+		function clearPasswordError() {
+			showPasswordError('');
+
+			if (passwordRejected) {
+				passwordRejected = false;
+				loginButton.disabled = rejectedEmail !== null;
+			}
+		}
+
+		passwordInput.addEventListener('input', clearPasswordError);
+
+		function showEmailError(message) {
+			emailError.textContent = message;
+			emailField?.classList.toggle('woocommerce-invalid', Boolean(message));
+
+			if (message) {
+				emailInput.setAttribute('aria-invalid', 'true');
+			} else {
+				emailInput.removeAttribute('aria-invalid');
+			}
+		}
+
+		emailInput.addEventListener('input', function () {
+			showEmailError('');
+			loginError.textContent = '';
+
+			if (rejectedEmail !== null) {
+				rejectedEmail = null;
+				loginButton.disabled = false;
+			}
+		});
+
+		loginForm.addEventListener('submit', async function (event) {
+			event.preventDefault();
+			if (loginButton.disabled) return;
+
+			showEmailError('');
+			loginError.textContent = '';
+
+			const submittedEmail = emailInput.value.trim();
+			emailInput.value = submittedEmail;
+
+			if (/\s/u.test(submittedEmail)) {
+				rejectedEmail = submittedEmail;
+				showEmailError('приберіть пробіли в e-mail');
+				loginButton.disabled = true;
+				return;
+			}
+
+			const domain = submittedEmail.split('@').pop().toLowerCase();
+
+			if (!submittedEmail || !emailInput.validity.valid || !domain.includes('.')) {
+				rejectedEmail = submittedEmail;
+				showEmailError(submittedEmail
+					? 'введіть коректний e-mail'
+					: 'обов’язкове поле');
+
+				loginButton.disabled = true;
+				return;
+			}
+
+			const submittedPassword = passwordInput.value;
+
+			if (!submittedPassword) {
+				passwordRejected = true;
+				showPasswordError('обов’язкове поле');
+				loginButton.disabled = true;
+				return;
+			}
+
+			if (!loginForm.reportValidity()) return;
+
+			const body = new FormData(loginForm);
+			body.set('action', 'anyweb_modal_login');
+			loginButton.disabled = true;
+
+			try {
+				const response = await fetch(loginForm.dataset.loginAjaxUrl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					body
+				});
+				const result = await response.json();
+
+				if (response.ok && result.success) {
+					window.location.reload();
+					return;
+				}
+
+				if (emailInput.value.trim() !== submittedEmail) return;
+
+				if (result.data?.code === 'incorrect_password') {
+					if (passwordInput.value !== submittedPassword) return;
+
+					passwordRejected = true;
+					showPasswordError('введено хибно');
+					return;
+				}
+
+				if (result.data?.code === 'email_not_registered') {
+					rejectedEmail = submittedEmail;
+					const correctedDomain = domainCorrections.get(domain);
+
+					showEmailError(correctedDomain
+						? `можливо, ви мали на увазі ${correctedDomain}?`
+						: 'не знайдено, спробуйте ще раз');
+
+					emailInput.focus();
+					loginButton.disabled = true;
+				}
+
+				loginError.textContent = result.data?.message || 'Не вдалося увійти.';
+			} catch {
+				loginError.textContent = 'Не вдалося з’єднатися із сайтом. Спробуйте ще раз.';
+			} finally {
+				loginButton.disabled = rejectedEmail !== null || passwordRejected;
+			}
+		});
+	}
+
 	if (registerForm && registerSentPanel) {
 		const submitButton = registerForm.querySelector('[name="register"]');
 		const error = registerForm.querySelector('[data-register-error]');
@@ -1245,6 +1401,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			if (submitting) return;
 
 			const body = new FormData(registerForm);
+			const submittedRegisterEmail = String(body.get('email') ?? '').trim();
 			const fullName = String(body.get('anyweb_full_name') ?? '').trim();
 			const [lastName = '', ...firstNameParts] = fullName.split(/\s+/);
 			const email = String(body.get('email') ?? '').trim();
@@ -1258,6 +1415,26 @@ document.addEventListener('DOMContentLoaded', function () {
 			if (submitButton) submitButton.disabled = true;
 			if (error) error.hidden = true;
 
+			const registerEmail = registerForm.querySelector('[name="email"]');
+			const registerEmailField = registerEmail.closest('[data-register-email-field]');
+			const registerEmailError = registerForm.querySelector('#account-register-email-error');
+			let duplicateEmail = null;
+
+			registerEmail.addEventListener('input', function () {
+				if (duplicateEmail === null || registerEmail.value.trim() === duplicateEmail) {
+					return;
+				}
+
+				duplicateEmail = null;
+				registerEmailError.textContent = '';
+				registerEmailField.classList.remove('woocommerce-invalid');
+				registerEmail.removeAttribute('aria-invalid');
+
+				error.textContent = '';
+				error.hidden = true;
+				submitButton.disabled = false;
+			});
+
 			try {
 				const response = await fetch(registerForm.action, {
 					method: 'POST',
@@ -1267,6 +1444,19 @@ document.addEventListener('DOMContentLoaded', function () {
 				});
 
 				const result = await response.json();
+
+				if (result.data?.code === 'registration-error-email-exists') {
+					if (registerEmail.value.trim() !== submittedRegisterEmail) return;
+
+					duplicateEmail = submittedRegisterEmail;
+					registerEmailError.textContent = 'вже зареєстрований на сайті';
+					registerEmailField.classList.add('woocommerce-invalid');
+					registerEmail.setAttribute('aria-invalid', 'true');
+
+					error.textContent = result.data.message;
+					error.hidden = false;
+					return;
+				}
 
 				if (!response.ok || result.success !== true) {
 					throw new Error(result.data?.message || 'Не вдалося зареєструватися.');
@@ -1291,8 +1481,7 @@ document.addEventListener('DOMContentLoaded', function () {
 					error.hidden = false;
 				}
 			} finally {
-				submitting = false;
-				if (submitButton) submitButton.disabled = false;
+				if (submitButton) submitButton.disabled = duplicateEmail !== null;
 			}
 		});
 	}
@@ -1344,7 +1533,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
-	modal.addEventListener('shown.bs.modal', focusActivePanel);
+	// modal.addEventListener('shown.bs.modal', focusActivePanel);
 
 	modal.addEventListener('click', function (event) {
 		const switchButton = event.target.closest('[data-account-show]');
@@ -1368,6 +1557,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		const login = modal.querySelector('[data-account-panel="login"]');
 
 		if (recovery && login) showPanel(login);
+
+		const focusedElement = document.activeElement;
+
+		if (focusedElement instanceof HTMLElement && modal.contains(focusedElement)) {
+			focusedElement.blur();
+		}
 	});
 
 	if (modal.dataset.openOnLoad === '1') {

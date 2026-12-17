@@ -1208,19 +1208,7 @@ ul.map-level-1 {
   margin: 0 5px 0 0;
 }
 
-.callback-dropdown .row {
-  margin: 0 0 20px;
-}
 
-.callback-dropdown .input-holder .input {
-  color: #777;
-  font: 15px/18px fregatregular, sans-serif;
-  height: 48px;
-  background: #f8fdff;
-  border: 1px solid #ccf0ff;
-  width: 100%;
-  padding: 3px 18px;
-}
 
 
 
@@ -1899,41 +1887,7 @@ ul.map-level-1 {
   margin: 0 5px 0 0;
 }
 
-.callback-dropdown .row {
-  margin: 0 0 20px;
-}
 
-.callback-dropdown .input-holder .input {
-  color: #777;
-  font: 15px/18px fregatregular, sans-serif;
-  height: 48px;
-  background: #f8fdff;
-  border: 1px solid #ccf0ff;
-  width: 100%;
-  padding: 3px 18px;
-}
-
-.callback-dropdown .submit-holder {
-  padding: 10px 0 0;
-}
-
-.callback-dropdown .submit-holder .btn {
-  width: 100%;
-}
-
-.woocommerce form.checkout_coupon,
-.woocommerce form.login,
-.woocommerce form.register {
-  border: 2px solid #ff6840 !important;
-}
-
-.lost_reset_password .form-row-first {
-  width: 100% !important;
-}
-
-.reg_autorize #rememberme {
-  display: none;
-}
 
 .btn-default,
 .btn-default.focus,
@@ -3037,55 +2991,7 @@ ul.map-level-1 {
   background: url(../image/socials-sprite.png) 100% -72px no-repeat;
 }
 
-.inputs-holder {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 15px;
-}
 
-#code-form .inputs-holder .input-holder {
-  width: 60px;
-  margin-bottom: 0;
-}
-
-.input-phone.input {
-  padding: 5px;
-}
-
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Firefox */
-input[type="number"] {
-  -moz-appearance: textfield;
-}
-
-.input-phone {
-  width: 50px;
-  height: 50px;
-  text-align: center;
-}
-
-.header-checkout {
-  background: #fff;
-}
-
-.replase_serch a {
-  color: #333;
-}
-
-.header-checkout .price_list {
-  text-align: right;
-}
-
-.header-checkout .price_list_link {
-  width: 230px;
-  display: inline-flex;
-  justify-content: center;
-}
 
 .author-books {
   padding-bottom: 120px;
@@ -3520,16 +3426,8 @@ div.catalog-box .product-item-title a {
   font: 20px/24px "fregatbold", sans-serif;
   margin: 0 0 13px;
 }
-.input-holder textarea.input {
-  resize: none;
-  padding-top: 10px;
-  box-shadow: none;
-  -webkit-appearance: none;
-}
-.review-form-column .input-holder textarea {
-  height: 92px;
-  min-height: auto;
-}
+
+
 .review-form-column .rate {
   display: flex;
   align-items: center;
@@ -7361,22 +7259,7 @@ bx-newslist-slider-arrow,
   margin: 10px 5px 5px;
 }
 
-/*modal review*/
-.input-holder textarea.input {
-  resize: none;
-  padding-top: 10px;
-  box-shadow: none;
-  -webkit-appearance: none;
-}
-.modal-content--review label {
-  display: inline-block;
-  width: 15px;
-  height: 15px;
-  background: url(../image/star.png);
-  background-repeat: no-repeat;
-  margin: 3px;
-  cursor: pointer;
-}
+
 .raiting {
   display: flex;
   flex-direction: row-reverse;
@@ -7417,10 +7300,7 @@ bx-newslist-slider-arrow,
   line-height: 28px;
   margin-right: 10px;
 }
-.sales-agent-header .input-holder {
-  display: inline-block;
-  vertical-align: middle;
-}
+
 /* select */
 .jq-selectbox {
   vertical-align: middle;

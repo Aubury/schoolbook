@@ -214,39 +214,32 @@ function my_woocommerce_rest_check_permissions( $permission, $context, $object_i
 /**
  * Отключаем "Оплату при получении" для заказов менее 300 грн
  **/
-add_filter('woocommerce_available_payment_gateways', 'disable_cod_for_orders_below_300');
-function disable_cod_for_orders_below_300($available_gateways) {
+add_filter( 'woocommerce_available_payment_gateways', 'disable_cod_for_orders_below_300' );
 
-    if(! is_admin() && WC()->cart) {
-        // Получаем общую сумму заказа
-        $total = WC()->cart->total;
+function disable_cod_for_orders_below_300( $available_gateways ) {
+    if ( is_admin() || ! did_action( 'wp_loaded' ) || ! isset( $available_gateways['cod'] ) ) {
+        return $available_gateways;
+    }
 
-        // Если сумма заказа меньше 300 грн
-        if ($total < 300) {
-            // Отключаем "Оплату при получении"
-            if (isset($available_gateways['cod'])) {
-                unset($available_gateways['cod']);
-            }
-        } else {
-            if (isset($available_gateways['cod'])) {
-                // Изменяем заголовок метода оплаты
-                $available_gateways['cod']->title = 'Попередня оплата 200 грн';
-            }
-        }
+    if ( ! WC()->cart || WC()->cart->is_empty() ) {
+        return $available_gateways;
+    }
 
-        foreach (WC()->cart->get_cart() as $cart_item) {
-            $product = $cart_item['data'];
+    $total = (float) WC()->cart->get_total( 'edit' );
 
-            // Проверяем, доступен ли товар для предзаказа
-            if ($product->is_on_backorder()) {
-                // Убираем способ оплаты "Оплата при получении", если товар на предзаказе
-                if (isset($available_gateways['cod'])) {
-                    unset($available_gateways['cod']);
-                }
-                break; // Выходим из цикла, если хотя бы один товар на предзаказе
-            }
+    if ( $total < 300 ) {
+        unset( $available_gateways['cod'] );
+        return $available_gateways;
+    }
+
+    foreach ( WC()->cart->get_cart() as $cart_item ) {
+        if ( $cart_item['data']->is_on_backorder() ) {
+            unset( $available_gateways['cod'] );
+            return $available_gateways;
         }
     }
+
+    $available_gateways['cod']->title = 'Попередня оплата 200 грн';
 
     return $available_gateways;
 }
@@ -1486,6 +1479,23 @@ add_action( 'wp_loaded', function () {
 
         return $message;
     }, PHP_INT_MAX );
+
+    $registration_email = isset( $_POST['email'] ) && is_string( $_POST['email'] )
+        ? trim( wp_unslash( $_POST['email'] ) )
+        : '';
+
+    if ( is_email( $registration_email ) && email_exists( $registration_email ) ) {
+        wp_send_json_error(
+            [
+                'code'    => 'registration-error-email-exists',
+                'message' => sprintf(
+                    'Пошта %s вже має обліковий запис на сайті. Використайте її для входу або вкажіть іншу електронну адресу для реєстрації.',
+                    $registration_email
+                ),
+            ],
+            422
+        );
+    }
 
     WC_Form_Handler::process_registration();
 

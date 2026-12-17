@@ -273,17 +273,31 @@ $inst_link = carbon_get_theme_option( 'inst' );
                     <?php endif; ?>
 
                     <div class="section-login-wrap" data-account-panel="login" <?php echo $register_open ? 'hidden' : ''; ?>>
-                        <form method="post" class="form-login-wrap">
+                        <form method="post" class="form-login-wrap" data-login-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
                             <div class="inputs-wrap">
-                                <div class="input-holder">
-                                    <label for="user_login">Ім'я користувача або E-mail</label>
-                                    <input id="user_login" name="username" type="text"
-                                           autocomplete="username" placeholder="Введіть ваш e-mail" required>
+                                <div class="input-holder" data-login-email-field>
+                                    <label for="account-login-email">
+                                        E-mail
+                                        <span id="account-login-email-error" class="account-modal__email-error" aria-live="polite"></span>
+                                    </label>
+                                    <input id="account-login-email"
+                                           name="username"
+                                           type="email"
+                                           autocomplete="username"
+                                           placeholder="Введіть ваш e-mail"
+                                           aria-describedby="account-login-email-error"
+                                           required>
                                 </div>
 
-                                <div class="input-holder">
+                                <div class="input-holder" data-login-password-field>
                                     <div class="account-modal__label-row">
-                                        <label for="account-login-password">Пароль</label>
+                                        <label for="account-login-password">
+                                            Пароль
+                                            <span id="account-login-password-error"
+                                                  class="account-modal__email-error"
+                                                  aria-live="polite">
+                                            </span>
+                                        </label>
                                         <a href="<?php echo esc_url( wc_get_account_endpoint_url( 'lost-password' ) ); ?>"
                                            data-account-show="recovery">
                                             Забули пароль?
@@ -304,13 +318,16 @@ $inst_link = carbon_get_theme_option( 'inst' );
                             </div>
 
                             <label class="account-modal__check">
-                                <input name="rememberme" type="checkbox" value="forever">
+                                <input name="rememberme" type="checkbox" value="forever" checked>
                                 <span>
                                     Запам’ятати мене для наступного швидкого входу
                                 </span>
                             </label>
 
-                            <?php wp_nonce_field( 'woocommerce-login', 'woocommerce-login-nonce' ); ?>
+                            <?php wp_nonce_field( 'anyweb_modal_login', 'anyweb_login_nonce', false ); ?>
+
+                            <p class="account-modal__login-error" data-login-error role="alert"></p>
+
                             <input type="hidden" name="anyweb_account_form" value="login">
                             <input type="hidden" name="redirect" value="<?php echo esc_url( $account_url ); ?>">
                             <button class="account-modal__submit" type="submit" name="login" value="1">
@@ -348,10 +365,22 @@ $inst_link = carbon_get_theme_option( 'inst' );
                                         </div>
                                     <?php endif; ?>
 
-                                    <div class="input-holder">
-                                        <label for="account-register-email">E-mail</label>
-                                        <input id="account-register-email" name="email" type="email"
-                                               autocomplete="email" placeholder="Введіть ваш e-mail" required>
+                                    <div class="input-holder" data-register-email-field>
+                                        <label for="account-register-email">
+                                            E-mail
+                                            <span id="account-register-email-error"
+                                                  class="account-modal__email-error"
+                                                  aria-live="polite">
+
+                                            </span>
+                                        </label>
+                                        <input id="account-register-email"
+                                               name="email"
+                                               type="email"
+                                               autocomplete="email"
+                                               placeholder="Введіть ваш e-mail"
+                                               aria-describedby="account-register-email-error"
+                                               required>
                                     </div>
 
                                     <?php if ( $choose_password ) : ?>
@@ -448,7 +477,6 @@ $inst_link = carbon_get_theme_option( 'inst' );
                         </form>
 
                         <div class="account-modal__recovery-footer">
-                            <div>Згадали пароль?</div>
                             <button type="button" class="account-modal__recovery-back button-dash-line"
                                     data-account-show="login"
                                     data-account-recovery-back>

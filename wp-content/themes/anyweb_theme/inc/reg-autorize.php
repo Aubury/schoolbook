@@ -158,7 +158,11 @@ function misha_render_login() {
 add_filter( 'authenticate', 'misha_redirect_at_authenticate', 101, 3 );
  
 function misha_redirect_at_authenticate( $user, $username, $password ) {
- 
+
+    if ( wp_doing_ajax() && 'anyweb_modal_login' === ( $_POST['action'] ?? '' ) ) {
+        return $user;
+    }
+
 	if ( $_SERVER['REQUEST_METHOD'] === 'POST' ) {
 		if ( is_wp_error( $user ) ) {
 			$error_codes = join( ',', $user->get_error_codes() );
@@ -182,4 +186,49 @@ add_action( 'wp_logout', 'misha_logout_redirect', 5 );
 function misha_logout_redirect(){
 	wp_safe_redirect( site_url( '/' ) );
 	exit;
+}
+
+add_action( 'wp_ajax_nopriv_anyweb_modal_login', 'anyweb_handle_modal_login' );
+
+function anyweb_handle_modal_login() {
+    if ( ! check_ajax_referer( 'anyweb_modal_login', 'anyweb_login_nonce', false ) ) {
+        wp_send_json_error( [ 'message' => 'Оновіть сторінку та спробуйте ще раз.' ], 403 );
+    }
+
+    $email = isset( $_POST['username'] ) && is_string( $_POST['username'] )
+        ? trim( wp_unslash( $_POST['username'] ) )
+        : '';
+    $password = isset( $_POST['password'] ) && is_string( $_POST['password'] )
+        ? wp_unslash( $_POST['password'] )
+        : '';
+
+    if ( ! is_email( $email ) || '' === $password ) {
+        wp_send_json_error( [ 'message' => 'Введіть коректний e-mail і пароль.' ], 422 );
+    }
+
+    $user = wp_signon( [
+        'user_login'    => $email,
+        'user_password' => $password,
+        'remember'      => ! empty( $_POST['rememberme'] ),
+    ] );
+
+    if ( is_wp_error( $user ) ) {
+        if ( in_array( 'invalid_email', $user->get_error_codes(), true ) ) {
+            wp_send_json_error( [
+                'code'    => 'email_not_registered',
+                'message' => 'Облікового запису з цією поштою немає. Перевірте адресу або зареєструйтеся.',
+            ], 401 );
+        }
+
+        if ( in_array( 'incorrect_password', $user->get_error_codes(), true ) ) {
+            wp_send_json_error( [
+                'code'    => 'incorrect_password',
+                'message' => 'введено хибно',
+            ], 401 );
+        }
+
+        wp_send_json_error( [ 'message' => 'Невірний e-mail або пароль.' ], 401 );
+    }
+
+    wp_send_json_success();
 }
