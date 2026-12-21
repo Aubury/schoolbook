@@ -5,9 +5,8 @@ namespace EasyWPSMTP\Providers\Sendlayer;
 use EasyWPSMTP\Admin\DebugEvents\DebugEvents;
 use EasyWPSMTP\ConnectionInterface;
 use EasyWPSMTP\Options;
-use EasyWPSMTP\Pro\AdditionalConnections\Connection as AdditionalConnection;
-use EasyWPSMTP\Pro\AdditionalConnections\ConnectionOptions;
 use EasyWPSMTP\WP;
+use EasyWPSMTP\Helpers\UI;
 
 /**
  * Class QuickConnect.
@@ -46,7 +45,19 @@ class QuickConnect {
 	 */
 	public function __construct() {
 
-		$this->usage = new QuickConnectUsage();
+		$this->usage = $this->create_usage();
+	}
+
+	/**
+	 * Create the Quick Connect usage tracker.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return QuickConnectUsage
+	 */
+	protected function create_usage() {
+
+		return new QuickConnectUsage();
 	}
 
 	/**
@@ -120,12 +131,8 @@ class QuickConnect {
 
 		$connection_id = ! empty( $_POST['connection_id'] ) ? sanitize_key( $_POST['connection_id'] ) : '';
 
-		// Optional mode flag. Currently only `backup_mailer` is supported — the
-		// return handler will create a new additional connection and assign it
-		// as the backup connection in one OAuth round-trip.
-		$mode          = ! empty( $_POST['connect_args']['mode'] ) ? sanitize_key( $_POST['connect_args']['mode'] ) : '';
-		$allowed_modes = [ 'backup_mailer' ];
-		$mode          = in_array( $mode, $allowed_modes, true ) ? $mode : '';
+		$mode = ! empty( $_POST['connect_args']['mode'] ) ? sanitize_key( $_POST['connect_args']['mode'] ) : '';
+		$mode = in_array( $mode, $this->get_allowed_modes(), true ) ? $mode : '';
 
 		// Build the redirect URL on the general settings page.
 		// The auth handler always fires here; return_url is the final clean destination.
@@ -168,7 +175,7 @@ class QuickConnect {
 			$error_code = 'plugin.init_connect.start_session_request_to_site.connection_failed';
 
 			DebugEvents::add(
-				'SendLayer Quick Connect: ' . $error_code . ' — ' . $response->get_error_message()
+				'SendLayer Quick Connect: ' . $error_code . ' - ' . $response->get_error_message()
 			);
 
 			wp_send_json_error(
@@ -190,7 +197,7 @@ class QuickConnect {
 				: 'plugin.init_connect.start_session_request_to_site.unexpected_error_response';
 
 			DebugEvents::add(
-				'SendLayer Quick Connect: ' . $error_code . ' — HTTP ' . $response_code
+				'SendLayer Quick Connect: ' . $error_code . ' - HTTP ' . $response_code
 			);
 
 			wp_send_json_error(
@@ -206,7 +213,7 @@ class QuickConnect {
 			$error_code = 'plugin.init_connect.start_session_request_to_site.unexpected_success_response';
 
 			DebugEvents::add(
-				'SendLayer Quick Connect: ' . $error_code . ' — missing session_id'
+				'SendLayer Quick Connect: ' . $error_code . ' - missing session_id'
 			);
 
 			wp_send_json_error(
@@ -254,7 +261,7 @@ class QuickConnect {
 		}
 
 		// Read the nonce from the GET query parameter.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( empty( $_GET['nonce'] ) ) {
 			wp_send_json_error(
 				[
@@ -278,7 +285,7 @@ class QuickConnect {
 			);
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$nonce     = sanitize_text_field( wp_unslash( $_GET['nonce'] ) );
 		$signature = hash_hmac( 'sha256', $nonce, $challenge_secret );
 
@@ -299,7 +306,6 @@ class QuickConnect {
 	 */
 	public function handle_auth_complete() { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded, Generic.Metrics.CyclomaticComplexity.TooHigh
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if (
 			empty( $_GET['easy_wp_smtp_sendlayer_quick_connect_auth_complete'] ) ||
 			! easy_wp_smtp()->get_admin()->is_admin_page()
@@ -308,7 +314,6 @@ class QuickConnect {
 		}
 
 		// Resolve the return URL early so every exit path redirects to it.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$return_url = ! empty( $_GET['return_url'] )
 			? wp_validate_redirect( esc_url_raw( wp_unslash( $_GET['return_url'] ) ), easy_wp_smtp()->get_admin()->get_admin_page_url() )
 			: easy_wp_smtp()->get_admin()->get_admin_page_url();
@@ -318,7 +323,6 @@ class QuickConnect {
 		}
 
 		// Verify the nonce that was appended to the return URL during session init.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$nonce = isset( $_GET['nonce'] )
 			? sanitize_text_field( wp_unslash( $_GET['nonce'] ) )
 			: '';
@@ -386,32 +390,10 @@ class QuickConnect {
 		$sender_domain    = ! empty( $response_body['sender_domain'] ) ? sanitize_text_field( $response_body['sender_domain'] ) : '';
 		$is_shared_domain = ! empty( $response_body['is_shared_domain'] );
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$mode = ! empty( $_GET['mode'] ) ? sanitize_key( $_GET['mode'] ) : '';
+		$mode = in_array( $mode, $this->get_allowed_modes(), true ) ? $mode : '';
 
-		$connection = easy_wp_smtp()->get_connections_manager()->get_primary_connection();
-
-		if ( $mode === 'backup_mailer' && easy_wp_smtp()->is_pro() ) {
-			$new_connection_id  = uniqid();
-			$connection_options = new ConnectionOptions( $new_connection_id );
-
-			$connection_options->set(
-				[
-					'connection' => [
-						'name' => __( 'Backup', 'easy-wp-smtp' ),
-					],
-				]
-			);
-
-			$connection = new AdditionalConnection( $new_connection_id );
-		} else {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$connection_id = ! empty( $_GET['connection_id'] ) ? sanitize_key( $_GET['connection_id'] ) : '';
-
-			if ( ! empty( $connection_id ) && easy_wp_smtp()->is_pro() ) {
-				$connection = easy_wp_smtp()->get_connections_manager()->get_connection( $connection_id, false );
-			}
-		}
+		$connection = $this->get_target_connection( $mode );
 
 		if ( $connection === false ) {
 			$this->redirect_with_result( $return_url, 'plugin.return.invalid_connection' );
@@ -427,11 +409,6 @@ class QuickConnect {
 		$all_opt['sendlayer']['is_shared_domain'] = $is_shared_domain;
 		$all_opt['sendlayer']['free_upgrade_url'] = ! empty( $response_body['free_upgrade_url'] ) ? esc_url_raw( $response_body['free_upgrade_url'] ) : '';
 
-		if ( $mode === 'backup_mailer' && easy_wp_smtp()->is_pro() ) {
-			$all_opt['mail']['from_name']  = (string) Options::init()->get( 'mail', 'from_name' );
-			$all_opt['mail']['from_email'] = (string) Options::init()->get( 'mail', 'from_email' );
-		}
-
 		// Store the sender domain and configure From Email for shared domains.
 		if ( ! empty( $sender_domain ) ) {
 			$all_opt['sendlayer']['sender_domain'] = $sender_domain;
@@ -444,23 +421,52 @@ class QuickConnect {
 
 		$options->set( $all_opt );
 
-		if ( $mode === 'backup_mailer' && easy_wp_smtp()->is_pro() ) {
-			Options::init()->set(
-				[
-					'backup_connection' => [
-						'connection_id' => $connection->get_id(),
-					],
-				],
-				false,
-				false
-			);
+		$result = $this->complete_connection( $connection, $mode );
 
-			$this->redirect_with_result( $return_url, 'backup_success' );
-		}
+		$this->redirect_with_result( $return_url, $result );
+	}
+
+	/**
+	 * Get the connect modes accepted on top of the default one.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return string[]
+	 */
+	protected function get_allowed_modes() {
+
+		return [];
+	}
+
+	/**
+	 * Get the connection the SendLayer API key is stored in.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param string $mode Connect mode.
+	 *
+	 * @return ConnectionInterface|false
+	 */
+	protected function get_target_connection( $mode ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+
+		return easy_wp_smtp()->get_connections_manager()->get_primary_connection();
+	}
+
+	/**
+	 * Finish the connection after the SendLayer settings are saved.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param ConnectionInterface $connection The connection the settings were saved to.
+	 * @param string              $mode       Connect mode.
+	 *
+	 * @return string The result code to redirect with.
+	 */
+	protected function complete_connection( $connection, $mode ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 
 		$this->usage->reset();
 
-		$this->redirect_with_result( $return_url, 'success' );
+		return 'success';
 	}
 
 	/**
@@ -509,16 +515,6 @@ class QuickConnect {
 			return;
 		}
 
-		// Backup-mailer mode success.
-		if ( $result === 'backup_success' ) {
-			WP::add_admin_notice(
-				esc_html__( 'SendLayer is now set up as your Backup Connection. Emails that fail to send with your primary connection will be sent via SendLayer.', 'easy-wp-smtp' ),
-				WP::ADMIN_NOTICE_SUCCESS
-			);
-
-			return;
-		}
-
 		// Errors — show admin notice with error code box.
 		$actionable_messages = [
 			'plugin.return.permission_denied' => esc_html__( 'SendLayer connection failed. You do not have permission to perform this action.', 'easy-wp-smtp' ),
@@ -546,7 +542,7 @@ class QuickConnect {
 	public function handle_disconnect() {
 
 		if (
-			! isset( $_GET['sendlayer_quick_connect_disconnect_nonce'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			! isset( $_GET['sendlayer_quick_connect_disconnect_nonce'] ) ||
 			! easy_wp_smtp()->get_admin()->is_admin_page()
 		) {
 			return;
@@ -561,7 +557,7 @@ class QuickConnect {
 			return;
 		}
 
-		if ( ! wp_verify_nonce( sanitize_key( $_GET['sendlayer_quick_connect_disconnect_nonce'] ), 'sendlayer_quick_connect_disconnect' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! wp_verify_nonce( sanitize_key( $_GET['sendlayer_quick_connect_disconnect_nonce'] ), 'sendlayer_quick_connect_disconnect' ) ) {
 			WP::add_admin_notice(
 				esc_html__( 'SendLayer disconnect failed. The nonce is invalid. Please try again.', 'easy-wp-smtp' ),
 				WP::ADMIN_NOTICE_ERROR
@@ -650,7 +646,7 @@ class QuickConnect {
 		// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		$sendlayer_url = easy_wp_smtp()->get_utm_url( 'https://sendlayer.com/', [ 'source' => 'easywpsmtpplugin', 'medium' => 'WordPress', 'content' => 'Default Mailer - SendLayer Education' ] );
 		?>
-		<div id="easy-wp-smtp-sendlayer-education-banner" class="easy-wp-smtp-sendlayer-education">
+		<div id="easy-wp-smtp-sendlayer-education-banner" data-section="setup_mailer_banner" data-prop-mailer="sendlayer" class="easy-wp-smtp-sendlayer-education">
 			<div class="easy-wp-smtp-sendlayer-education__content">
 				<div class="easy-wp-smtp-sendlayer-education__text">
 					<div class="easy-wp-smtp-sendlayer-education__heading">
@@ -664,12 +660,13 @@ class QuickConnect {
 						printf(
 							wp_kses(
 								/* translators: %s - URL to SendLayer. */
-								__( 'You\'re using the default WordPress mailer, which often lands in spam! Switch to <a href="%s" target="_blank" rel="noopener noreferrer">SendLayer</a>, our recommended mailer, and send your <strong>first 200 emails for free with just a few clicks!</strong>', 'easy-wp-smtp' ),
+								UI::add_link_attributes( __( 'You\'re using the default WordPress mailer, which often lands in spam! Switch to <a href="%s" target="_blank" rel="noopener noreferrer">SendLayer</a>, our recommended mailer, and send your <strong>first 200 emails for free with just a few clicks!</strong>', 'easy-wp-smtp' ), [ '%s' => 'open_provider_site' ] ),
 								[
 									'a'      => [
-										'href'   => [],
-										'rel'    => [],
-										'target' => [],
+										'href'         => [],
+										'data-control' => [],
+										'rel'          => [],
+										'target'       => [],
 									],
 									'strong' => [],
 								]
@@ -680,7 +677,7 @@ class QuickConnect {
 					</p>
 				</div>
 				<div class="easy-wp-smtp-sendlayer-education__actions">
-					<button type="button" id="easy-wp-smtp-sendlayer-education-connect-btn" class="easy-wp-smtp-btn easy-wp-smtp-btn--primary easy-wp-smtp-btn--lg easy-wp-smtp-sendlayer-education__btn">
+					<button type="button" id="easy-wp-smtp-sendlayer-education-connect-btn" data-control="authorize_mailer" class="easy-wp-smtp-btn easy-wp-smtp-btn--primary easy-wp-smtp-btn--lg easy-wp-smtp-sendlayer-education__btn">
 						<?php esc_html_e( 'Setup SendLayer', 'easy-wp-smtp' ); ?>
 						<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.5898 0C13.8086 0 14 0.191406 14 0.410156L13.9727 4.86719C13.9727 5.08594 13.8086 5.25 13.5898 5.25H12.6875V5.27734C12.4688 5.27734 12.2773 5.08594 12.2773 4.86719L12.3594 2.84375L12.3047 2.78906L4.67578 10.418C4.62109 10.4727 4.53906 10.5273 4.45703 10.5273C4.34766 10.5273 4.26562 10.4727 4.21094 10.418L3.58203 9.78906C3.52734 9.73438 3.47266 9.65234 3.47266 9.54297C3.47266 9.46094 3.52734 9.37891 3.58203 9.32422L11.2109 1.69531L11.1562 1.64062L9.13281 1.72266C8.91406 1.72266 8.75 1.53125 8.75 1.3125V0.410156C8.75 0.191406 8.91406 0.0273438 9.13281 0.0273438L13.5898 0ZM11.8125 7.875C12.0312 7.875 12.25 8.09375 12.25 8.3125V12.6875C12.25 13.4258 11.6484 14 10.9375 14H1.3125C0.574219 14 0 13.4258 0 12.6875V3.0625C0 2.35156 0.574219 1.75 1.3125 1.75H5.6875C5.90625 1.75 6.125 1.96875 6.125 2.1875V2.625C6.125 2.87109 5.90625 3.0625 5.6875 3.0625H1.47656C1.36719 3.0625 1.3125 3.14453 1.3125 3.22656V12.5234C1.3125 12.6328 1.36719 12.6875 1.47656 12.6875H10.7734C10.8555 12.6875 10.9375 12.6328 10.9375 12.5234V8.3125C10.9375 8.09375 11.1289 7.875 11.375 7.875H11.8125Z" fill="white"/></svg>
 					</button>
@@ -693,7 +690,7 @@ class QuickConnect {
 			<div class="easy-wp-smtp-sendlayer-education__illustration">
 				<img src="<?php echo esc_url( easy_wp_smtp()->assets_url . '/images/education/sendlayer-banner.svg' ); ?>" alt="" />
 			</div>
-			<button type="button" class="easy-wp-smtp-sendlayer-education__dismiss js-easy-wp-smtp-sendlayer-education-dismiss" title="<?php esc_attr_e( 'Dismiss', 'easy-wp-smtp' ); ?>">
+			<button type="button" data-control="dismiss_setup_mailer_banner" class="easy-wp-smtp-sendlayer-education__dismiss js-easy-wp-smtp-sendlayer-education-dismiss" title="<?php esc_attr_e( 'Dismiss', 'easy-wp-smtp' ); ?>">
 				<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 7C0 3.14453 3.11719 0 7 0C10.8555 0 14 3.14453 14 7C14 10.8828 10.8555 14 7 14C3.11719 14 0 10.8828 0 7ZM4.78516 5.71484L6.07031 7L4.78516 8.28516C4.51172 8.55859 4.51172 8.96875 4.78516 9.21484C5.03125 9.48828 5.44141 9.48828 5.6875 9.21484L6.97266 7.92969L8.28516 9.21484C8.53125 9.48828 8.94141 9.48828 9.1875 9.21484C9.46094 8.96875 9.46094 8.55859 9.1875 8.28516L7.90234 7L9.1875 5.71484C9.46094 5.46875 9.46094 5.05859 9.1875 4.78516C8.94141 4.53906 8.53125 4.53906 8.28516 4.78516L6.97266 6.09766L5.6875 4.78516C5.44141 4.53906 5.03125 4.53906 4.78516 4.78516C4.51172 5.05859 4.51172 5.46875 4.78516 5.71484Z" fill="#BDBDC3"/></svg>
 			</button>
 			<p class="desc easy-wp-smtp-sendlayer-connect-error" style="margin-top: 10px;"></p>
@@ -736,7 +733,7 @@ class QuickConnect {
 
 		$is_active = $mailer === 'sendlayer';
 		?>
-		<div id="easy-wp-smtp-setting-row-sendlayer-quick-connect-from_email"
+		<div id="easy-wp-smtp-setting-row-sendlayer-quick-connect-from_email" data-section="mailer_settings" data-sub-section="from_email" data-prop-mailer="sendlayer"<?php echo $connection->is_primary() ? ' data-prop-connection="primary"' : ''; ?>
 		     class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text"
 		     style="display: <?php echo $is_active ? 'flex' : 'none'; ?>;">
 			<div class="easy-wp-smtp-setting-row__label">
@@ -765,13 +762,20 @@ class QuickConnect {
 					<?php
 					printf(
 						wp_kses(
-							/* translators: %1$s - URL to SendLayer app; %2$s - URL to documentation. */
-							__( 'You can customize your From Email by adding your domain on <a href="%1$s" target="_blank" rel="noopener noreferrer">SendLayer dashboard</a>.<br>Check our <a href="%2$s" target="_blank" rel="noopener noreferrer">documentation</a> on how to add a custom domain.', 'easy-wp-smtp' ),
+							UI::add_link_attributes(
+								/* translators: %1$s - URL to SendLayer app; %2$s - URL to documentation. */
+								__( 'You can customize your From Email by adding your domain on <a href="%1$s" target="_blank" rel="noopener noreferrer">SendLayer dashboard</a>.<br>Check our <a href="%2$s" target="_blank" rel="noopener noreferrer">documentation</a> on how to add a custom domain.', 'easy-wp-smtp' ),
+								[
+									'%1$s' => 'open_provider_dashboard',
+									'%2$s' => 'open_doc',
+								]
+							),
 							[
 								'a'  => [
-									'href'   => [],
-									'rel'    => [],
-									'target' => [],
+									'href'         => [],
+									'data-control' => [],
+									'rel'          => [],
+									'target'       => [],
 								],
 								'br' => [],
 							]

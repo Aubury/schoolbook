@@ -29,14 +29,21 @@ class Options extends OptionsAbstract {
 				'title'       => esc_html__( 'SendGrid', 'easy-wp-smtp' ),
 				'description' => sprintf(
 					wp_kses(
-						/* translators: %1$s - URL to sendgrid.com; %2$s - URL to Sendgrid documentation on easywpsmtp.com */
-						__( '<p><a href="%1$s" target="_blank" rel="noopener noreferrer">SendGrid</a> is a popular transactional email provider that sends more than 35 billion emails every month. If you\'re just starting out, the free plan allows you to send up to 100 emails each day without entering your credit card details.</p><p>To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">SendGrid documentation</a>.</p>', 'easy-wp-smtp' ),
+						UI::add_link_attributes(
+							/* translators: %1$s - URL to sendgrid.com; %2$s - URL to Sendgrid documentation on easywpsmtp.com. */
+							__( '<p><a href="%1$s" target="_blank" rel="noopener noreferrer">SendGrid</a> is a popular transactional email provider that sends more than 35 billion emails every month. If you\'re just starting out, the free plan allows you to send up to 100 emails each day without entering your credit card details.</p><p>To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">SendGrid documentation</a>.</p>', 'easy-wp-smtp' ),
+							[
+								'%1$s' => 'open_provider_site',
+								'%2$s' => 'open_doc',
+							]
+						),
 						[
 							'p' => [],
 							'a' => [
-								'href'   => [],
-								'rel'    => [],
-								'target' => [],
+								'href'         => [],
+								'data-control' => [],
+								'rel'          => [],
+								'target'       => [],
 							],
 						]
 					),
@@ -62,7 +69,7 @@ class Options extends OptionsAbstract {
 		?>
 
 		<!-- API Key -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" data-sub-section="api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"><?php esc_html_e( 'API Key', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -92,7 +99,7 @@ class Options extends OptionsAbstract {
 					printf(
 						/* translators: %s - API key link. */
 						esc_html__( 'Follow this link to get an API Key from SendGrid: %s.', 'easy-wp-smtp' ),
-						'<a href="https://app.sendgrid.com/settings/api_keys" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="https://app.sendgrid.com/settings/api_keys" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'Create API Key', 'easy-wp-smtp' ) .
 						'</a>'
 					);
@@ -110,7 +117,7 @@ class Options extends OptionsAbstract {
 		</div>
 
 		<!-- Sending Domain -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-domain" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-domain" data-sub-section="domain" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-domain"><?php esc_html_e( 'Sending Domain', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -125,13 +132,14 @@ class Options extends OptionsAbstract {
 					printf(
 						wp_kses(
 							/* translators: %s - URL to SendGrid documentation on easywpsmtp.com */
-							__( 'Please input the sending domain/subdomain you configured in your SendGrid dashboard. More information can be found in our <a href="%s" target="_blank" rel="noopener noreferrer">SendGrid documentation</a>.', 'easy-wp-smtp' ),
+							UI::add_link_attributes( __( 'Please input the sending domain/subdomain you configured in your SendGrid dashboard. More information can be found in our <a href="%s" target="_blank" rel="noopener noreferrer">SendGrid documentation</a>.', 'easy-wp-smtp' ), [ '%s' => 'open_doc' ] ),
 							[
 								'br' => [],
 								'a'  => [
-									'href'   => [],
-									'rel'    => [],
-									'target' => [],
+									'href'         => [],
+									'data-control' => [],
+									'rel'          => [],
+									'target'       => [],
 								],
 							]
 						),

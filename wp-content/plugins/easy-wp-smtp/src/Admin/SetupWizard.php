@@ -2,10 +2,13 @@
 
 namespace EasyWPSMTP\Admin;
 
+use EasyWPSMTP\Admin\Dashboard\Page as DashboardPage;
 use EasyWPSMTP\Connect;
 use EasyWPSMTP\TestEmail\TestEmail;
 use EasyWPSMTP\Helpers\Helpers;
+use EasyWPSMTP\Newsletter;
 use EasyWPSMTP\Options;
+use EasyWPSMTP\PartnerPlugins\Catalog;
 use EasyWPSMTP\UsageTracking\UsageTracking;
 use EasyWPSMTP\WP;
 use EasyWPSMTP\Reports\Emails\Summary as SummaryReportEmail;
@@ -130,7 +133,7 @@ class SetupWizard {
 		}
 
 		// Only do this for single site installs.
-		if ( isset( $_GET['activate-multi'] ) || is_network_admin() || WP::use_global_plugin_settings() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! $this->is_activation_redirect_allowed() ) {
 			return;
 		}
 
@@ -145,6 +148,28 @@ class SetupWizard {
 			wp_safe_redirect( self::get_site_url() );
 			exit;
 		}
+	}
+
+	/**
+	 * Whether this activation may be followed by a redirect to the Setup Wizard.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return bool
+	 */
+	protected function is_activation_redirect_allowed() {
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$allowed = ! isset( $_GET['activate-multi'] ) && ! is_network_admin();
+
+		/**
+		 * Filters whether this activation may be followed by a redirect to the Setup Wizard.
+		 *
+		 * @since 2.16.0
+		 *
+		 * @param bool $allowed Whether the redirect is allowed.
+		 */
+		return (bool) apply_filters( 'easy_wp_smtp_admin_setup_wizard_is_activation_redirect_allowed', $allowed );
 	}
 
 	/**
@@ -211,7 +236,7 @@ class SetupWizard {
 		}
 
 		wp_enqueue_script( 'easy-wp-smtp-vue-vendors', easy_wp_smtp()->assets_url . '/vue/js/chunk-vendors.min.js', [], EasyWPSMTP_PLUGIN_VERSION, true );
-		wp_enqueue_script( 'easy-wp-smtp-vue-script', easy_wp_smtp()->assets_url . '/vue/js/wizard.min.js', [ 'easy-wp-smtp-vue-vendors' ], EasyWPSMTP_PLUGIN_VERSION, true );
+		wp_enqueue_script( 'easy-wp-smtp-vue-script', easy_wp_smtp()->assets_url . '/vue/js/wizard.min.js', [ 'easy-wp-smtp-vue-vendors', 'wp-a11y' ], EasyWPSMTP_PLUGIN_VERSION, true );
 
 		wp_localize_script(
 			'easy-wp-smtp-vue-script',
@@ -221,7 +246,7 @@ class SetupWizard {
 				'nonce'              => wp_create_nonce( 'easywpsmtp-admin-nonce' ),
 				'is_multisite'       => is_multisite(),
 				'translations'       => WP::get_jed_locale_data( 'easy-wp-smtp' ),
-				'exit_url'           => easy_wp_smtp()->get_admin()->get_admin_page_url(),
+				'exit_url'           => easy_wp_smtp()->get_admin()->get_admin_page_url( DashboardPage::SLUG ),
 				'email_test_tab_url' => add_query_arg( 'tab', 'test', easy_wp_smtp()->get_admin()->get_admin_page_url( Area::SLUG . '-tools' ) ),
 				'is_pro'             => easy_wp_smtp()->is_pro(),
 				'is_ssl'             => is_ssl(),
@@ -298,9 +323,9 @@ class SetupWizard {
 	 * @since 2.1.0
 	 */
 	public function setup_wizard_content() {
-		$admin_url = is_network_admin() ? network_admin_url() : admin_url();
+		$dashboard_url = easy_wp_smtp()->get_admin()->get_admin_page_url( DashboardPage::SLUG );
 
-		$this->settings_error_page( 'easy-wp-smtp-vue-setup-wizard', '<a href="' . $admin_url . '">' . esc_html__( 'Go back to the Dashboard', 'easy-wp-smtp' ) . '</a>' );
+		$this->settings_error_page( 'easy-wp-smtp-vue-setup-wizard', '<a href="' . esc_url( $dashboard_url ) . '">' . esc_html__( 'Go back to the Dashboard', 'easy-wp-smtp' ) . '</a>' );
 		$this->settings_inline_js();
 	}
 
@@ -743,21 +768,21 @@ class SetupWizard {
 
 		// Check for permissions.
 		if ( ! current_user_can( 'install_plugins' ) ) {
-			wp_send_json_error( esc_html__( 'Could not install the plugin. You don\'t have permission to install plugins.', 'easy-wp-smtp' ) );
+			wp_send_json_error( esc_html__( 'Your account does not have permission to install plugins on this site.', 'easy-wp-smtp' ) );
 		}
 
 		if ( ! current_user_can( 'activate_plugins' ) ) {
-			wp_send_json_error( esc_html__( 'Could not install the plugin. You don\'t have permission to activate plugins.', 'easy-wp-smtp' ) );
+			wp_send_json_error( esc_html__( 'Your account does not have permission to activate plugins on this site.', 'easy-wp-smtp' ) );
 		}
 
 		$slug = ! empty( $_POST['slug'] ) ? sanitize_text_field( wp_unslash( $_POST['slug'] ) ) : '';
 
 		if ( empty( $slug ) ) {
-			wp_send_json_error( esc_html__( 'Could not install the plugin. Plugin slug is missing.', 'easy-wp-smtp' ) );
+			wp_send_json_error( esc_html__( 'No plugin was specified.', 'easy-wp-smtp' ) );
 		}
 
 		if ( ! in_array( $slug, [ 'wpforms-lite', 'all-in-one-seo-pack' ], true ) ) {
-			wp_send_json_error( esc_html__( 'Could not install the plugin. Plugin is not whitelisted.', 'easy-wp-smtp' ) );
+			wp_send_json_error( esc_html__( 'This plugin is not allowed.', 'easy-wp-smtp' ) );
 		}
 
 		$url = esc_url_raw( WP::admin_url( 'admin.php?page=' . Area::SLUG . '-setup-wizard' ) );
@@ -773,15 +798,12 @@ class SetupWizard {
 
 		// Check for file system permissions.
 		if ( false === $creds ) {
-			wp_send_json_error( esc_html__( 'Could not install the plugin. Don\'t have file permission.', 'easy-wp-smtp' ) );
+			wp_send_json_error( esc_html__( 'Could not install the plugin. Missing file system permission.', 'easy-wp-smtp' ) );
 		}
 
 		if ( ! WP_Filesystem( $creds ) ) {
-			wp_send_json_error( esc_html__( 'Could not install the plugin. Don\'t have file permission.', 'easy-wp-smtp' ) );
+			wp_send_json_error( esc_html__( 'Could not install the plugin. Missing file system permission.', 'easy-wp-smtp' ) );
 		}
-
-		// Do not allow WordPress to search/download translations, as this will break JS output.
-		remove_action( 'upgrader_process_complete', [ 'Language_Pack_Upgrader', 'async_upgrade' ], 20 );
 
 		// Import the plugin upgrader.
 		Helpers::include_plugin_upgrader();
@@ -794,7 +816,7 @@ class SetupWizard {
 			wp_send_json_error( esc_html__( 'Could not install the plugin. WP Plugin installer initialization failed.', 'easy-wp-smtp' ) );
 		}
 
-		include_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 
 		$api = plugins_api(
 			'plugin_information',
@@ -842,6 +864,13 @@ class SetupWizard {
 			// Activate the plugin silently.
 			$activated = activate_plugin( $plugin_basename );
 
+			// Drop the onboarding redirects a partner plugin arms on activation, such as the WPForms Setup Wizard.
+			$partner = ( new Catalog() )->get_by_basename( $plugin_basename );
+
+			if ( $partner !== null ) {
+				$partner->after_activation();
+			}
+
 			if ( ! is_wp_error( $activated ) ) {
 				wp_send_json_success(
 					[
@@ -861,7 +890,7 @@ class SetupWizard {
 			}
 		}
 
-		wp_send_json_error( esc_html__( 'Could not install the plugin. WP Plugin installer could not retrieve plugin information.', 'easy-wp-smtp' ) );
+		wp_send_json_error( esc_html__( 'Could not install the plugin.', 'easy-wp-smtp' ) );
 	}
 
 	/**
@@ -923,53 +952,15 @@ class SetupWizard {
 			wp_send_json_error( esc_html__( 'You don\'t have the permission to perform this action.', 'easy-wp-smtp' ) );
 		}
 
-		$email = ! empty( $_POST['email'] ) ? filter_var( wp_unslash( $_POST['email'] ), FILTER_VALIDATE_EMAIL ) : '';
+		$email = ! empty( $_POST['email'] ) ? sanitize_text_field( wp_unslash( $_POST['email'] ) ) : '';
 
-		if ( empty( $email ) ) {
+		if ( ! WP::is_email( $email ) ) {
 			wp_send_json_error();
 		}
 
-		$body = [
-			'email' => base64_encode( $email ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-		];
-
-		$wpforms_version_type = $this->get_wpforms_version_type();
-
-		if ( ! empty( $wpforms_version_type ) ) {
-			$body['wpforms_version_type'] = $wpforms_version_type;
-		}
-
-		wp_remote_post(
-			'https://connect.easywpsmtp.com/subscribe/drip/',
-			[
-				'user-agent' => Helpers::get_default_user_agent(),
-				'body'       => $body,
-			]
-		);
+		( new Newsletter() )->subscribe( $email );
 
 		wp_send_json_success();
-	}
-
-	/**
-	 * Get the WPForms version type if it's installed.
-	 *
-	 * @since 2.2.0
-	 *
-	 * @return false|string Return `false` if WPForms is not installed, otherwise return either `lite` or `pro`.
-	 */
-	private function get_wpforms_version_type() {
-
-		if ( ! function_exists( 'wpforms' ) ) {
-			return false;
-		}
-
-		if ( method_exists( wpforms(), 'is_pro' ) ) {
-			$is_wpforms_pro = wpforms()->is_pro();
-		} else {
-			$is_wpforms_pro = wpforms()->pro;
-		}
-
-		return $is_wpforms_pro ? 'pro' : 'lite';
 	}
 
 	/**

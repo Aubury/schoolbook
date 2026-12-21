@@ -2,6 +2,7 @@
 
 namespace EasyWPSMTP;
 
+use EasyWPSMTP\Helpers\EmailAddress;
 use EasyWPSMTP\Helpers\Geo;
 use EasyWPSMTP\Helpers\Helpers;
 use Exception;
@@ -101,6 +102,7 @@ class Processor {
 	public function hooks() {
 
 		add_action( 'phpmailer_init', [ $this, 'phpmailer_init' ] );
+		add_filter( 'pre_wp_mail', [ $this, 'restore_mail_catcher' ], PHP_INT_MAX );
 
 		// High priority number tries to ensure our plugin code executes last and respects previous hooks, if not forced.
 		add_filter( 'wp_mail_from', [ $this, 'filter_mail_from_email' ], PHP_INT_MAX );
@@ -214,7 +216,7 @@ class Processor {
 	 * callable directly. Behavior is now a no-op.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 *
 	 * @param bool   $is_sent If the email was sent.
 	 * @param array  $to      To email address.
@@ -230,6 +232,7 @@ class Processor {
 	 * Validate the email address.
 	 *
 	 * @since 2.0.0
+	 * @since 2.16.0 Internationalized domains are accepted.
 	 *
 	 * @param string $email The email address.
 	 *
@@ -237,13 +240,14 @@ class Processor {
 	 */
 	public static function is_email_callback( $email ) {
 
-		return (bool) is_email( $email );
+		return WP::is_email( $email );
 	}
 
 	/**
 	 * Modify the email address that is used for sending emails.
 	 *
 	 * @since 2.0.0
+	 * @since 2.16.0 Internationalized domains are accepted.
 	 *
 	 * @param string $wp_email The email address passed by the filter.
 	 *
@@ -251,8 +255,10 @@ class Processor {
 	 */
 	public function filter_mail_from_email( $wp_email ) {
 
+		$wp_email = EmailAddress::punyencode_email( $wp_email );
+
 		// Save the original from address.
-		$this->filtered_from_email = filter_var( $wp_email, FILTER_VALIDATE_EMAIL );
+		$this->filtered_from_email = WP::is_email( $wp_email ) ? $wp_email : false;
 
 		if ( $this->skip_processing() ) {
 			return $wp_email;
@@ -262,14 +268,14 @@ class Processor {
 		$connection_options = $connection->get_options();
 		$forced             = $connection_options->get( 'mail', 'from_email_force' );
 		$from_email         = $connection_options->get( 'mail', 'from_email' );
-		$def_email          = WP::get_default_email();
+		$def_email          = EmailAddress::punyencode_email( WP::get_default_email() );
 
 		$forced_exclude_emails         = $connection_options->get( 'mail', 'from_email_force_exclude_emails' );
 		$this->keep_original_from_name = false;
 
 		// Return unchanged FROM EMAIL if it's in the exclude list.
 		if ( $forced && ! empty( $forced_exclude_emails ) ) {
-			$forced_exclude_emails = array_map( 'trim', explode( ',', $forced_exclude_emails ) );
+			$forced_exclude_emails = array_map( [ EmailAddress::class, 'punyencode_email' ], array_map( 'trim', explode( ',', $forced_exclude_emails ) ) );
 
 			if ( in_array( trim( $wp_email ), $forced_exclude_emails, true ) ) {
 				$this->keep_original_from_name = true;
@@ -320,7 +326,17 @@ class Processor {
 
 		// Return FROM EMAIL from the settings if forced.
 		if ( $forced || empty( $name ) ) {
-			return $connection_options->get( 'mail', 'from_name' );
+			$name = $connection_options->get( 'mail', 'from_name' );
+
+			/**
+			 * Filters the From Name taken from the connection settings, when the email is built.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param string              $name       From Name from the connection settings.
+			 * @param ConnectionInterface $connection The connection that sends the email.
+			 */
+			return apply_filters( 'easy_wp_smtp_processor_filter_mail_from_name', $name, $connection );
 		}
 
 		return $name;
@@ -373,12 +389,30 @@ class Processor {
 
 		global $phpmailer;
 
-		// Make sure the PHPMailer class has been instantiated.
-		if ( ! is_object( $phpmailer ) || ! is_a( $phpmailer, 'PHPMailer' ) ) {
+		// Another plugin can replace the global after ours was set on `plugins_loaded`.
+		if ( ! $phpmailer instanceof MailCatcherInterface ) {
 			$phpmailer = easy_wp_smtp()->generate_mail_catcher( true ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		}
 
 		return $phpmailer;
+	}
+
+	/**
+	 * Put the MailCatcher back into the global PHPMailer right before `wp_mail()` uses it.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param null|bool $short_circuit Short-circuit return value of `wp_mail()`.
+	 *
+	 * @return null|bool
+	 */
+	public function restore_mail_catcher( $short_circuit ) {
+
+		if ( $short_circuit === null ) {
+			$this->get_phpmailer();
+		}
+
+		return $short_circuit;
 	}
 
 	/**

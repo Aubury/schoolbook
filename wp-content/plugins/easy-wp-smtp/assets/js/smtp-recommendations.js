@@ -1,19 +1,11 @@
 /* global easy_wp_smtp_recommendations, easy_wp_smtp */
 
 /**
+ * @param easy_wp_smtp_recommendations.plugin_page.activate_now
  * @param easy_wp_smtp_recommendations.plugin_page.activated
  * @param easy_wp_smtp_recommendations.plugin_page.activated_pro
- * @param easy_wp_smtp_recommendations.plugin_page.download_now
- * @param easy_wp_smtp_recommendations.plugin_page.error_could_not_activate
- * @param easy_wp_smtp_recommendations.plugin_page.error_could_not_install
- * @param easy_wp_smtp_recommendations.plugin_page.is_activated
- * @param easy_wp_smtp_recommendations.plugin_page.license_level
- * @param easy_wp_smtp_recommendations.plugin_page.result_status
- * @param easy_wp_smtp_recommendations.plugin_page.plugins_page
- * @param easy_wp_smtp_recommendations.plugin_page.setup_status
- * @param easy_wp_smtp_recommendations.plugin_page.step3_button_url
- * @param easy_wp_smtp_recommendations.plugin_page.manual_activate_url
- * @param easy_wp_smtp_recommendations.plugin_page.manual_install_url
+ * @param easy_wp_smtp_recommendations.plugin_page.activating
+ * @param easy_wp_smtp_recommendations.plugin_page.installing
  */
 
 'use strict';
@@ -107,11 +99,16 @@ EasyWPSMTPRecommendations.plugin_page = ( function( document, window, $ ) {
 		stepInstallClick: ( e ) => {
 			const $btn = $( e.currentTarget );
 
+			if ( window.EasyWPSMTP.Admin.Settings.pluginInstall.takeManualRoute( $btn ) ) {
+				return;
+			}
+
 			if ( $btn.hasClass( 'disabled' ) ) {
 				return;
 			}
 
 			const action = $btn.attr( 'data-action' );
+			const originalLabel = $btn.html();
 
 			let task = '';
 
@@ -125,10 +122,6 @@ EasyWPSMTPRecommendations.plugin_page = ( function( document, window, $ ) {
 					task = 'about_plugin_install';
 					$btn.html( easy_wp_smtp_recommendations.plugin_page.installing );
 					break;
-
-				case 'goto-url':
-					window.location.href = $btn.attr( 'data-url' );
-					return;
 
 				default:
 					return;
@@ -144,10 +137,11 @@ EasyWPSMTPRecommendations.plugin_page = ( function( document, window, $ ) {
 				task,
 				nonce : easy_wp_smtp.nonce,
 				plugin,
+				source: 'recommendations',
 			};
 			$.post( easy_wp_smtp.ajax_url, data )
 				.done( function( res ) {
-					app.stepInstallDone( res, $btn, action );
+					app.stepInstallDone( res, $btn, action, originalLabel );
 				} )
 				.always( function() {
 					app.hideSpinner( el.$stepInstallNum );
@@ -159,28 +153,38 @@ EasyWPSMTPRecommendations.plugin_page = ( function( document, window, $ ) {
 		 *
 		 * @since 2.15.0
 		 *
-		 * @param {object} res    Result of $.post() query.
-		 * @param {jQuery} $btn   Button.
-		 * @param {string} action Action (for more info look at the app.stepInstallClick() function).
+		 * @param {object} res           Result of $.post() query.
+		 * @param {jQuery} $btn          Button.
+		 * @param {string} action        Action (for more info look at the app.stepInstallClick() function).
+		 * @param {string} originalLabel The button label to restore on failure.
 		 */
-		stepInstallDone: ( res, $btn, action ) => { // eslint-disable-line complexity
-			const success = 'install' === action ? res.success && res.data.is_activated : res.success,
-				provider = $btn.data( 'provider' );
+		stepInstallDone: ( res, $btn, action, originalLabel ) => { // eslint-disable-line complexity
+			const provider = $btn.data( 'provider' );
 
-			if ( success ) {
+			if ( 'install' === action && res.success && ! res.data.is_activated ) {
+				$btn
+					.removeClass( 'grey disabled' )
+					.html( easy_wp_smtp_recommendations.plugin_page.activate_now )
+					.attr( 'data-action', 'activate' )
+					.attr( 'data-control', 'activate_partner_plugin' )
+					.attr( 'data-plugin', res.data.basename );
+
+				return;
+			}
+
+			if ( res.success ) {
 				el.$stepInstallNum.attr( 'src', el.$stepInstallNum.attr( 'src' ).replace( 'step-1.', 'complete.' ) );
 				$btn.addClass( 'grey' ).removeClass( 'button-primary' ).html( easy_wp_smtp_recommendations.plugin_page.activated );
 				app.stepInstallPluginStatus( provider );
 			} else {
-				const activationFail = ( 'install' === action && res.success && ! res.data.is_activated ) || 'activate' === action,
-					installUrl = easy_wp_smtp_recommendations.plugin_page[ provider + '_manual_install_url' ] || '',
-					activateUrl = easy_wp_smtp_recommendations.plugin_page[ provider + '_manual_activate_url' ] || '',
-					url = ! activationFail ? installUrl : activateUrl,
-					msg = ! activationFail ? easy_wp_smtp_recommendations.plugin_page.error_could_not_install : easy_wp_smtp_recommendations.plugin_page.error_could_not_activate,
-					btn = ! activationFail ? easy_wp_smtp_recommendations.plugin_page.download_now : easy_wp_smtp_recommendations.plugin_page.plugins_page;
+				const settings = window.EasyWPSMTP.Admin.Settings,
+					manualUrl = settings.extractAjaxManualUrl( res ),
+					fallbackMsg = settings.pluginInstall.fallbackError( 'activate' === action );
 
-				$btn.removeClass( 'grey disabled' ).html( btn ).attr( 'data-action', 'goto-url' ).attr( 'data-url', url );
-				$btn.after( '<p class="error">' + msg + '</p>' );
+				$btn.removeClass( 'grey disabled' ).html( originalLabel );
+
+				settings.pluginInstall.offerManualRoute( $btn, manualUrl );
+				settings.pluginInstall.showErrorModal( settings.extractAjaxError( res, fallbackMsg ), manualUrl );
 			}
 		},
 

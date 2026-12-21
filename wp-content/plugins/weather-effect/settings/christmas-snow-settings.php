@@ -1,5 +1,5 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
-<?php wp_enqueue_script( 'Christmas-checkbox-hide-show-settings', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/christmas-checkbox-hide-show-settings.js', array( 'jquery' ), '1.6.1', true ); ?>
+<?php wp_enqueue_script( 'Christmas-checkbox-hide-show-settings', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/christmas-checkbox-hide-show-settings.js', array( 'jquery' ), '1.6.2', true ); ?>
 <!-- Christmas Falls Settings -->
 <div id="christmas_weather_effect" class="tab-content">
 	<p class="wep-section-heading"><?php esc_html_e( 'Christmas Fall Types', 'weather-effect' ); ?></p>
@@ -262,6 +262,9 @@
 				if ( isset( $weather_effect_settings['christmas_snowman'] ) ) {
 					$christmas_snowman = $weather_effect_settings['christmas_snowman'];
 				} else {
+					$christmas_snowman = 'snowman3';
+				}
+				if ( 'Snowman3' === $christmas_snowman ) {
 					$christmas_snowman = 'snowman3';
 				}
 				?>

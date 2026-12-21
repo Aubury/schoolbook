@@ -30,11 +30,11 @@ class SendEnqueuedEmailTask extends Task {
 	}
 
 	/**
-	 * Initialize the task.
+	 * Register the task's callbacks.
 	 *
-	 * @since 2.6.0
+	 * @since 2.16.0
 	 */
-	public function init() { // phpcs:ignore WPForms.PHP.HooksMethod.InvalidPlaceForAddingHooks
+	public function hooks() { // phpcs:ignore WPForms.PHP.HooksMethod.InvalidPlaceForAddingHooks
 
 		// Register the action handler.
 		add_action( self::ACTION, [ $this, 'process' ] );
@@ -47,20 +47,23 @@ class SendEnqueuedEmailTask extends Task {
 	 * Schedule email sending.
 	 *
 	 * @since 2.6.0
+	 * @since 2.16.0 Returns the scheduled action ID.
 	 *
 	 * @param int $email_id Email id.
+	 *
+	 * @return null|string Action ID, null if nothing was scheduled.
 	 */
 	public function schedule( $email_id ) {
 
 		// Exit if AS function does not exist.
 		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
-			return;
+			return null;
 		}
 
 		// Schedule the task.
-		$this->async()
-		     ->params( $email_id )
-		     ->register();
+		return $this->async()
+			->params( $email_id )
+			->register();
 	}
 
 	/**

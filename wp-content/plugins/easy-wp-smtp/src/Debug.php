@@ -14,7 +14,7 @@ use EasyWPSMTP\Helpers\Helpers;
  * {@see EmailSendingDebug}.
  *
  * @since      2.0.0
- * @deprecated {VERSION}
+ * @deprecated 2.16.0
  */
 class Debug {
 
@@ -39,7 +39,7 @@ class Debug {
 	 * Adds one more to a list, at the end.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 *
 	 * @param mixed $message An array or string error message.
 	 *
@@ -79,7 +79,7 @@ class Debug {
 	 * Remove all messages for a debug log.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 */
 	public static function clear() {
 
@@ -118,7 +118,7 @@ class Debug {
 	 * Retrieve all messages from a debug log.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 *
 	 * @return array
 	 */
@@ -157,7 +157,7 @@ class Debug {
 	 * Get the last message that was saved to a debug log.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 *
 	 * @return string
 	 */
@@ -179,7 +179,7 @@ class Debug {
 	 * callers don't break.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 *
 	 * @param mixed $var Variable to output.
 	 *

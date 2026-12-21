@@ -4,9 +4,11 @@ namespace EasyWPSMTP\Admin\Pages;
 
 use EasyWPSMTP\ConnectionInterface;
 use EasyWPSMTP\Options;
+use EasyWPSMTP\PartnerPlugins\Catalog;
 use EasyWPSMTP\TestEmail\TestEmail;
 use EasyWPSMTP\WP;
 use EasyWPSMTP\Admin\PageAbstract;
+use EasyWPSMTP\Helpers\EmailAddress;
 
 /**
  * Class TestTab is part of Area, displays email testing page of the plugin.
@@ -185,9 +187,11 @@ class TestTab extends PageAbstract {
 							<label for="easy-wp-smtp-setting-test_email"><?php esc_html_e( 'Send To', 'easy-wp-smtp' ); ?></label>
 						</div>
 						<div class="easy-wp-smtp-setting-row__field">
-							<input name="easy-wp-smtp[test][email]" value="<?php echo esc_attr( $test_email_options['to'] ); ?>"
-										 type="email" id="easy-wp-smtp-setting-test_email" spellcheck="false" placeholder="yourmail@example.com"
-										 required
+							<input name="easy-wp-smtp[test][email]" value="<?php echo esc_attr( EmailAddress::punydecode_email( $test_email_options['to'] ) ); ?>"
+								type="text" inputmode="email" pattern="[^@\s]+@[^@\s]+"
+								title="<?php esc_attr_e( 'Enter an email address, for example info@example.com', 'easy-wp-smtp' ); ?>"
+								id="easy-wp-smtp-setting-test_email" spellcheck="false" placeholder="yourmail@example.com"
+								required
 							/>
 							<p class="desc">
 								<?php esc_html_e( 'Enter the email address you want to send the test email to.', 'easy-wp-smtp' ); ?>
@@ -289,13 +293,13 @@ class TestTab extends PageAbstract {
 				<button type="submit" class="easy-wp-smtp-btn easy-wp-smtp-btn--lg <?php echo esc_attr( $btn ); ?>" <?php echo esc_attr( $disabled ); ?>>
 					<?php esc_html_e( 'Send Test Email', 'easy-wp-smtp' ); ?>
 				</button>
-				<?php echo $help_text; ?>
+				<?php echo wp_kses_post( $help_text ); ?>
 			</div>
 
 			<?php $this->post_form_hidden_field(); ?>
 		</form>
 
-		<?php if ( ! empty( $mailer ) && $mailer->is_mailer_complete() && isset( $_GET['auto-start'] ) ) : // phpcs:ignore ?>
+		<?php if ( ! empty( $mailer ) && $mailer->is_mailer_complete() && isset( $_GET['auto-start'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 			<script>
 				(function( $ ) {
 					var $button = $( '.easy-wp-smtp-tab-tools-test #easy-wp-smtp-email-test-form .easy-wp-smtp-btn' );
@@ -330,7 +334,7 @@ class TestTab extends PageAbstract {
 
 		if ( ! empty( $data['test']['email'] ) ) {
 			$data['test']['email'] = wp_unslash( $data['test']['email'] );
-			$data['test']['email'] = filter_var( $data['test']['email'], FILTER_VALIDATE_EMAIL );
+			$data['test']['email'] = EmailAddress::get_valid_ascii_email( $data['test']['email'] );
 		}
 
 		$is_html = ! empty( $data['test']['html'] );
@@ -376,6 +380,13 @@ class TestTab extends PageAbstract {
 		$this->result         = $test_email->get_result();
 		$this->domain_checker = $test_email->get_domain_checker();
 
+		if ( $this->result === self::SUCCESS && ! empty( $this->domain_checker ) && $this->domain_checker->is_unavailable() ) {
+			WP::add_admin_notice(
+				esc_html__( 'We couldn\'t check your domain\'s DNS records right now. Please try again in a few minutes.', 'easy-wp-smtp' ),
+				WP::ADMIN_NOTICE_INFO
+			);
+		}
+
 		// Persist the form values so the next visit prefills with what the
 		// user last entered.
 		$test_email_options = get_option( self::TEST_EMAIL_OPTION_KEY, [] );
@@ -400,7 +411,7 @@ class TestTab extends PageAbstract {
 	 * Use {@see TestEmail::get_email_message_text()} instead.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 *
 	 * @return string
 	 */
@@ -448,7 +459,7 @@ class TestTab extends PageAbstract {
 			esc_html__( 'Never miss an email with an automatic backup mailer', 'easy-wp-smtp' ),
 		];
 		?>
-		<div class="esmtp-test-email-success-banner easy-wp-smtp-test-success-banner easy-wp-smtp-test-success-banner--lite">
+		<div class="esmtp-test-email-success-banner easy-wp-smtp-test-success-banner easy-wp-smtp-test-success-banner--lite" data-section="test_email_success_banner">
 			<?php $this->display_success_banner_dismiss(); ?>
 
 			<div class="esmtp:flex esmtp:items-center esmtp:gap-md esmtp:max-tablet:flex-col esmtp:max-tablet:items-stretch">
@@ -527,7 +538,7 @@ class TestTab extends PageAbstract {
 	protected function display_success_banner_dismiss() {
 
 		?>
-		<button type="button" class="notice-dismiss esmtp-test-email-success-banner__dismiss" aria-label="<?php esc_attr_e( 'Dismiss', 'easy-wp-smtp' ); ?>">
+		<button type="button" class="notice-dismiss esmtp-test-email-success-banner__dismiss" data-control="dismiss_test_email_success_banner" aria-label="<?php esc_attr_e( 'Dismiss', 'easy-wp-smtp' ); ?>">
 			<span class="screen-reader-text"><?php esc_html_e( 'Dismiss', 'easy-wp-smtp' ); ?></span>
 		</button>
 		<?php
@@ -542,8 +553,6 @@ class TestTab extends PageAbstract {
 	 */
 	protected function display_success_pro_tip_strip() {
 
-		// Capability gating lives in get_cross_sell_recommendations() — it returns
-		// an empty pool for users without install_plugins, which short-circuits below.
 		$recommendations = $this->get_cross_sell_recommendations( 1 );
 
 		if ( empty( $recommendations ) ) {
@@ -553,7 +562,7 @@ class TestTab extends PageAbstract {
 		$product     = $recommendations[0];
 		$install_url = $this->get_install_plugin_url( $product['install'] );
 		?>
-		<div class="esmtp-test-email-pro-tip-strip esmtp:flex esmtp:items-center esmtp:gap-sm esmtp:px-md esmtp:py-sm esmtp:bg-surface-background-white esmtp:border-t esmtp:border-surface-divider">
+		<div class="esmtp-test-email-pro-tip-strip esmtp:flex esmtp:items-center esmtp:gap-sm esmtp:px-md esmtp:py-sm esmtp:bg-surface-background-white esmtp:border-t esmtp:border-divider" data-sub-section="pro_tip" data-prop-plugin="<?php echo esc_attr( $product['slug'] ); ?>">
 			<span aria-hidden="true" class="esmtp:icon-[fa6-solid--lightbulb] esmtp:text-utility-yellow-50 esmtp:w-[14px] esmtp:h-[14px] esmtp:shrink-0"></span>
 			<span class="esmtp-test-email-pro-tip-strip__initial esmtp:text-sm esmtp:leading-5 esmtp:text-tertiary">
 				<strong class="esmtp:font-medium! esmtp:text-primary"><?php esc_html_e( 'Pro Tip:', 'easy-wp-smtp' ); ?></strong>
@@ -570,6 +579,7 @@ class TestTab extends PageAbstract {
 				?>
 				-
 				<a href="<?php echo esc_url( $install_url ); ?>"
+					data-control="install_partner_plugin"
 					class="js-easy-wp-smtp-plugin-install-link status-download esmtp:font-medium! esmtp:text-link esmtp:underline esmtp:focus:outline-none! esmtp:focus:shadow-none!"
 					data-plugin="<?php echo esc_attr( $product['install_url'] ); ?>"
 					data-plugin-name="<?php echo esc_attr( $product['name'] ); ?>"
@@ -584,16 +594,18 @@ class TestTab extends PageAbstract {
 				<?php
 				echo wp_kses(
 					sprintf(
-						/* translators: %1$s - plugin name (bold). %2$s - settings-page hyperlink. */
-						__( '%1$s was installed and activated, please visit their %2$s to configure it.', 'easy-wp-smtp' ),
+						/* translators: %1$s - plugin name (bold), %2$s - opening link tag, %3$s - closing link tag. */
+						__( '%1$s was installed and activated, please visit their %2$ssettings page%3$s to configure it.', 'easy-wp-smtp' ),
 						'<strong class="esmtp:font-medium! esmtp:text-primary">' . esc_html( $product['name'] ) . '</strong>',
-						'<a href="' . esc_url( $product['settings_page_url'] ) . '" class="esmtp:font-medium! esmtp:text-link esmtp:underline">' . esc_html__( 'settings page', 'easy-wp-smtp' ) . '</a>'
+						'<a href="' . esc_url( $product['settings_page_url'] ) . '" data-control="set_up_partner_plugin" class="esmtp:font-medium! esmtp:text-link esmtp:underline">',
+						'</a>'
 					),
 					[
 						'strong' => [ 'class' => [] ],
 						'a'      => [
-							'href'  => [],
-							'class' => [],
+							'href'         => [],
+							'class'        => [],
+							'data-control' => [],
 						],
 					]
 				);
@@ -614,125 +626,66 @@ class TestTab extends PageAbstract {
 	 *
 	 * @return array<int, array<string, string>>
 	 */
-	protected function get_cross_sell_recommendations( $limit = 3 ) { // phpcs:ignore Generic.Metrics.NestingLevel.MaxExceeded -- Inner foreach over per-product competitor list is intentional; flattening would obscure the catalog structure.
-
-		if ( ! current_user_can( 'install_plugins' ) ) {
-			return [];
-		}
+	protected function get_cross_sell_recommendations( $limit = 3 ) {
 
 		$assets_url = easy_wp_smtp()->assets_url;
 
-		$catalog = [
-			[
-				'name'              => 'ActiveLayer',
+		// Copy and imagery for the banner; identity and install state come
+		// from the plugin catalog.
+		$copy = [
+			'activelayer' => [
 				'title'             => esc_html__( 'Smarter Spam Protection for WordPress', 'easy-wp-smtp' ),
 				'desc'              => esc_html__( 'Catch spam in milliseconds with AI, invisible to your real visitors.', 'easy-wp-smtp' ),
 				'pro_tip'           => esc_html__( 'Stop spam at the door', 'easy-wp-smtp' ),
 				'icon'              => $assets_url . '/images/about/icon-activelayer.svg',
-				'plugin'            => 'activelayer-anti-spam-spam-protection-for-forms-comments/activelayer-anti-spam-spam-protection-for-forms-comments.php',
-				'install'           => 'activelayer-anti-spam-spam-protection-for-forms-comments',
-				'install_url'       => 'https://downloads.wordpress.org/plugin/activelayer-anti-spam-spam-protection-for-forms-comments.zip',
 				'settings_page_url' => admin_url( 'admin.php?page=activelayer-settings' ),
 				'framed_icon'       => true,
-				'competitors'       => [
-					'akismet/akismet.php',
-					'antispam-bee/antispam_bee.php',
-					'honeypot/wp-armour.php',
-					'wp-armour-extended/wp-armour-extended.php',
-					'cleantalk-spam-protect/cleantalk.php',
-					'wp-cerber/wp-cerber.php',
-					'anti-spam/anti-spam.php',
-				],
 			],
-			[
-				'name'              => 'WPConsent',
+			'wpconsent'   => [
 				'title'             => esc_html__( 'Stay GDPR & Privacy Compliant', 'easy-wp-smtp' ),
 				'desc'              => esc_html__( 'Add a cookie consent banner to your site and meet privacy laws in minutes.', 'easy-wp-smtp' ),
 				'pro_tip'           => esc_html__( 'Stay GDPR & Privacy compliant', 'easy-wp-smtp' ),
 				'icon'              => $assets_url . '/images/about/icon-wpconsent.svg',
-				'plugin'            => 'wpconsent-cookies-banner-privacy-suite/wpconsent.php',
-				'install'           => 'wpconsent-cookies-banner-privacy-suite',
-				'install_url'       => 'https://downloads.wordpress.org/plugin/wpconsent-cookies-banner-privacy-suite.zip',
 				'settings_page_url' => admin_url( 'admin.php?page=wpconsent-cookies' ),
 				'framed_icon'       => true,
-				'competitors'       => [
-					'cookie-law-info/cookie-law-info.php',
-					'complianz-gdpr/complianz-gpdr.php',
-					'complianz-gdpr-premium/complianz-gpdr-premium.php',
-					'cookie-notice/cookie-notice.php',
-					'gdpr-cookie-compliance/moove-gdpr.php',
-					'iubenda-cookie-law-solution/iubenda_cookie_solution.php',
-					'real-cookie-banner/index.php',
-					'cookiebot/cookiebot.php',
-					'uk-cookie-consent/uk-cookie-consent.php',
-					'borlabs-cookie/borlabs-cookie.php',
-				],
 			],
-			[
-				'name'              => 'Duplicator',
+			'duplicator'  => [
 				'title'             => esc_html__( 'Add Secure WordPress Backups', 'easy-wp-smtp' ),
 				'desc'              => esc_html__( 'Automated, encrypted backups with 1-click restore to keep your site safe.', 'easy-wp-smtp' ),
 				'pro_tip'           => esc_html__( 'Protect your site with automated backups', 'easy-wp-smtp' ),
 				'icon'              => $assets_url . '/images/about/icon-duplicator.svg',
-				'plugin'            => 'duplicator/duplicator.php',
-				'plugin_pro'        => 'duplicator-pro/duplicator-pro.php',
-				'install'           => 'duplicator',
-				'install_url'       => 'https://downloads.wordpress.org/plugin/duplicator.zip',
 				'settings_page_url' => admin_url( 'admin.php?page=duplicator-settings' ),
 				'framed_icon'       => false,
-				'competitors'       => [
-					'all-in-one-wp-migration/all-in-one-wp-migration.php',
-					'all-in-one-wp-migration-unlimited-extension/all-in-one-wp-migration-unlimited-extension.php',
-					'updraftplus/updraftplus.php',
-					'wpvivid-backuprestore/wpvivid-backuprestore.php',
-					'wpvivid-backup-pro/wpvivid-backup-pro.php',
-					'backwpup/backwpup.php',
-					'backwpup-pro/backwpup.php',
-					'migrate-guru/migrateguru.php',
-					'wp-migrate-db/wp-migrate-db.php',
-					'wp-migrate-db-pro/wp-migrate-db-pro.php',
-					'wp-staging/wp-staging.php',
-					'wp-staging-pro/wp-staging-pro.php',
-					'backupbuddy/backupbuddy.php',
-				],
 			],
 		];
 
-		if ( ! function_exists( 'get_plugins' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		$catalog    = new Catalog();
+		$candidates = [];
+
+		foreach ( $copy as $slug => $product ) {
+			$plugin = $catalog->get( $slug );
+
+			if ( $plugin === null ) {
+				continue;
+			}
+
+			// Skip a plugin the site already has, and one whose need a
+			// competitor already covers: recommending Duplicator to an
+			// UpdraftPlus user is wasted screen space.
+			if ( $plugin->is_installed() || $plugin->is_pro_installed() || $plugin->is_competitor_installed() ) {
+				continue;
+			}
+
+			$candidates[] = $product + [
+				'slug'        => $slug,
+				'name'        => $plugin->get_name(),
+				'plugin'      => $plugin->get_basename(),
+				'install'     => $plugin->get_wporg_slug(),
+				'install_url' => $plugin->get_download_url(),
+			];
 		}
 
-		$installed = get_plugins();
-
-		$candidates = array_filter(
-			$catalog,
-			function ( $product ) use ( $installed ) {
-				if ( array_key_exists( $product['plugin'], $installed ) ) {
-					return false;
-				}
-
-				// Pro variant present too — treat as "already provided" so we
-				// don't push the Lite when the Pro version is installed.
-				if ( ! empty( $product['plugin_pro'] ) && array_key_exists( $product['plugin_pro'], $installed ) ) {
-					return false;
-				}
-
-				// Drop the entry when a competitor that covers the same need
-				// is installed (e.g., recommending Duplicator to an
-				// UpdraftPlus user is wasted screen space).
-				if ( ! empty( $product['competitors'] ) ) {
-					foreach ( $product['competitors'] as $competitor ) {
-						if ( array_key_exists( $competitor, $installed ) ) {
-							return false;
-						}
-					}
-				}
-
-				return true;
-			}
-		);
-
-		return array_slice( array_values( $candidates ), 0, $limit );
+		return array_slice( $candidates, 0, $limit );
 	}
 
 	/**
@@ -762,7 +715,7 @@ class TestTab extends PageAbstract {
 	 * Returns debug information for detection, processing, and display.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 *
 	 * @return array
 	 */
@@ -777,7 +730,7 @@ class TestTab extends PageAbstract {
 	 * Displays all the various error and debug details.
 	 *
 	 * @since      2.0.0
-	 * @deprecated {VERSION}
+	 * @deprecated 2.16.0
 	 */
 	protected function display_debug_details() {
 
@@ -795,13 +748,15 @@ class TestTab extends PageAbstract {
 			return;
 		}
 		?>
-		<?php if ( $this->domain_checker->is_supported_mailer() ) : ?>
-			<div class="notice-warning notice-inline easy-wp-smtp-notice">
-				<p><?php esc_html_e( 'The test email might have sent, but its deliverability should be improved.', 'easy-wp-smtp' ); ?></p>
-			</div>
-		<?php endif; ?>
+		<div data-section="domain_check">
+			<?php if ( $this->domain_checker->is_supported_mailer() ) : ?>
+				<div class="notice-warning notice-inline easy-wp-smtp-notice">
+					<p><?php esc_html_e( 'The test email might have sent, but its deliverability should be improved.', 'easy-wp-smtp' ); ?></p>
+				</div>
+			<?php endif; ?>
 
-		<?php echo $this->domain_checker->get_results_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php echo wp_kses_post( $this->domain_checker->get_results_html() ); ?>
+		</div>
 		<?php
 	}
 }

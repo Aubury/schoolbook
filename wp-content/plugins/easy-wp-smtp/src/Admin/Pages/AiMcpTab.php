@@ -2,7 +2,12 @@
 
 namespace EasyWPSMTP\Admin\Pages;
 
+use EasyWPSMTP\Abilities\AbstractWriteAbility;
 use EasyWPSMTP\Admin\PageAbstract;
+use EasyWPSMTP\Helpers\UI;
+use EasyWPSMTP\Options;
+use EasyWPSMTP\PartnerPlugins\PartnerPlugin;
+use EasyWPSMTP\PartnerPlugins\Plugins\WPVibe;
 use EasyWPSMTP\WP;
 
 /**
@@ -13,29 +18,32 @@ use EasyWPSMTP\WP;
 class AiMcpTab extends PageAbstract {
 
 	/**
+	 * The partner plugin this tab is about.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @var PartnerPlugin|null
+	 */
+	private $plugin;
+
+	/**
 	 * WPVibe plugin basename on wp.org.
 	 *
 	 * @since 2.15.0
-	 *
-	 * @var string
 	 */
-	const WPVIBE_BASENAME = 'vibe-ai/vibe-ai.php';
+	const WPVIBE_BASENAME = WPVibe::BASENAME;
 
 	/**
 	 * WPVibe wp.org download URL.
 	 *
 	 * @since 2.15.0
-	 *
-	 * @var string
 	 */
-	const WPVIBE_DOWNLOAD_URL = 'https://downloads.wordpress.org/plugin/vibe-ai.zip';
+	const WPVIBE_DOWNLOAD_URL = WPVibe::DOWNLOAD_URL;
 
 	/**
 	 * WPVibe top-level admin page slug.
 	 *
 	 * @since 2.15.0
-	 *
-	 * @var string
 	 */
 	const WPVIBE_PAGE_SLUG = 'vibe-ai';
 
@@ -92,7 +100,7 @@ class AiMcpTab extends PageAbstract {
 	}
 
 	/**
-	 * Enqueue the tab's install/activate script and localized strings.
+	 * Enqueue the tab's install/activate script.
 	 *
 	 * @since 2.15.0
 	 */
@@ -105,14 +113,22 @@ class AiMcpTab extends PageAbstract {
 			EasyWPSMTP_PLUGIN_VERSION,
 			true
 		);
+	}
 
-		wp_localize_script(
-			'easy-wp-smtp-ai-mcp',
-			'easy_wp_smtp_ai_mcp',
-			[
-				'error_text' => esc_html__( 'Something went wrong. Please try again.', 'easy-wp-smtp' ),
-			]
-		);
+	/**
+	 * The WPVibe plugin.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return WPVibe
+	 */
+	private function get_plugin() {
+
+		if ( $this->plugin === null ) {
+			$this->plugin = new WPVibe();
+		}
+
+		return $this->plugin;
 	}
 
 	/**
@@ -120,25 +136,11 @@ class AiMcpTab extends PageAbstract {
 	 *
 	 * @since 2.15.0
 	 *
-	 * @return string One of 'not_installed', 'installed_inactive', 'active'.
+	 * @return string One of the PartnerPlugin::STATE_* constants.
 	 */
 	private function get_wpvibe_state() {
 
-		if ( ! function_exists( 'get_plugins' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-
-		$plugins = get_plugins();
-
-		if ( ! array_key_exists( self::WPVIBE_BASENAME, $plugins ) ) {
-			return 'not_installed';
-		}
-
-		if ( ! is_plugin_active( self::WPVIBE_BASENAME ) ) {
-			return 'installed_inactive';
-		}
-
-		return 'active';
+		return $this->get_plugin()->get_install_state();
 	}
 
 	/**
@@ -146,60 +148,116 @@ class AiMcpTab extends PageAbstract {
 	 *
 	 * @since 2.15.0
 	 *
-	 * @param string $state        WPVibe state.
-	 * @param bool   $can_install  Whether the user can install plugins.
-	 * @param bool   $can_activate Whether the user can activate plugins.
-	 * @param string $setup_url    WPVibe admin page URL for the active state.
+	 * @param string $state     WPVibe state.
+	 * @param string $setup_url WPVibe admin page URL for the active state.
 	 */
-	private function render_cta_button( $state, $can_install, $can_activate, $setup_url ) {
+	private function render_cta_button( $state, $setup_url ) {
 
-		if ( $state === 'active' ) {
+		if ( $state === PartnerPlugin::STATE_ACTIVE ) {
+			$label = $this->get_plugin()->is_configured()
+				? esc_html__( 'Go To WPVibe', 'easy-wp-smtp' )
+				: esc_html__( 'Setup AI MCP', 'easy-wp-smtp' );
 			?>
 			<a
-				class="easy-wp-smtp-btn easy-wp-smtp-btn--lg easy-wp-smtp-btn--secondary easy-wp-smtp-ai-mcp-wpvibe-button"
+				class="easy-wp-smtp-btn easy-wp-smtp-btn--lg easy-wp-smtp-btn--secondary"
+				data-control="set_up_partner_plugin"
+				data-prop-plugin="<?php echo esc_attr( $this->get_plugin()->get_slug() ); ?>"
 				href="<?php echo esc_url( $setup_url ); ?>"
-			><?php esc_html_e( 'Set Up WPVibe', 'easy-wp-smtp' ); ?></a>
+			><?php echo esc_html( $label ); ?></a>
 			<?php
 
 			return;
 		}
 
-		if ( $state === 'installed_inactive' && $can_activate ) {
-			?>
-			<button
-				type="button"
-				class="easy-wp-smtp-btn easy-wp-smtp-btn--lg easy-wp-smtp-btn--green easy-wp-smtp-ai-mcp-wpvibe-button"
-				data-action="activate"
-				data-plugin="<?php echo esc_attr( self::WPVIBE_BASENAME ); ?>"
-			><?php esc_html_e( 'Activate WPVibe', 'easy-wp-smtp' ); ?></button>
-			<?php
+		$is_installed = $state === PartnerPlugin::STATE_INACTIVE;
+		?>
+		<button
+			type="button"
+			class="easy-wp-smtp-btn easy-wp-smtp-btn--lg easy-wp-smtp-btn--green easy-wp-smtp-ai-mcp-wpvibe-button"
+			data-action="<?php echo esc_attr( $is_installed ? 'activate' : 'install' ); ?>"
+			data-control="<?php echo esc_attr( $is_installed ? 'activate_partner_plugin' : 'install_partner_plugin' ); ?>"
+			data-prop-plugin="<?php echo esc_attr( $this->get_plugin()->get_slug() ); ?>"
+			data-plugin="<?php echo esc_attr( $is_installed ? $this->get_plugin()->get_basename() : $this->get_plugin()->get_download_url() ); ?>"
+		><?php esc_html_e( 'Connect AI MCP', 'easy-wp-smtp' ); ?></button>
+		<?php
+	}
 
-			return;
+	/**
+	 * Save the write abilities switch from the tab's toggle.
+	 *
+	 * @since 2.16.0
+	 */
+	public static function ajax_save_write_enabled() {
+
+		if ( ! current_user_can( easy_wp_smtp()->get_capability_manage_global_options() ) ) {
+			wp_send_json_error( esc_html__( 'You don\'t have the capability to perform this action.', 'easy-wp-smtp' ) );
 		}
 
-		if ( $state === 'not_installed' && $can_install ) {
-			?>
-			<button
-				type="button"
-				class="easy-wp-smtp-btn easy-wp-smtp-btn--lg easy-wp-smtp-btn--green easy-wp-smtp-ai-mcp-wpvibe-button"
-				data-action="install"
-				data-plugin="<?php echo esc_attr( self::WPVIBE_DOWNLOAD_URL ); ?>"
-			><?php esc_html_e( 'Install & Activate WPVibe', 'easy-wp-smtp' ); ?></button>
-			<?php
+		$options = Options::init();
 
-			return;
+		if ( $options->is_const_defined( 'general', 'ai_mcp_write_enabled' ) ) {
+			wp_send_json_error( esc_html__( 'This setting is set by a constant and can\'t be changed here.', 'easy-wp-smtp' ) );
 		}
 
-		if ( $state === 'not_installed' ) {
-			?>
-			<a
-				href="https://wordpress.org/plugins/vibe-ai/"
-				class="easy-wp-smtp-btn easy-wp-smtp-btn--lg easy-wp-smtp-btn--green easy-wp-smtp-ai-mcp-wpvibe-button"
-				target="_blank"
-				rel="noopener noreferrer"
-			><?php esc_html_e( 'Install from WordPress.org', 'easy-wp-smtp' ); ?></a>
-			<?php
-		}
+		$options->set(
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in Area::process_ajax().
+			[ 'general' => [ 'ai_mcp_write_enabled' => (bool) absint( wp_unslash( $_POST['enabled'] ?? 0 ) ) ] ],
+			false,
+			false
+		);
+
+		wp_send_json_success( esc_html__( 'Settings were successfully saved.', 'easy-wp-smtp' ) );
+	}
+
+	/**
+	 * Description of the write access setting.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return string
+	 */
+	public static function get_write_access_description() {
+
+		return esc_html__( 'Let AI assistants send test emails, manage logs and change settings. Your API keys and passwords are never shared with them.', 'easy-wp-smtp' );
+	}
+
+	/**
+	 * Output the write abilities toggle.
+	 *
+	 * @since 2.16.0
+	 */
+	private function render_write_toggle() {
+
+		$options         = Options::init();
+		$is_write_forced = $options->is_const_defined( 'general', 'ai_mcp_write_enabled' );
+		?>
+		<div class="esmtp:flex esmtp:flex-col esmtp:items-center esmtp:gap-[5px] esmtp-reset">
+			<div class="esmtp:flex esmtp:items-center esmtp:justify-center esmtp:gap-2.5 esmtp-reset">
+				<?php
+				UI::toggle(
+					[
+						'name'     => 'easy-wp-smtp[general][ai_mcp_write_enabled]',
+						'id'       => 'easy-wp-smtp-ai-mcp-write-enabled',
+						'class'    => 'js-easy-wp-smtp-ai-mcp-write-toggle',
+						'value'    => '1',
+						'label'    => [],
+						'checked'  => AbstractWriteAbility::is_write_enabled(),
+						'disabled' => $is_write_forced,
+					]
+				);
+				?>
+				<label for="easy-wp-smtp-ai-mcp-write-enabled" class="esmtp:text-[var(--esmtp-text-primary,#09092c)] esmtp:text-sm esmtp:font-medium esmtp:leading-5 esmtp-reset">
+					<?php esc_html_e( 'Allow MCP write access', 'easy-wp-smtp' ); ?>
+				</label>
+			</div>
+
+			<?php if ( $is_write_forced ) : ?>
+				<p class="esmtp:text-center esmtp:text-[var(--esmtp-text-tertiary,#6F6F84)] esmtp:text-xs esmtp:font-normal esmtp:leading-4 esmtp-reset">
+					<?php echo wp_kses_post( $options->get_const_set_message( 'EASY_WP_SMTP_AI_MCP_WRITE_ENABLED' ) ); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+		<?php
 	}
 
 	/**
@@ -209,154 +267,212 @@ class AiMcpTab extends PageAbstract {
 	 */
 	public function display() {
 
-		$state         = $this->get_wpvibe_state();
-		$is_pro        = easy_wp_smtp()->is_pro();
-		$can_install   = current_user_can( 'install_plugins' );
-		$can_activate  = current_user_can( 'activate_plugins' );
-		$wpvibe_setup  = admin_url( 'admin.php?page=' . self::WPVIBE_PAGE_SLUG );
-		$pro_badge_url = easy_wp_smtp()->assets_url . '/images/pro-badge-small.svg';
+		$state  = $this->get_wpvibe_state();
+		$is_pro = easy_wp_smtp()->is_pro();
 
 		$docs_url = easy_wp_smtp()->get_utm_url(
 			'https://easywpsmtp.com/docs/using-easywpsmtp-with-ai-assistants/',
 			[
 				'medium'  => 'ai-mcp',
-				'content' => 'View Abilities API Documentation',
+				'content' => 'Learn more about Abilities API',
 			]
 		);
 
-		// Icon classes are literal so the Tailwind scanner can generate the Iconify utilities.
+		$upgrade_url = easy_wp_smtp()->get_upgrade_link(
+			[
+				'medium'  => 'ai-mcp',
+				'content' => 'Upgrade to Pro',
+			]
+		);
+
+		// Icon and tile classes are literal so the Tailwind scanner can generate the utilities.
+		// Each bullet maps its text to whether it needs Pro.
 		$cards = [
 			[
-				'icon'    => 'esmtp:icon-[fa6-solid--rectangle-list]',
+				'icon'    => 'esmtp:icon-[fa6-solid--list] esmtp:text-[var(--esmtp-brand-primary,#211fa6)]',
+				'tile'    => 'esmtp:bg-[var(--esmtp-color-primary-5,#f8f8fc)]',
 				'title'   => esc_html__( 'Email Logs', 'easy-wp-smtp' ),
 				'bullets' => [
-					esc_html__( 'Browse and filter logged emails by status, mailer, date, and recipient', 'easy-wp-smtp' ),
-					esc_html__( "Get a single email's full details and content", 'easy-wp-smtp' ),
+					esc_html__( 'Browse and filter logged emails by status, mailer, date, recipient', 'easy-wp-smtp' ) => true,
+					esc_html__( "Get a single email's full details and content", 'easy-wp-smtp' ) => true,
+					esc_html__( 'Resend emails, recheck delivery status, and delete logs', 'easy-wp-smtp' ) => true,
 				],
-				'pro'     => true,
 			],
 			[
-				'icon'    => 'esmtp:icon-[fa6-solid--chart-column]',
-				'title'   => esc_html__( 'Email Stats', 'easy-wp-smtp' ),
+				'icon'    => 'esmtp:icon-[fa6-solid--chart-line] esmtp:text-[var(--esmtp-brand-primary,#211fa6)]',
+				'tile'    => 'esmtp:bg-[var(--esmtp-color-primary-5,#f8f8fc)]',
+				'title'   => esc_html__( 'Stats & Debugging', 'easy-wp-smtp' ),
 				'bullets' => [
-					esc_html__( 'See aggregate sending stats for any period or date range', 'easy-wp-smtp' ),
-					esc_html__( 'Scope stats to a single mailer and check the success rate', 'easy-wp-smtp' ),
+					esc_html__( 'List recorded send errors and debug entries', 'easy-wp-smtp' ) => false,
+					esc_html__( 'See aggregate sending stats for any period or date range', 'easy-wp-smtp' ) => true,
+					esc_html__( 'Scope stats to a single mailer and check the success rate', 'easy-wp-smtp' ) => true,
 				],
-				'pro'     => true,
 			],
 			[
-				'icon'    => 'esmtp:icon-[fa6-solid--bug]',
-				'title'   => esc_html__( 'Debug Events', 'easy-wp-smtp' ),
+				'icon'    => 'esmtp:icon-[fa6-solid--gear] esmtp:text-[var(--esmtp-brand-primary,#211fa6)]',
+				'tile'    => 'esmtp:bg-[var(--esmtp-color-primary-5,#f8f8fc)]',
+				'title'   => esc_html__( 'Mailer Settings', 'easy-wp-smtp' ),
 				'bullets' => [
-					esc_html__( 'List recorded send errors and debug entries', 'easy-wp-smtp' ),
+					esc_html__( 'Send a test email', 'easy-wp-smtp' ) => false,
+					esc_html__( 'Change mailer settings', 'easy-wp-smtp' ) => false,
+					esc_html__( 'Manage additional connections and the backup connection', 'easy-wp-smtp' ) => true,
+					esc_html__( 'Manage Smart Routing rules and alerts', 'easy-wp-smtp' ) => true,
 				],
-				'pro'     => false,
 			],
 		];
 
 		?>
-		<div class="easy-wp-smtp-ai-mcp">
-
-			<section class="easy-wp-smtp-ai-mcp-hero">
-
-				<div class="easy-wp-smtp-ai-mcp-hero-copy">
-
-					<p class="easy-wp-smtp-ai-mcp-eyebrow"><?php esc_html_e( 'WordPress Abilities API + Easy WP SMTP', 'easy-wp-smtp' ); ?></p>
-					<h2 class="easy-wp-smtp-ai-mcp-title"><?php esc_html_e( 'Use Easy WP SMTP With Your Favorite AI', 'easy-wp-smtp' ); ?></h2>
-					<p class="easy-wp-smtp-ai-mcp-lede">
-						<?php
-						echo wp_kses(
-							sprintf(
-								/* translators: %s - WPVibe.ai inline link. */
-								__( 'Connect your WordPress site and Easy WP SMTP to AI assistants like Claude, ChatGPT, Cursor, and more. Ask them to review your email logs, sending stats, and debug events in plain English. No copy-pasting, no exports. Connect them with the free %s plugin.', 'easy-wp-smtp' ),
-								sprintf(
-									'<a href="%s" target="_blank" rel="noopener noreferrer"><strong>WPVibe.ai</strong></a>',
-									esc_url( 'https://wpvibe.ai/?utm_source=easywpsmtpplugin&utm_medium=link&utm_campaign=ai-mcp-page' )
-								)
-							),
-							[
-								'a'      => [
-									'href'   => [],
-									'target' => [],
-									'rel'    => [],
-								],
-								'strong' => [],
-							]
-						);
-						?>
-					</p>
-
-					<div class="easy-wp-smtp-ai-mcp-cta-row">
-						<?php $this->render_cta_button( $state, $can_install, $can_activate, $wpvibe_setup ); ?>
-					</div>
-
-					<?php if ( $state === 'not_installed' && ! $can_install ) : ?>
-						<p class="easy-wp-smtp-ai-mcp-install-note">
-							<?php esc_html_e( 'Your site is configured to disallow plugin installation from the dashboard.', 'easy-wp-smtp' ); ?>
-						</p>
-					<?php endif; ?>
-
-				</div>
+		<div class="esmtp:w-full esmtp:max-w-[700px] esmtp:mx-auto esmtp:flex esmtp:flex-col esmtp:items-center esmtp:gap-[50px] esmtp-reset">
+			<div class="esmtp:w-full esmtp:flex esmtp:flex-col esmtp:items-center esmtp-reset">
 
 				<img
-					class="easy-wp-smtp-ai-mcp-hero-illustration"
+					class="esmtp:relative esmtp:max-w-full esmtp:object-contain esmtp-reset"
 					src="<?php echo esc_url( easy_wp_smtp()->assets_url . '/images/ai-mcp/hero-illustration.svg' ); ?>"
 					alt=""
 					role="presentation"
 				>
 
-			</section>
+				<div class="esmtp:w-full esmtp:rounded-md esmtp:shadow-[0px_2px_4px_0px_rgba(0,0,0,0.07)] esmtp:outline esmtp:outline-1 esmtp:outline-offset-[-1px] esmtp:outline-[var(--esmtp-surface-divider,#eeeef1)] esmtp:flex esmtp:flex-col esmtp:items-start esmtp:overflow-hidden esmtp-reset">
 
-			<section class="easy-wp-smtp-ai-mcp-capabilities">
+					<section class="esmtp:w-full esmtp:px-5 esmtp:py-[30px] esmtp:bg-[var(--esmtp-surface-background-white,#ffffff)] esmtp:shadow-[0px_2px_4px_0px_rgba(0,0,0,0.07)] esmtp:flex esmtp:flex-col esmtp:justify-center esmtp:items-center esmtp:gap-[15px] esmtp-reset">
+						<p class="esmtp:w-full esmtp:text-center esmtp:text-[var(--esmtp-text-tertiary,#6F6F84)] esmtp:text-[length:var(--esmtp-typography-font-size-12,12px)] esmtp:font-medium esmtp:uppercase esmtp:leading-[17px] esmtp-reset">
+							<?php esc_html_e( 'WordPress Abilities API + Easy WP SMTP', 'easy-wp-smtp' ); ?>
+						</p>
+						<h2 class="esmtp:w-full esmtp:text-center esmtp:text-[var(--esmtp-text-primary,#09092c)] esmtp:text-2xl esmtp:font-medium esmtp:leading-[29.30px] esmtp-reset">
+							<?php esc_html_e( 'Use Easy WP SMTP With Your Favorite AI', 'easy-wp-smtp' ); ?>
+						</h2>
+						<p class="esmtp:w-full esmtp:max-w-[506px] esmtp:text-center esmtp:text-[var(--esmtp-text-secondary,#3a3a56)] esmtp:text-base esmtp:font-normal esmtp:leading-[22px] esmtp-reset">
+							<?php
+							echo wp_kses(
+								sprintf(
+									/* translators: %s - Abilities API documentation link. */
+									__( 'Connect your WordPress site and Easy WP SMTP to AI assistants like Claude, ChatGPT, Cursor, and more. %s', 'easy-wp-smtp' ),
+									sprintf(
+										'<a href="%1$s" data-control="open_doc" data-prop-doc="abilities_api" target="_blank" rel="noopener noreferrer" class="esmtp:text-[var(--esmtp-text-link,#056aab)] esmtp:underline">%2$s</a>',
+										esc_url( $docs_url ),
+										esc_html__( 'Learn more about Abilities API', 'easy-wp-smtp' )
+									)
+								),
+								[
+									'a' => [
+										'href'          => [],
+										'target'        => [],
+										'rel'           => [],
+										'class'         => [],
+										'data-control'  => [],
+										'data-prop-doc' => [],
+									],
+								]
+							);
+							?>
+						</p>
 
-				<header class="easy-wp-smtp-ai-mcp-capabilities-head">
-					<h3 class="easy-wp-smtp-ai-mcp-capabilities-title"><?php esc_html_e( 'Everything Easy WP SMTP Can Do With AI', 'easy-wp-smtp' ); ?></h3>
-					<a
-						class="easy-wp-smtp-ai-mcp-docs-link"
-						href="<?php echo esc_url( $docs_url ); ?>"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<span class="easy-wp-smtp-ai-mcp-docs-text"><?php esc_html_e( 'View Abilities API Documentation', 'easy-wp-smtp' ); ?></span>
-						<span class="easy-wp-smtp-ai-mcp-docs-arrow esmtp:icon-[fa6-solid--arrow-right]" aria-hidden="true"></span>
-					</a>
-				</header>
+						<?php if ( $state === PartnerPlugin::STATE_ACTIVE ) : ?>
+							<?php $this->render_write_toggle(); ?>
+						<?php endif; ?>
 
-				<div class="easy-wp-smtp-ai-mcp-cards">
-					<?php foreach ( $cards as $card ) : ?>
-						<article class="easy-wp-smtp-ai-mcp-card">
+						<?php $this->render_cta_button( $state, $this->get_plugin()->get_setup_url() ); ?>
 
-							<header class="easy-wp-smtp-ai-mcp-card-head">
-								<span class="easy-wp-smtp-ai-mcp-card-icon" aria-hidden="true">
-									<span class="<?php echo esc_attr( $card['icon'] ); ?>"></span>
-								</span>
-								<h4 class="easy-wp-smtp-ai-mcp-card-title"><?php echo esc_html( $card['title'] ); ?></h4>
-							</header>
+						<?php if ( $state !== PartnerPlugin::STATE_ACTIVE ) : ?>
+							<p class="esmtp:text-center esmtp:text-[var(--esmtp-text-icon,#6f6f84)] esmtp:text-xs esmtp:font-normal esmtp:leading-4 esmtp-reset">
+								<?php
+								echo wp_kses(
+									sprintf(
+										/* translators: %s - WPVibe.ai link. */
+										__( 'Connecting AI MCP will install and activate our free sister plugin %s', 'easy-wp-smtp' ),
+										sprintf(
+											'<a href="%s" target="_blank" rel="noopener noreferrer" class="esmtp:text-[var(--esmtp-text-icon,#6f6f84)] esmtp:underline">WPVibe.ai</a>',
+											esc_url( 'https://wpvibe.ai/?utm_source=easywpsmtpplugin&utm_medium=link&utm_campaign=ai-mcp-page' )
+										)
+									),
+									[
+										'a' => [
+											'href'   => [],
+											'target' => [],
+											'rel'    => [],
+											'class'  => [],
+										],
+									]
+								);
+								?>
+							</p>
+						<?php endif; ?>
+					</section>
 
-							<ul class="easy-wp-smtp-ai-mcp-card-bullets">
-								<?php foreach ( $card['bullets'] as $bullet ) : ?>
-									<li>
-										<span class="easy-wp-smtp-ai-mcp-card-dot" aria-hidden="true"></span>
-										<span class="easy-wp-smtp-ai-mcp-card-bullet-text"><?php echo esc_html( $bullet ); ?></span>
-									</li>
-								<?php endforeach; ?>
-							</ul>
+					<section class="esmtp:w-full esmtp:px-5 esmtp:py-[30px] esmtp:bg-[var(--esmtp-surface-background-light,#f7f7f7)] esmtp:flex esmtp:flex-col esmtp:justify-center esmtp:items-center esmtp:gap-[25px] esmtp-reset">
+						<div class="esmtp:w-full esmtp:flex esmtp:flex-col esmtp:items-center esmtp:gap-2.5 esmtp-reset">
+							<h3 class="esmtp:w-full esmtp:text-center esmtp:text-[var(--esmtp-text-primary,#09092c)] esmtp:text-base esmtp:font-medium esmtp:leading-5 esmtp-reset">
+								<?php esc_html_e( 'Everything Easy WP SMTP Can Do With AI', 'easy-wp-smtp' ); ?>
+							</h3>
 
-							<?php if ( $card['pro'] && ! $is_pro ) : ?>
-								<img
-									class="easy-wp-smtp-ai-mcp-pro-badge"
-									src="<?php echo esc_url( $pro_badge_url ); ?>"
-									alt="<?php esc_attr_e( 'Pro feature', 'easy-wp-smtp' ); ?>"
-								>
+							<?php if ( ! $is_pro ) : ?>
+								<p class="esmtp:w-full esmtp:text-center esmtp:text-[var(--esmtp-text-tertiary,#6F6F84)] esmtp:text-xs esmtp:leading-[16.8px] esmtp-reset">
+									<?php esc_html_e( 'Get the most out of AI MCP by upgrading to Pro and unlocking all of its abilities.', 'easy-wp-smtp' ); ?>
+									<a
+										href="<?php echo esc_url( $upgrade_url ); ?>"
+										target="_blank"
+										rel="noopener noreferrer"
+										class="esmtp:text-[var(--esmtp-text-link,#056aab)] esmtp:font-medium esmtp:underline esmtp-reset"
+									><?php esc_html_e( 'Upgrade to Pro', 'easy-wp-smtp' ); ?></a>
+								</p>
 							<?php endif; ?>
+						</div>
 
-						</article>
-					<?php endforeach; ?>
+						<div class="esmtp:self-stretch esmtp:grid esmtp:grid-cols-3 esmtp:items-start esmtp:gap-[15px] esmtp:max-tablet:grid-cols-1 esmtp-reset">
+							<?php foreach ( $cards as $card ) : ?>
+								<article class="esmtp:flex-1 esmtp:self-stretch esmtp:p-[15px] esmtp:bg-[var(--esmtp-surface-background-white,#ffffff)] esmtp:rounded-md esmtp:outline esmtp:outline-1 esmtp:outline-offset-[-1px] esmtp:outline-[var(--esmtp-surface-divider,#eeeef1)] esmtp:flex esmtp:flex-col esmtp:items-end esmtp:gap-2.5 esmtp:overflow-hidden esmtp-reset">
+									<header class="esmtp:self-stretch esmtp:flex esmtp:justify-between esmtp:items-center esmtp:gap-2.5 esmtp-reset">
+										<h4 class="esmtp:flex esmtp:items-center esmtp:gap-2.5 esmtp:text-[var(--esmtp-text-primary,#09092c)] esmtp:text-sm esmtp:font-medium esmtp:leading-[17.09px] esmtp-reset">
+											<?php echo esc_html( $card['title'] ); ?>
+										</h4>
+										<span class="esmtp:size-8 esmtp:shrink-0 esmtp:flex esmtp:items-center esmtp:justify-center esmtp:rounded-sm esmtp:overflow-hidden <?php echo esc_attr( $card['tile'] ); ?> esmtp-reset" aria-hidden="true">
+											<span class="esmtp:size-4 <?php echo esc_attr( $card['icon'] ); ?> esmtp-reset"></span>
+										</span>
+									</header>
+
+									<ul class="esmtp:self-stretch esmtp:flex esmtp:flex-col esmtp:items-start esmtp:gap-2.5 esmtp-reset">
+										<?php foreach ( $card['bullets'] as $bullet => $is_pro_bullet ) : ?>
+											<?php $this->render_card_bullet( $bullet, $is_pro_bullet && ! $is_pro ); ?>
+										<?php endforeach; ?>
+									</ul>
+								</article>
+							<?php endforeach; ?>
+						</div>
+
+					</section>
+
 				</div>
-
-			</section>
-
+			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Render one ability card bullet, with a lock in place of the check when it needs Pro.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param string $text      Bullet text, already escaped at definition.
+	 * @param bool   $is_locked Whether the bullet needs Pro on this site.
+	 */
+	private function render_card_bullet( string $text, bool $is_locked ) {
+
+		?>
+		<li class="esmtp:self-stretch esmtp:flex esmtp:items-start esmtp:gap-[5px] esmtp-reset">
+			<span class="esmtp:w-[11px] esmtp:pt-[3px] esmtp:shrink-0 esmtp:flex esmtp:flex-col esmtp:justify-center esmtp:items-center esmtp:gap-2.5 esmtp-reset" aria-hidden="true">
+				<?php if ( $is_locked ) : ?>
+					<span class="esmtp:size-3 esmtp:icon-[fa6-solid--lock] esmtp:text-[var(--esmtp-text-icon,#6f6f84)] esmtp-reset"></span>
+				<?php else : ?>
+					<span class="esmtp:size-3 esmtp:icon-[fa6-solid--check] esmtp:text-[var(--esmtp-text-success,#008a20)] esmtp-reset"></span>
+				<?php endif; ?>
+			</span>
+			<span class="esmtp:flex-1 esmtp:text-[var(--esmtp-text-tertiary,#6F6F84)] esmtp:text-xs esmtp:font-normal esmtp:leading-[16.8px] esmtp-reset">
+				<?php echo esc_html( $text ); ?>
+				<?php if ( $is_locked ) : ?>
+					<span class="screen-reader-text"><?php esc_html_e( 'Pro feature', 'easy-wp-smtp' ); ?></span>
+				<?php endif; ?>
+			</span>
+		</li>
 		<?php
 	}
 }

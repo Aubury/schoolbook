@@ -4,6 +4,10 @@ namespace EasyWPSMTP;
 
 use EasyWPSMTP\Abilities\AbilityRegistrar;
 use EasyWPSMTP\Abilities\DebugEvents\GetDebugEventsAbility;
+use EasyWPSMTP\Abilities\Settings\DescribeSettingsAbility;
+use EasyWPSMTP\Abilities\Settings\GetSettingsAbility;
+use EasyWPSMTP\Abilities\Settings\UpdateSettingsAbility;
+use EasyWPSMTP\Abilities\Tools\SendTestEmailAbility;
 use EasyWPSMTP\Admin\Area as AdminArea;
 use EasyWPSMTP\Admin\DashboardWidget;
 use EasyWPSMTP\Admin\DebugEvents\DebugEvents;
@@ -89,10 +93,6 @@ class Core {
 		if ( $this->is_not_loadable() ) {
 			add_action( 'admin_notices', 'easy_wp_smtp_insecure_php_version_notice' );
 
-			if ( WP::use_global_plugin_settings() ) {
-				add_action( 'network_admin_notices', 'easy_wp_smtp_insecure_php_version_notice' );
-			}
-
 			return;
 		}
 
@@ -165,9 +165,9 @@ class Core {
 			function () {
 				( new OptimizedEmailSending() )->hooks();
 				( new OutlookProvider() )->hooks();
-				( new SendlayerQuickConnect() )->hooks();
-				( new EmailSendingErrors() )->hooks();
 				$this->get_abilities_registrar()->hooks();
+				$this->get_sendlayer_quick_connect()->hooks();
+				$this->get_email_sending_errors()->hooks();
 			}
 		);
 
@@ -205,15 +205,13 @@ class Core {
 			( new DebugEvents() )->hooks();
 		}
 
+		// Its state listeners have to run on WP-CLI requests too, so its own init() does the is_admin() gating.
+		$this->get_setup_checklist();
+
 		// Plugin admin area notices. Display to "admins" only.
 		if ( current_user_can( easy_wp_smtp()->get_capability_manage_options() ) ) {
 			add_action( 'admin_notices', [ '\EasyWPSMTP\WP', 'display_admin_notices' ] );
 			add_action( 'admin_notices', [ $this, 'display_general_notices' ] );
-
-			if ( WP::use_global_plugin_settings() ) {
-				add_action( 'network_admin_notices', [ '\EasyWPSMTP\WP', 'display_admin_notices' ] );
-				add_action( 'network_admin_notices', [ $this, 'display_general_notices' ] );
-			}
 		}
 	}
 
@@ -224,7 +222,7 @@ class Core {
 	 *
 	 * @return bool
 	 */
-	protected function is_pro_allowed() {
+	public function is_pro_allowed() {
 
 		$is_allowed = true;
 
@@ -268,6 +266,10 @@ class Core {
 			$this->abilities_registrar = new AbilityRegistrar(
 				[
 					GetDebugEventsAbility::class,
+					SendTestEmailAbility::class,
+					DescribeSettingsAbility::class,
+					GetSettingsAbility::class,
+					UpdateSettingsAbility::class,
 				]
 			);
 		}
@@ -360,7 +362,7 @@ class Core {
 
 			if ( is_readable( $path ) ) {
 				/** @noinspection PhpIncludeInspection */
-				include_once $path;
+				require_once $path;
 			}
 		}
 
@@ -428,6 +430,36 @@ class Core {
 		}
 
 		return $admin;
+	}
+
+	/**
+	 * Load the plugin Setup Checklist. Its state listeners have to run on REST requests
+	 * too, so the returned instance's own `init()` does the `is_admin()` gating.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return SetupChecklist\SetupChecklist
+	 */
+	public function get_setup_checklist() {
+
+		static $setup_checklist;
+
+		if ( ! isset( $setup_checklist ) ) {
+			/**
+			 * Filter the Setup Checklist instance.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param SetupChecklist\SetupChecklist $setup_checklist Setup Checklist instance.
+			 */
+			$setup_checklist = apply_filters( 'easy_wp_smtp_core_get_setup_checklist', new SetupChecklist\SetupChecklist() ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
+
+			if ( method_exists( $setup_checklist, 'init' ) ) {
+				$setup_checklist->init();
+			}
+		}
+
+		return $setup_checklist;
 	}
 
 	/**
@@ -648,6 +680,11 @@ class Core {
 		$license_type = is_readable( $this->plugin_path . '/src/Pro/Pro.php' ) ? 'pro' : 'lite';
 		$activated    = get_option( 'easy_wp_smtp_activated', [] );
 
+		// The stored option can be a scalar when it was written by something other than this plugin.
+		if ( ! is_array( $activated ) ) {
+			$activated = [];
+		}
+
 		if ( empty( $activated[ $license_type ] ) ) {
 			$activated[ $license_type ] = time();
 			update_option( 'easy_wp_smtp_activated', $activated );
@@ -687,6 +724,24 @@ class Core {
 		}
 
 		return strtolower( $type );
+	}
+
+	/**
+	 * Get the site URL that identifies this site to Easy WP SMTP services.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return LicenseSiteUrl
+	 */
+	public function get_license_site_url() {
+
+		static $license_site_url = null;
+
+		if ( is_null( $license_site_url ) ) {
+			$license_site_url = new LicenseSiteUrl();
+		}
+
+		return $license_site_url;
 	}
 
 	/**
@@ -880,7 +935,7 @@ class Core {
 
 		if ( $is_old_version ) {
 			$mail_catcher::$validator = static function ( $email ) {
-				return (bool) is_email( $email );
+				return WP::is_email( $email );
 			};
 		}
 
@@ -1189,6 +1244,60 @@ class Core {
 	}
 
 	/**
+	 * Get the SendLayer Quick Connect handler (lite or pro version).
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return SendlayerQuickConnect
+	 */
+	public function get_sendlayer_quick_connect() {
+
+		static $sendlayer_quick_connect = null;
+
+		if ( is_null( $sendlayer_quick_connect ) ) {
+
+			/**
+			 * Filter the SendLayer Quick Connect class name.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param string $class_name The SendLayer Quick Connect class name to be instantiated.
+			 */
+			$class_name              = apply_filters( 'easy_wp_smtp_core_get_sendlayer_quick_connect', SendlayerQuickConnect::class );
+			$sendlayer_quick_connect = new $class_name();
+		}
+
+		return $sendlayer_quick_connect;
+	}
+
+	/**
+	 * Get the email sending errors handler (lite or pro version).
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return EmailSendingErrors
+	 */
+	public function get_email_sending_errors() {
+
+		static $email_sending_errors = null;
+
+		if ( is_null( $email_sending_errors ) ) {
+
+			/**
+			 * Filter the email sending errors class name.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param string $class_name The email sending errors class name to be instantiated.
+			 */
+			$class_name           = apply_filters( 'easy_wp_smtp_core_get_email_sending_errors', EmailSendingErrors::class );
+			$email_sending_errors = new $class_name();
+		}
+
+		return $email_sending_errors;
+	}
+
+	/**
 	 * Detect incorrect `wp_mail` function location and display warning.
 	 *
 	 * @since 2.0.0
@@ -1281,33 +1390,25 @@ class Core {
 	/**
 	 * Capability required to manage Easy WP SMTP actions that operate on global plugin state.
 	 *
-	 * Returns `manage_network_options` on multisite when Easy WP SMTP's network-wide settings
-	 * mode is on, and `manage_options` otherwise. Use this getter (rather than
-	 * {@see Core::get_capability_manage_options()}) when the gated action reads or writes
-	 * state that lives on the main site / network scope in network-wide mode (the
-	 * `easy_wp_smtp` and `easy_wp_smtp_connections` option rows, license fields, OAuth
-	 * credentials, alerts subscriptions). Naming mirrors {@see WP::use_global_plugin_settings()}.
+	 * Use this getter (rather than {@see Core::get_capability_manage_options()}) when the gated
+	 * action reads or writes state that can be shared by more than one site: the plugin
+	 * settings, license fields, OAuth credentials, alerts subscriptions.
 	 *
 	 * @since 2.15.0
+	 * @since 2.16.0 The default is always `manage_options`.
 	 *
 	 * @return string
 	 */
 	public function get_capability_manage_global_options() {
-
-		$default = ( is_multisite() && WP::use_global_plugin_settings() )
-			? 'manage_network_options'
-			: 'manage_options';
 
 		/**
 		 * Filters the capability required to manage global Easy WP SMTP actions.
 		 *
 		 * @since 2.15.0
 		 *
-		 * @param string $capability The default capability for global actions. Defaults to
-		 *                           `manage_network_options` on multisite when network-wide
-		 *                           settings are on, and `manage_options` otherwise.
+		 * @param string $capability The capability for global actions.
 		 */
-		return apply_filters( 'easy_wp_smtp_core_get_capability_manage_global_options', $default ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
+		return apply_filters( 'easy_wp_smtp_core_get_capability_manage_global_options', 'manage_options' ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
 	}
 
 	/**

@@ -31,6 +31,7 @@ if (!class_exists('MRKV_UA_SHIPPING_API_NOVA_POST'))
 		 * @param object Log
 		 * */
 		public $debug_log;
+		public $last_status = 0;
 
 		/**
 		 * @var mixed API Active
@@ -63,6 +64,65 @@ if (!class_exists('MRKV_UA_SHIPPING_API_NOVA_POST'))
 	    	{
 	    		return $this->sandbox_api_url;
 	    	}
+		}
+
+		/**
+		 * Return the international delivery cost in shop currency or a loggable error.
+		 */
+		public function international_quote( $args ) {
+			$data = $this->send_post_request( $args, 'shipments/calculations', 'POST' );
+			// Nova Post can omit the type, especially when the sender pays.
+			$delivery = null;
+			foreach ( (array) ( $data['services'] ?? array() ) as $service ) {
+				$type = $service['serviceType'] ?? '';
+				// For some countries the insurance comes without a type, only with its code.
+				if ( 'AdditionalServices' === $type || 'Insurance' === ( $service['serviceCode'] ?? '' ) ) {
+					continue;
+				}
+				$price = $service['price'] ?? null;
+				$currency = $service['currencyCode'] ?? '';
+				if ( ! is_numeric( $price ) || $price <= 0 || ! is_string( $currency ) || '' === trim( $currency ) ) {
+					continue;
+				}
+				if ( 'InternationalServices' === $type ) {
+					$delivery = $service;
+					break;
+				}
+				$delivery = $delivery ?? $service;
+			}
+
+			if ( $delivery ) {
+				$price = $delivery['price'];
+				$currency = $delivery['currencyCode'];
+				$target = get_woocommerce_currency();
+				if ( $currency === $target ) {
+					return array( 'cost' => $price );
+				}
+
+				$date = new DateTime( 'today', wp_timezone() );
+				$date->setTimezone( new DateTimeZone( 'UTC' ) );
+				$exchange = $this->send_post_request( array(
+					'amount'       => $price,
+					'countryCode'  => 'UA',
+					'currencyCode' => $currency,
+					'date'         => $date->format( 'Y-m-d\T00:00:00.000000\Z' ),
+				), 'exchange-rates/conversion', 'POST' );
+
+				foreach ( (array) ( $exchange['convertedCurrencies'] ?? array() ) as $converted ) {
+					$amount = $converted['amount'] ?? null;
+					if ( $target === ( $converted['currencyCode'] ?? '' ) && is_numeric( $amount ) && $amount > 0 ) {
+						return array( 'cost' => $amount );
+					}
+				}
+
+				$error = MRKV_UA_SHIPPING_METHODS_NOTIFICATION::rate_error( $exchange, $this->last_status, sprintf( 'Nova Post returned no exchange rate %s/%s', $currency, $target ) );
+				if ( ! $error['code'] ) {
+					$error['code'] = 'currency';
+				}
+				return array( 'error' => $error );
+			}
+
+			return array( 'error' => MRKV_UA_SHIPPING_METHODS_NOTIFICATION::rate_error( $data, $this->last_status, 'Nova Post returned no delivery price' ) );
 		}
 
 		/**
@@ -99,6 +159,8 @@ if (!class_exists('MRKV_UA_SHIPPING_API_NOVA_POST'))
 				]);
 			}
 
+			$this->last_status = (int) wp_remote_retrieve_response_code( $response );
+
 			if ( !is_wp_error( $response ) ) 
             {
                 $body = wp_remote_retrieve_body( $response );
@@ -109,7 +171,7 @@ if (!class_exists('MRKV_UA_SHIPPING_API_NOVA_POST'))
             	$error_message = $response->get_error_message();
 
             	# Save to log
-				$this->debug_log->add_data_error($order_id . $error_message);
+				$this->debug_log->add_data_error($error_message);
             	# Return error string
 				return $error_message;
             }

@@ -84,7 +84,7 @@ class Mailer extends MailerAbstract {
 		 */
 		$return_path = apply_filters( 'easy_wp_smtp_providers_sparkpost_mailer_return_path', '' );
 
-		if ( $return_path && filter_var( $return_path, FILTER_VALIDATE_EMAIL ) ) {
+		if ( $return_path && WP::is_email( $return_path ) ) {
 			$this->set_body_param(
 				[
 					'return_path' => $return_path,
@@ -157,7 +157,7 @@ class Mailer extends MailerAbstract {
 	 */
 	public function set_from( $email, $name ) {
 
-		if ( ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) {
+		if ( ! WP::is_email( $email ) ) {
 			return;
 		}
 
@@ -208,7 +208,7 @@ class Mailer extends MailerAbstract {
 			foreach ( $emails as $email ) {
 				$addr = isset( $email[0] ) ? $email[0] : false;
 
-				if ( ! filter_var( $addr, FILTER_VALIDATE_EMAIL ) ) {
+				if ( ! WP::is_email( $addr ) ) {
 					continue;
 				}
 
@@ -250,7 +250,7 @@ class Mailer extends MailerAbstract {
 		foreach ( $emails as $email ) {
 			$addr = isset( $email[0] ) ? $email[0] : false;
 
-			if ( ! filter_var( $addr, FILTER_VALIDATE_EMAIL ) ) {
+			if ( ! WP::is_email( $addr ) ) {
 				continue;
 			}
 
@@ -505,9 +505,9 @@ class Mailer extends MailerAbstract {
 		$options = $this->connection_options->get_group( $this->mailer );
 
 		$text[] = '<strong>' . esc_html__( 'API Key:', 'easy-wp-smtp' ) . '</strong> ' .
-							( ! empty( $options['api_key'] ) ? 'Yes' : 'No' );
+							( ! empty( $options['api_key'] ) ? esc_html__( 'Yes', 'easy-wp-smtp' ) : esc_html__( 'No', 'easy-wp-smtp' ) );
 		$text[] = '<strong>' . esc_html__( 'Region:', 'easy-wp-smtp' ) . '</strong> ' .
-							( ! empty( $options['region'] ) ? 'Yes' : 'No' );
+							( ! empty( $options['region'] ) ? esc_html__( 'Yes', 'easy-wp-smtp' ) : esc_html__( 'No', 'easy-wp-smtp' ) );
 
 		return implode( '<br>', $text );
 	}

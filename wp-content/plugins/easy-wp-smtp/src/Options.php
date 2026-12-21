@@ -3,6 +3,7 @@
 namespace EasyWPSMTP;
 
 use EasyWPSMTP\Helpers\Crypto;
+use EasyWPSMTP\Helpers\EmailAddress;
 use EasyWPSMTP\Migrations\DeprecatedOptionsConverter;
 use EasyWPSMTP\Migrations\DeprecatedOptionsMigration;
 use EasyWPSMTP\Reports\Emails\Summary as SummaryReportEmail;
@@ -226,7 +227,20 @@ class Options {
 		static $instance;
 
 		if ( ! $instance ) {
-			$instance = new self();
+			/**
+			 * Filters the main options object, so it can be replaced before it is first created.
+			 *
+			 * Applied on the first options read, so callbacks have to be added before `plugins_loaded` fires.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param Options|null $instance Options object to use, null to create the default one.
+			 */
+			$instance = apply_filters( 'easy_wp_smtp_options_init', null );
+
+			if ( ! $instance instanceof self ) {
+				$instance = new self();
+			}
 		}
 
 		return $instance;
@@ -289,14 +303,21 @@ class Options {
 	 */
 	protected function populate_options() {
 
-		$options = get_option( static::META_KEY, [] );
+		$options = $this->get_stored_options();
 
 		// Use deprecated options if they were not already migrated.
 		if ( empty( $options ) && DeprecatedOptionsMigration::get_current_version() < 1 ) {
 			$options = ( new DeprecatedOptionsConverter() )->get_converted_options();
 		}
 
-		$this->options = apply_filters( 'easy_wp_smtp_populate_options', $options );
+		/**
+		 * Filter the plugin options as they are read.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param array $options Stored plugin options.
+		 */
+		$this->options = apply_filters( 'easy_wp_smtp_populate_options', $options ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
 	}
 
 	/**
@@ -513,7 +534,7 @@ class Options {
 						break;
 					case 'from_email':
 						/** No inspection comment @noinspection PhpUndefinedConstantInspection */
-						$return = $this->is_const_defined( $group, $key ) ? EASY_WP_SMTP_MAIL_FROM : $value;
+						$return = $this->is_const_defined( $group, $key ) ? EmailAddress::punyencode_email( EASY_WP_SMTP_MAIL_FROM ) : $value;
 						break;
 					case 'mailer':
 						/** No inspection comment @noinspection PhpUndefinedConstantInspection */
@@ -782,7 +803,7 @@ class Options {
 			case 'alert_email':
 				switch ( $key ) {
 					case 'connections':
-						$return = $this->is_const_defined( $group, $key ) ? [ [ 'send_to' => EASY_WP_SMTP_ALERT_EMAIL_SEND_TO ] ] : $value;
+						$return = $this->is_const_defined( $group, $key ) ? [ [ 'send_to' => EmailAddress::punyencode_email( EASY_WP_SMTP_ALERT_EMAIL_SEND_TO ) ] ] : $value;
 						break;
 				}
 
@@ -891,6 +912,13 @@ class Options {
 						/** No inspection comment @noinspection PhpUndefinedConstantInspection */
 						$return = $this->is_const_defined( $group, $key ) ?
 							$this->parse_boolean( EASY_WP_SMTP_OPTIMIZED_EMAIL_SENDING_ENABLED ) :
+							$value;
+						break;
+
+					case 'ai_mcp_write_enabled':
+						/** No inspection comment @noinspection PhpUndefinedConstantInspection */
+						$return = $this->is_const_defined( $group, $key ) ?
+							$this->parse_boolean( EASY_WP_SMTP_AI_MCP_WRITE_ENABLED ) :
 							$value;
 						break;
 				}
@@ -1288,6 +1316,10 @@ class Options {
 					case OptimizedEmailSending::SETTINGS_SLUG:
 						$return = defined( 'EASY_WP_SMTP_OPTIMIZED_EMAIL_SENDING_ENABLED' );
 						break;
+
+					case 'ai_mcp_write_enabled':
+						$return = defined( 'EASY_WP_SMTP_AI_MCP_WRITE_ENABLED' );
+						break;
 				}
 
 				break;
@@ -1317,45 +1349,85 @@ class Options {
 	 */
 	public function set( $options, $once = false, $overwrite_existing = true ) {
 
+		$old_options = $this->get_all_raw();
+
 		// Merge existing settings with new values.
 		if ( ! $overwrite_existing ) {
-			$options = self::array_merge_recursive( $this->get_all_raw(), $options );
+			$options = self::array_merge_recursive( $old_options, $options );
 		}
 
 		$options = $this->process_generic_options( $options );
 		$options = $this->process_mailer_specific_options( $options );
 		$options = apply_filters( 'easy_wp_smtp_options_set', $options );
 
-		$this->save_options( $options, $once );
+		if ( ! $this->save_options( $options, $once ) ) {
+			return;
+		}
 
-		do_action( 'easy_wp_smtp_options_set_after', $options );
+		/**
+		 * After the plugin options have been written.
+		 *
+		 * @since 2.0.0
+		 * @since 2.16.0 Added the $old_options parameter.
+		 *
+		 * @param array $options     Options as they were saved.
+		 * @param array $old_options Options as they were before the write.
+		 */
+		do_action( 'easy_wp_smtp_options_set_after', $options, $old_options );
 	}
 
 	/**
 	 * Save options to DB.
 	 *
 	 * @since 2.0.0
+	 * @since 2.16.0 Returns whether the options were written.
 	 *
 	 * @param array $options Options to save.
 	 * @param bool  $once    Whether to update existing options or to add these options only once.
+	 *
+	 * @return bool False when options saved only once already existed.
 	 */
 	protected function save_options( $options, $once ) {
 
+		$is_saved = true;
+
 		// Whether to update existing options or to add these options only once if they don't exist yet.
 		if ( $once ) {
-			add_option( static::META_KEY, $options, '', 'no' ); // Do not autoload these options.
+			$is_saved = add_option( static::META_KEY, $options, '', 'no' ); // Do not autoload these options.
 		} else {
-			if ( is_multisite() && WP::use_global_plugin_settings() ) {
-				update_blog_option( get_main_site_id(), static::META_KEY, $options );
-			} else {
-				update_option( static::META_KEY, $options, 'no' );
-			}
+			$this->update_stored_options( $options );
 		}
 
 		// Now we need to re-cache values of all instances.
 		foreach ( static::$update_observers as $observer ) {
 			$observer->populate_options();
 		}
+
+		return $is_saved;
+	}
+
+	/**
+	 * Read the options record from the database.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return array
+	 */
+	protected function get_stored_options() {
+
+		return get_option( static::META_KEY, [] );
+	}
+
+	/**
+	 * Write the options record to the database.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param array $options Options to save.
+	 */
+	protected function update_stored_options( $options ) {
+
+		update_option( static::META_KEY, $options, 'no' ); // Do not autoload these options.
 	}
 
 	/**
@@ -1388,13 +1460,13 @@ class Options {
 								$options[ $group ][ $option_name ] = $mailer;
 								break;
 							case 'from_email':
-								if ( filter_var( $option_value, FILTER_VALIDATE_EMAIL ) ) {
-									$options[ $group ][ $option_name ] = sanitize_email( $option_value );
-								} else {
-									$options[ $group ][ $option_name ] = sanitize_email(
-										easy_wp_smtp()->get_processor()->get_default_email()
-									);
+								$from_email = EmailAddress::get_valid_ascii_email( $option_value );
+
+								if ( ! $from_email ) {
+									$from_email = EmailAddress::punyencode_email( easy_wp_smtp()->get_processor()->get_default_email() );
 								}
+
+								$options[ $group ][ $option_name ] = sanitize_email( $from_email );
 								break;
 							case 'return_path':
 							case 'from_name_force':
@@ -1413,6 +1485,7 @@ class Options {
 							case 'do_not_send':
 							case 'allow_smtp_insecure_ssl':
 							case 'am_notifications_hidden':
+							case 'ai_mcp_write_enabled':
 							case 'email_delivery_errors_hidden':
 							case 'top_level_menu_hidden':
 							case 'dashboard_widget_hidden':
@@ -1461,13 +1534,10 @@ class Options {
 	 */
 	protected function process_mailer_specific_options( $options ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded, Generic.Metrics.NestingLevel.MaxExceeded
 
-		if (
-			! empty( $options['mail']['mailer'] ) &&
-			isset( $options[ $options['mail']['mailer'] ] ) &&
-			in_array( $options['mail']['mailer'], self::$mailers, true )
-		) {
-
-			$mailer = $options['mail']['mailer'];
+		foreach ( self::$mailers as $mailer ) {
+			if ( ! isset( $options[ $mailer ] ) || ! is_array( $options[ $mailer ] ) ) {
+				continue;
+			}
 
 			foreach ( $options[ $mailer ] as $option_name => $option_value ) {
 				switch ( $option_name ) {
@@ -1476,6 +1546,7 @@ class Options {
 					case 'encryption': // smtp.
 					case 'region': // mailgun/amazonses/sparkpost.
 					case 'api_key': // mailgun/sendinblue/smtpcom/sendlayer/sendgrid/sparkpost/smtp2go/mailjet/elasticemail/resend.
+					case 'secret_key': // mailjet.
 					case 'domain': // mailgun/sendinblue/sendgrid/zoho.
 					case 'channel': // smtpcom.
 					case 'client_id': // outlook/amazonses/zoho.
@@ -1514,6 +1585,7 @@ class Options {
 
 					case 'quick_connect': // sendlayer.
 					case 'is_shared_domain': // sendlayer.
+					case 'one_click_setup_enabled': // gmail/outlook.
 						$options[ $mailer ][ $option_name ] = (bool) $option_value;
 						break;
 
@@ -1522,10 +1594,19 @@ class Options {
 						break;
 
 					case 'access_token': // outlook/zoho, is an array.
-					case 'user_details': // gmail/outlook/zoho, is an array.
 					case 'relay_credentials': // gmail is an array.
 						// These options don't support constants.
 						$options[ $mailer ][ $option_name ] = $option_value;
+						break;
+
+					case 'user_details': // gmail/outlook/zoho, is an array.
+						$options[ $mailer ][ $option_name ] = map_deep(
+							$option_value,
+							static function ( $value ) {
+
+								return is_string( $value ) ? sanitize_text_field( $value ) : $value;
+							}
+						);
 						break;
 				}
 			}

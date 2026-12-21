@@ -86,23 +86,15 @@ class Mailer extends MailerAbstract {
 	 */
 	public function set_from( $email, $name = '' ) {
 
-		if ( ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) {
+		if ( ! WP::is_email( $email ) ) {
 			return;
 		}
 
-		if ( ! empty( $name ) ) {
-			$this->set_body_param(
-				array(
-					'from' => $name . ' <' . $email . '>',
-				)
-			);
-		} else {
-			$this->set_body_param(
-				array(
-					'from' => $email,
-				)
-			);
-		}
+		$this->set_body_param(
+			[
+				'from' => $this->format_address( [ $email, $name ] ),
+			]
+		);
 	}
 
 	/**
@@ -131,15 +123,11 @@ class Mailer extends MailerAbstract {
 				$addr = isset( $email[0] ) ? $email[0] : false;
 				$name = isset( $email[1] ) ? $email[1] : false;
 
-				if ( ! filter_var( $addr, FILTER_VALIDATE_EMAIL ) ) {
+				if ( ! WP::is_email( $addr ) ) {
 					continue;
 				}
 
-				if ( ! empty( $name ) ) {
-					$data[] = $name . ' <' . $addr . '>';
-				} else {
-					$data[] = $addr;
-				}
+				$data[] = $this->format_address( [ $addr, $name ] );
 			}
 
 			if ( ! empty( $data ) ) {
@@ -322,15 +310,11 @@ class Mailer extends MailerAbstract {
 			$addr = isset( $emails[0] ) ? $emails[0] : false;
 			$name = isset( $emails[1] ) ? $emails[1] : false;
 
-			if ( ! filter_var( $addr, FILTER_VALIDATE_EMAIL ) ) {
+			if ( ! WP::is_email( $addr ) ) {
 				continue;
 			}
 
-			if ( ! empty( $name ) ) {
-				$data[] = $name . ' <' . $addr . '>';
-			} else {
-				$data[] = $addr;
-			}
+			$data[] = $this->format_address( [ $addr, $name ] );
 		}
 
 		if ( ! empty( $data ) ) {
@@ -364,8 +348,8 @@ class Mailer extends MailerAbstract {
 		}
 
 		if ( ! empty( $this->response['body']->id ) ) {
-			$this->phpmailer->MessageID = $this->response['body']->id;
-			$this->verify_sent_status   = true;
+			$this->phpmailer->addCustomHeader( 'X-Msg-ID', trim( $this->response['body']->id, '<>' ) );
+			$this->verify_sent_status = true;
 		}
 	}
 
@@ -429,7 +413,7 @@ class Mailer extends MailerAbstract {
 
 		$mailgun = $this->connection_options->get_group( $this->mailer );
 
-		$mg_text[] = '<strong>Api Key / Domain:</strong> ' . ( ! empty( $mailgun['api_key'] ) && ! empty( $mailgun['domain'] ) ? 'Yes' : 'No' );
+		$mg_text[] = '<strong>' . esc_html__( 'Api Key / Domain:', 'easy-wp-smtp' ) . '</strong> ' . ( ! empty( $mailgun['api_key'] ) && ! empty( $mailgun['domain'] ) ? esc_html__( 'Yes', 'easy-wp-smtp' ) : esc_html__( 'No', 'easy-wp-smtp' ) );
 
 		return implode( '<br>', $mg_text );
 	}

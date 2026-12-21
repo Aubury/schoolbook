@@ -35,17 +35,18 @@ class Options extends OptionsAbstract {
 
 		$description = sprintf(
 			wp_kses( /* translators: %1$s - URL to resend.com site. */
-				__( '<a href="%1$s" target="_blank" rel="noopener noreferrer">Resend</a> is an email delivery platform that helps developers send transactional and marketing emails efficiently and reliably. New users can send up to 3,000 emails per month without needing to provide a credit card.', 'easy-wp-smtp' ) .
+				UI::add_link_attributes( __( '<a href="%1$s" target="_blank" rel="noopener noreferrer">Resend</a> is an email delivery platform that helps developers send transactional and marketing emails efficiently and reliably. New users can send up to 3,000 emails per month without needing to provide a credit card.', 'easy-wp-smtp' ), [ '%1$s' => 'open_provider_site' ] ) .
 				'<br><br>' .
 				/* translators: %2$s - URL to easywpsmtp.com doc. */
-				__( 'To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">Resend documentation</a>.', 'easy-wp-smtp' ),
+				UI::add_link_attributes( __( 'To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">Resend documentation</a>.', 'easy-wp-smtp' ), [ '%2$s' => 'open_doc' ] ),
 				[
 					'strong' => true,
 					'br'     => true,
 					'a'      => [
-						'href'   => true,
-						'rel'    => true,
-						'target' => true,
+						'href'         => true,
+						'data-control' => true,
+						'rel'          => true,
+						'target'       => true,
 					],
 				]
 			),
@@ -88,7 +89,7 @@ class Options extends OptionsAbstract {
 		?>
 
 		<!-- API Key -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" data-sub-section="api_key"
 			class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"><?php esc_html_e( 'API Key', 'easy-wp-smtp' ); ?></label>
@@ -119,7 +120,7 @@ class Options extends OptionsAbstract {
 					<?php
 					printf( /* translators: %s - link to get an API Key. */
 						esc_html__( 'Follow this link to get the API key from Resend: %s.', 'easy-wp-smtp' ),
-						'<a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'API Keys', 'easy-wp-smtp' ) .
 						'</a>'
 					);

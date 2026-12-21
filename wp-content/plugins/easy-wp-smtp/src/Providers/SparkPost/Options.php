@@ -30,14 +30,22 @@ class Options extends OptionsAbstract {
 	public function __construct( $connection = null ) {
 
 		$description = sprintf(
-			wp_kses( /* translators: %1$s - URL to SparkPost website, %2$s - URL to easywpsmtp.com doc. */
-				__( '<p><a href="%1$s" target="_blank" rel="noopener noreferrer">SparkPost</a> is a transactional email provider, designed to provide high-speed, reliable, and secure email delivery. You can get started with the free test account that lets you send up to 500 emails per month.</p><p>To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">SparkPost documentation</a>.</p>', 'easy-wp-smtp' ),
+			wp_kses(
+				UI::add_link_attributes(
+					/* translators: %1$s - URL to SparkPost website, %2$s - URL to easywpsmtp.com doc. */
+					__( '<p><a href="%1$s" target="_blank" rel="noopener noreferrer">SparkPost</a> is a transactional email provider, designed to provide high-speed, reliable, and secure email delivery. You can get started with the free test account that lets you send up to 500 emails per month.</p><p>To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">SparkPost documentation</a>.</p>', 'easy-wp-smtp' ),
+					[
+						'%1$s' => 'open_provider_site',
+						'%2$s' => 'open_doc',
+					]
+				),
 				[
 					'p' => true,
 					'a' => [
-						'href'   => true,
-						'rel'    => true,
-						'target' => true,
+						'href'         => true,
+						'data-control' => true,
+						'rel'          => true,
+						'target'       => true,
 					],
 				]
 			),
@@ -80,7 +88,7 @@ class Options extends OptionsAbstract {
 		?>
 
 		<!-- API Key -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" data-sub-section="api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"><?php esc_html_e( 'API Key', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -113,7 +121,7 @@ class Options extends OptionsAbstract {
 
 					printf( /* translators: %s - API Key link. */
 						esc_html__( 'Follow this link to get an API Key from SparkPost: %s.', 'easy-wp-smtp' ),
-						'<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' .
 							esc_html__( 'Get API Key', 'easy-wp-smtp' ) .
 						'</a>'
 					);
@@ -123,13 +131,13 @@ class Options extends OptionsAbstract {
 		</div>
 
 		<!-- Region -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-region" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-region" data-sub-section="region" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
 			<div class="easy-wp-smtp-setting-row__label">
-				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-region"><?php esc_html_e( 'Region', 'easy-wp-smtp' ); ?></label>
+				<label id="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-region-label"><?php esc_html_e( 'Region', 'easy-wp-smtp' ); ?></label>
 			</div>
 			<div class="easy-wp-smtp-setting-row__field">
 
-				<div class="easy-wp-smtp-radio-group">
+				<div class="easy-wp-smtp-radio-group" role="radiogroup" aria-labelledby="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-region-label">
 					<label class="easy-wp-smtp-radio" for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-region-us">
 						<input type="radio" id="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-region-us"
 									 name="easy-wp-smtp[<?php echo esc_attr( $this->get_slug() ); ?>][region]" value="US"
@@ -163,12 +171,13 @@ class Options extends OptionsAbstract {
 					printf(
 						wp_kses(
 						/* translators: %s - URL to Mailgun.com page. */
-							__( '<a href="%s" rel="" target="_blank">More information</a> on SparkPost.', 'easy-wp-smtp' ),
+							UI::add_link_attributes( __( '<a href="%s" rel="" target="_blank">More information</a> on SparkPost.', 'easy-wp-smtp' ), [ '%s' => 'open_doc' ] ),
 							[
 								'a' => [
-									'href'   => [],
-									'rel'    => [],
-									'target' => [],
+									'href'         => [],
+									'data-control' => [],
+									'rel'          => [],
+									'target'       => [],
 								],
 							]
 						),

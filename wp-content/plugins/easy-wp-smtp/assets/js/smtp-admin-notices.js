@@ -63,7 +63,9 @@ var EasyWPSMTPAdminNotices = window.EasyWPSMTPAdminNotices || ( function( docume
 			var code = $btn.siblings( 'code' ).text();
 
 			if ( navigator.clipboard ) {
-				navigator.clipboard.writeText( code );
+				void navigator.clipboard.writeText( code ).then( function() {
+					wp.a11y.speak( easy_wp_smtp_admin_notices.a11y.copied );
+				} );
 			}
 
 			$btn.find( '.easy-wp-smtp-notice__icon-copy' ).hide();

@@ -10,6 +10,9 @@ if (!class_exists('MRKV_UA_SHIPPING_NOTIFICATION'))
 	 */
 	class MRKV_UA_SHIPPING_NOTIFICATION
 	{
+		private const INTER_SENDER_CACHE = 'mrkv_ua_ship_inter_sender_notice';
+		private const INTER_METHOD = 'mrkv_ua_shipping_nova-poshta_international';
+
 		/**
 		 * Constructor for plugin admin notification
 		 * */
@@ -18,6 +21,7 @@ if (!class_exists('MRKV_UA_SHIPPING_NOTIFICATION'))
 			add_action('admin_init', array($this, 'mrkv_check_api_status_once_per_day'));
 			add_action('admin_notices', array($this, 'mrkv_show_api_error_notice'));
 			add_action('admin_notices', array($this, 'mrkv_show_shipping_zone_notice'));
+			add_action('admin_notices', array($this, 'mrkv_show_inter_sender_notice'));
 			add_action('wp_ajax_mrkv_ua_ship_dismiss_zone_notice', array($this, 'mrkv_dismiss_shipping_zone_notice'));
 
 			# A plugin method may have left the zones or the carriers changed: check the zones again
@@ -25,6 +29,34 @@ if (!class_exists('MRKV_UA_SHIPPING_NOTIFICATION'))
 			add_action('woocommerce_delete_shipping_zone_method', array($this, 'mrkv_reset_shipping_zone_check'));
 			add_action('woocommerce_shipping_zone_method_status_toggled', array($this, 'mrkv_reset_shipping_zone_check'));
 			add_action('update_option_m_ua_active_plugins', array($this, 'mrkv_reset_shipping_zone_check'));
+
+			foreach ( array(
+				'woocommerce_shipping_zone_method_added',
+				'woocommerce_shipping_zone_method_deleted',
+				'woocommerce_delete_shipping_zone_method',
+				'woocommerce_shipping_zone_method_status_toggled',
+				'woocommerce_delete_shipping_zone',
+			) as $hook ) {
+				add_action( $hook, array( $this, 'mrkv_reset_inter_sender_check' ), 10, 0 );
+			}
+
+			// Instance settings have dynamic option names. Cover both admin and REST saves.
+			foreach ( array( 'added_option', 'updated_option', 'deleted_option' ) as $hook ) {
+				add_action( $hook, array( $this, 'mrkv_inter_sender_option_changed' ) );
+			}
+		}
+
+		public function mrkv_inter_sender_option_changed( $option ) {
+			if ( 'm_ua_active_plugins' === $option || 'nova-poshta_m_ua_settings' === $option
+				|| 0 === strpos( $option, 'woocommerce_' . self::INTER_METHOD . '_' ) ) {
+				$this->mrkv_reset_inter_sender_check();
+			}
+		}
+
+		public function mrkv_reset_inter_sender_check() {
+			if ( false !== get_option( self::INTER_SENDER_CACHE ) ) {
+				delete_option( self::INTER_SENDER_CACHE );
+			}
 		}
 
 		public function mrkv_reset_shipping_zone_check()
@@ -90,6 +122,56 @@ if (!class_exists('MRKV_UA_SHIPPING_NOTIFICATION'))
 					jQuery.post(ajaxurl, { action: 'mrkv_ua_ship_dismiss_zone_notice', nonce: '<?php echo esc_js(wp_create_nonce('mrkv_ua_ship_zone_notice')); ?>' });
 				});
 			</script>
+			<?php
+		}
+
+		private function mrkv_inter_method_needs_sender() {
+			$cached = get_option( self::INTER_SENDER_CACHE );
+			if ( false !== $cached ) {
+				return 'yes' === $cached;
+			}
+
+			global $wpdb;
+			$method_id = self::INTER_METHOD;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$instance_ids = $wpdb->get_col($wpdb->prepare("SELECT instance_id FROM {$wpdb->prefix}woocommerce_shipping_zone_methods WHERE is_enabled = 1 AND method_id = %s", $method_id));
+
+			$required = false;
+			foreach ( $instance_ids as $instance_id ) {
+				$method = get_option( 'woocommerce_' . $method_id . '_' . $instance_id . '_settings' );
+				if ( 'yes' === ( $method['enable_cost'] ?? '' ) && 'yes' !== ( $method['enable_fix_cost'] ?? '' ) ) {
+					$required = true;
+					break;
+				}
+			}
+
+			if ( ! $wpdb->last_error ) {
+				update_option( self::INTER_SENDER_CACHE, $required ? 'yes' : 'no', true );
+			}
+			return $required;
+		}
+
+		# Nova Post abroad gives no price without the sender's branch, and an order without a price cannot be placed
+		public function mrkv_show_inter_sender_notice()
+		{
+			$m_ua_active_plugins = get_option('m_ua_active_plugins');
+			$settings = get_option('nova-poshta_m_ua_settings');
+
+			if(!current_user_can('manage_woocommerce') || ($m_ua_active_plugins['nova-poshta']['enabled'] ?? '') != 'on' || !empty($settings['inter']['division_id']))
+			{
+				return;
+			}
+
+			if ( ! $this->mrkv_inter_method_needs_sender() ) {
+				return;
+			}
+			?>
+			<div id="mrkv-ua-ship-inter-sender-notice" class="notice notice-warning">
+				<p>
+					<?php echo esc_html__('International Nova Post shipping: the sender division is not set. Without it the shipping cost is not calculated and customers cannot place an order with this method.', 'mrkv-ua-shipping'); ?>
+					<a href="<?php echo esc_url(admin_url('admin.php?page=mrkv_ua_shipping_nova-poshta#international_settings')); ?>"><?php echo esc_html__('Set the sender division', 'mrkv-ua-shipping'); ?></a>.
+				</p>
+			</div>
 			<?php
 		}
 

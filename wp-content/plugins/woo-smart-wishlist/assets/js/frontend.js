@@ -1383,6 +1383,23 @@
         Cookies.set('woosw_key', cleanValue, attributes);
     }
 
+    function woosw_remove_key() {
+        var attributes = {
+            path: woosw_vars.cookie_path || '/',
+            sameSite: woosw_vars.cookie_samesite || 'Lax',
+        };
+
+        if (woosw_vars.cookie_secure === 'yes') {
+            attributes.secure = true;
+        }
+
+        if (woosw_vars.cookie_domain) {
+            attributes.domain = woosw_vars.cookie_domain;
+        }
+
+        Cookies.remove('woosw_key', attributes);
+    }
+
     function woosw_ensure_key() {
         if (!key || key === 'WOOSW' || !/^[A-Za-z0-9]{1,32}$/.test(key)) {
             key = woosw_get_key();
@@ -1447,6 +1464,7 @@
     }
 
     function woosw_get_data() {
+        var sent_key = key;
         var data = {
             action: 'woosw_get_data', nonce: woosw_vars.nonce,
         };
@@ -1462,6 +1480,10 @@
                         key = response.key;
                         woosw_set_key(response.key);
                     }
+                } else if (sent_key && key === sent_key && (response.key === 'WOOSW' || response.key === '#')) {
+                    // Clear stale or unverified guest cookie so the next add-to-wishlist creates a fresh owned key
+                    key = '';
+                    woosw_remove_key();
                 }
 
                 if (response.fragments) {

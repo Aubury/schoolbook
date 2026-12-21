@@ -69,6 +69,15 @@ trait MailCatcherTrait {
 	protected $latest_error = '';
 
 	/**
+	 * Holds the API mailer object used for the most recent send attempt.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @var MailerAbstract|null
+	 */
+	protected $latest_mailer = null;
+
+	/**
 	 * Last error code captured before PHPMailer clears it.
 	 *
 	 * Populated via setError() override with first-write-wins semantics.
@@ -97,6 +106,7 @@ trait MailCatcherTrait {
 	 * For others - init the correct provider and process it.
 	 *
 	 * @since 2.0.0
+	 * @since 2.16.0 Allow the Setup Wizard test email when sending is blocked.
 	 *
 	 * @throws Exception When sending via PhpMailer fails for some reason.
 	 *
@@ -122,6 +132,7 @@ trait MailCatcherTrait {
 		$this->is_setup_wizard_test_email = false;
 		$this->is_emailing_blocked        = false;
 		$this->latest_error               = '';
+		$this->latest_mailer              = null;
 		$this->failed_recipients          = [];
 
 		if ( easy_wp_smtp()->is_blocked() ) {
@@ -139,6 +150,7 @@ trait MailCatcherTrait {
 					$this->is_emailing_blocked = false;
 					$this->is_test_email       = true;
 				} elseif ( trim( $header[1] ) === 'EasyWPSMTP/Admin/SetupWizard/Test' ) {
+					$this->is_emailing_blocked        = false;
 					$this->is_setup_wizard_test_email = true;
 				}
 			}
@@ -334,7 +346,10 @@ trait MailCatcherTrait {
 			// We need this to append SMTP error to the `PHPMailer::ErrorInfo` property.
 			$this->setError( $e->getMessage() );
 
-			$error_message = 'Mailer: ' . esc_html( easy_wp_smtp()->get_providers()->get_options( $mailer_slug )->get_title() ) . "\r\n" . $this->ErrorInfo;
+			$error_message = sprintf( /* translators: %s - mailer name. */
+				esc_html__( 'Mailer: %s', 'easy-wp-smtp' ),
+				esc_html( easy_wp_smtp()->get_providers()->get_options( $mailer_slug )->get_title() )
+			) . "\r\n" . $this->ErrorInfo;
 			$error_code    = $this->get_smtp_error_code();
 			$error_key     = $this->build_error_key( '', $error_code, $this->ErrorInfo ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 
@@ -416,8 +431,10 @@ trait MailCatcherTrait {
 				$this->throw_exception( $this->ErrorInfo );
 			}
 
-			$mailer = easy_wp_smtp()->get_providers()->get_mailer( $mailer_slug, $this, $connection );
+			$mailer              = easy_wp_smtp()->get_providers()->get_mailer( $mailer_slug, $this, $connection );
+			$this->latest_mailer = $mailer;
 
+			// Not translated: the error key behind the sending error stats is built from these messages.
 			if ( ! $mailer ) {
 				$this->throw_exception( 'The selected mailer not found.' );
 			}
@@ -464,7 +481,10 @@ trait MailCatcherTrait {
 			return true;
 		} catch ( Exception $e ) {
 			// Add mailer to the beginning and save to display later.
-			$message = 'Mailer: ' . esc_html( easy_wp_smtp()->get_providers()->get_options( $mailer_slug )->get_title() ) . "\r\n";
+			$message = sprintf( /* translators: %s - mailer name. */
+				esc_html__( 'Mailer: %s', 'easy-wp-smtp' ),
+				esc_html( easy_wp_smtp()->get_providers()->get_options( $mailer_slug )->get_title() )
+			) . "\r\n";
 
 			$error_code           = ! empty( $mailer ) ? $mailer->get_response_error_code() : '';
 			$response_code        = ! empty( $mailer ) ? $mailer->get_response_code() : 0;
@@ -870,9 +890,11 @@ trait MailCatcherTrait {
 			'Body',
 			'AltBody',
 			'ReplyTo',
+			'ReplyToQueue',
 			'to',
 			'cc',
 			'bcc',
+			'RecipientsQueue',
 			'attachment',
 		];
 	}
@@ -919,10 +941,10 @@ trait MailCatcherTrait {
 				$this->clearAttachments();
 
 				foreach ( $state['attachment'] as $attachment ) {
-					[ $path, , $name ] = $attachment;
+					[ $path, , $name, $encoding, $type, , $disposition ] = $attachment;
 
 					try {
-						$this->addAttachment( $path, $name );
+						$this->addAttachment( $path, $name, $encoding, $type, $disposition );
 					} catch ( Exception $e ) {
 						continue;
 					}

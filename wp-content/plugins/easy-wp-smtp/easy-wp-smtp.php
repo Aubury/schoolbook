@@ -1,19 +1,25 @@
 <?php
 /**
  * Plugin Name: Easy WP SMTP
- * Version: 2.15.1
+ * Version: 2.16.0
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Plugin URI: https://easywpsmtp.com/
  * Author: Easy WP SMTP
  * Author URI: https://easywpsmtp.com/
  * Description: Fix your WordPress email delivery by sending them via a transactional email provider or an SMTP server.
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: easy-wp-smtp
  * Domain Path: /assets/languages
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! defined( 'EasyWPSMTP_PLUGIN_VERSION' ) ) {
-	define( 'EasyWPSMTP_PLUGIN_VERSION', '2.15.1' );
+	define( 'EasyWPSMTP_PLUGIN_VERSION', '2.16.0' );
 }
 if ( ! defined( 'EasyWPSMTP_PHP_VERSION' ) ) {
 	define( 'EasyWPSMTP_PHP_VERSION', '7.4' );
@@ -23,6 +29,14 @@ if ( ! defined( 'EasyWPSMTP_WP_VERSION' ) ) {
 }
 if ( ! defined( 'EasyWPSMTP_PLUGIN_FILE' ) ) {
 	define( 'EasyWPSMTP_PLUGIN_FILE', __FILE__ );
+}
+if ( ! defined( 'EasyWPSMTP_PLUGIN_DIR' ) ) {
+	/**
+	 * Plugin directory path, with a trailing slash.
+	 *
+	 * @since 2.16.0
+	 */
+	define( 'EasyWPSMTP_PLUGIN_DIR', plugin_dir_path( EasyWPSMTP_PLUGIN_FILE ) ); // phpcs:ignore Generic.NamingConventions.UpperCaseConstantName.ConstantNotUpperCase
 }
 
 /**
@@ -130,7 +144,7 @@ if ( function_exists( 'easy_wp_smtp' ) || class_exists( 'EasyWPSMTP' ) ) {
 			);
 
 			if ( isset( $_GET['activate'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				unset( $_GET['activate'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				unset( $_GET['activate'] );
 			}
 
 			unset( $easy_wp_smtp_lite_just_activated, $easy_wp_smtp_lite_just_deactivated );
@@ -203,8 +217,8 @@ if ( ! function_exists( 'easy_wp_smtp_insecure_php_version_notice' ) ) {
 		<?php
 
 		// In case this is on plugin activation.
-		if ( isset( $_GET['activate'] ) ) { //phpcs:ignore
-			unset( $_GET['activate'] ); //phpcs:ignore
+		if ( isset( $_GET['activate'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			unset( $_GET['activate'] );
 		}
 	}
 }
@@ -246,8 +260,8 @@ if ( ! function_exists( 'easy_wp_smtp_unsupported_wp_version_notice' ) ) {
 		<?php
 
 		// In case this is on plugin activation.
-		if ( isset( $_GET['activate'] ) ) { //phpcs:ignore
-			unset( $_GET['activate'] ); //phpcs:ignore
+		if ( isset( $_GET['activate'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			unset( $_GET['activate'] );
 		}
 	}
 }
@@ -275,6 +289,8 @@ if ( version_compare( get_bloginfo( 'version' ), EasyWPSMTP_WP_VERSION, '<' ) ) 
 	return;
 }
 
+use EasyWPSMTP\Helpers\Templates;
+
 require_once __DIR__ . '/polyfills.php';
 
 /**
@@ -300,6 +316,20 @@ spl_autoload_register( function ( $class ) {
 
 	// Get the relative class name.
 	$relative_class = substr( $class, strlen( $plugin_space ) + 1 );
+
+	// A map, not a derivation rule: the namespace doesn't encode the vendor/package directory.
+	$vendor_dirs = [
+		'Vendor\ProductApi\\' => 'vendor_prefixed/awesomemotive/wpforms-product-api-client/src/',
+	];
+
+	foreach ( $vendor_dirs as $vendor_namespace => $vendor_dir ) {
+		if ( strpos( $relative_class, $vendor_namespace ) === 0 ) {
+			$base_dir       = plugin_dir_path( __DIR__ ) . '/' . $plugin_dir . '/' . $vendor_dir;
+			$relative_class = substr( $relative_class, strlen( $vendor_namespace ) );
+
+			break;
+		}
+	}
 
 	// Prepare a path to a file.
 	$file = wp_normalize_path( $base_dir . $relative_class . '.php' );
@@ -336,6 +366,24 @@ if ( ! function_exists( 'easy_wp_smtp' ) ) {
 		}
 
 		return $core;
+	}
+}
+
+if ( ! function_exists( 'easy_wp_smtp_render' ) ) {
+	/**
+	 * Render a plugin template: the template prints its own escaped markup.
+	 *
+	 * Use EasyWPSMTP\Helpers\Templates::get_html() for the markup as a string.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param string $template Path relative to the templates directory, without extension.
+	 * @param array  $args     Variables the template consumes.
+	 * @param bool   $extract  Expose each key of $args as its own variable.
+	 */
+	function easy_wp_smtp_render( $template, $args = [], $extract = false ) {
+
+		Templates::display( $template, $args, $extract );
 	}
 }
 

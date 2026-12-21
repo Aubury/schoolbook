@@ -103,6 +103,11 @@ class SiteHealth {
 			'test'  => [ $this, 'db_tables_test' ],
 		];
 
+		$tests['direct']['easy_wp_smtp_uploads_writable'] = [
+			'label' => esc_html__( 'Is Easy WP SMTP uploads directory writable?', 'easy-wp-smtp' ),
+			'test'  => [ $this, 'uploads_writable_test' ],
+		];
+
 		$tests['async']['easy_wp_smtp_email_domain_check'] = [
 			'label' => esc_html__( 'Is email domain configured properly?', 'easy-wp-smtp' ),
 			'test'  => 'email_domain_check_test',
@@ -157,7 +162,7 @@ class SiteHealth {
 
 			$debug_info[ self::DEBUG_INFO_SLUG ]['fields']['lite_install_date'] = [
 				'label' => esc_html__( 'Lite install date', 'easy-wp-smtp' ),
-				'value' => date_i18n( esc_html__( 'M j, Y @ g:ia' ), $date ),
+				'value' => date_i18n( /* translators: Date and time format, see https://www.php.net/manual/datetime.format.php. */ esc_html__( 'M j, Y @ g:ia', 'easy-wp-smtp' ), $date ),
 			];
 		}
 
@@ -311,6 +316,58 @@ class SiteHealth {
 	}
 
 	/**
+	 * Perform the test for checking if the plugin uploads directory and its subdirectories are writable.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return array
+	 */
+	public function uploads_writable_test() {
+
+		$result = [
+			'label'       => esc_html__( 'Easy WP SMTP uploads directory is writable', 'easy-wp-smtp' ),
+			'status'      => 'good',
+			'badge'       => [
+				'label' => $this->get_label(),
+				'color' => self::BADGE_COLOR,
+			],
+			'description' => sprintf(
+				'<p>%s</p>',
+				esc_html__( 'Easy WP SMTP stores some files, such as email attachments, in its uploads directory, and it looks like the server can write to it.', 'easy-wp-smtp' )
+			),
+			'actions'     => '',
+			'test'        => 'easy_wp_smtp_uploads_writable',
+		];
+
+		$dir_status = Uploads::upload_dir();
+
+		if ( ! is_wp_error( $dir_status ) ) {
+			$subdirs = glob( trailingslashit( $dir_status['path'] ) . '*', GLOB_ONLYDIR );
+
+			foreach ( is_array( $subdirs ) ? $subdirs : [] as $subdir ) {
+				$dir_status = Uploads::upload_dir( basename( $subdir ) );
+
+				if ( is_wp_error( $dir_status ) ) {
+					break;
+				}
+			}
+		}
+
+		if ( is_wp_error( $dir_status ) ) {
+			$result['label']          = esc_html__( 'Easy WP SMTP uploads directory is not writable', 'easy-wp-smtp' );
+			$result['status']         = 'recommended';
+			$result['badge']['color'] = 'orange';
+			$result['description']    = sprintf(
+				'<p>%s</p><p>%s</p>',
+				esc_html( $dir_status->get_error_message() ),
+				esc_html__( 'Features that store files in this directory, such as email attachments, won\'t work until the server can write to it.', 'easy-wp-smtp' )
+			);
+		}
+
+		return $result;
+	}
+
+	/**
 	 * Perform the test (async) for checking if email domain configured properly.
 	 *
 	 * @since 2.1.0
@@ -335,23 +392,18 @@ class SiteHealth {
 		);
 
 		$result = [
-			'label'       => esc_html__( 'Email domain is configured correctly', 'easy-wp-smtp' ),
-			'status'      => 'good',
-			'badge'       => [
+			'label'   => esc_html__( 'Email domain is configured correctly', 'easy-wp-smtp' ),
+			'status'  => 'good',
+			'badge'   => [
 				'label' => $this->get_label(),
 				'color' => self::BADGE_COLOR,
 			],
-			'description' => sprintf(
-				'<p>%1$s</p><p>%2$s</p>',
-				$email_domain_text,
-				esc_html__( 'All checks for your email domain were successful. It looks like everything is configured correctly.', 'easy-wp-smtp' )
-			),
-			'actions'     => sprintf(
+			'actions' => sprintf(
 				'<p><a href="%1$s">%2$s</a></p>',
 				esc_url( add_query_arg( 'tab', 'test', easy_wp_smtp()->get_admin()->get_admin_page_url( Area::SLUG . '-tools' ) ) ),
 				esc_html__( 'Send a Test Email', 'easy-wp-smtp' )
 			),
-			'test'        => 'easy_wp_smtp_email_domain_check',
+			'test'    => 'easy_wp_smtp_email_domain_check',
 		];
 
 		// Add the optional sending domain parameter.
@@ -359,15 +411,45 @@ class SiteHealth {
 			$domain = $options->get( $mailer, 'domain' );
 		}
 
-		$domain_checker = new DomainChecker( $mailer, $email, $domain );
+		// The check contacts an external service, so Site Health shows the last one the user ran instead of running it.
+		$check = DomainCheckState::get( 'primary' );
 
-		if ( ! $domain_checker->no_issues() ) {
+		if (
+			empty( $check['results'] ) ||
+			$check['mailer'] !== $mailer ||
+			strtolower( (string) $check['from_email'] ) !== strtolower( (string) $email ) ||
+			(string) $check['sending_domain'] !== (string) $domain
+		) {
+			$result['label']       = esc_html__( 'Send a test email to check your email domain', 'easy-wp-smtp' );
+			$result['status']      = 'recommended';
+			$result['description'] = sprintf(
+				'<p>%1$s</p><p>%2$s</p>',
+				$email_domain_text,
+				esc_html__( 'Your email domain is checked when you send a test email. No check has run yet for the current mailer and From email.', 'easy-wp-smtp' )
+			);
+
+			wp_send_json_success( $result );
+		}
+
+		$email_domain_text .= '<br>' . sprintf(
+			/* translators: %s - date and time of the last domain check. */
+			esc_html__( 'Last checked: %s', 'easy-wp-smtp' ),
+			esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $check['checked_at'] ) )
+		);
+
+		$result['description'] = sprintf(
+			'<p>%1$s</p><p>%2$s</p>',
+			$email_domain_text,
+			esc_html__( 'All checks for your email domain were successful. It looks like everything is configured correctly.', 'easy-wp-smtp' )
+		);
+
+		if ( $check['state'] === DomainCheckState::ISSUES ) {
 			$result['label']       = esc_html__( 'Email domain issues detected', 'easy-wp-smtp' );
 			$result['status']      = 'recommended';
 			$result['description'] = sprintf(
 				'<p>%1$s</p> %2$s',
 				$email_domain_text,
-				$domain_checker->get_results_html()
+				DomainChecker::render_results( $check['results'], $mailer )
 			);
 			$result['actions']     = sprintf(
 				'<p><a href="%1$s">%2$s</a></p>',

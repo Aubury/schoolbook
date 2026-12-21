@@ -2,7 +2,9 @@
 
 namespace EasyWPSMTP\Admin;
 
+use EasyWPSMTP\Admin\Dashboard\Dashboard;
 use EasyWPSMTP\Admin\Recommendations\RecommendedPlugins;
+use EasyWPSMTP\Connect;
 use EasyWPSMTP\Options;
 use EasyWPSMTP\WP;
 
@@ -50,13 +52,22 @@ class Area {
 	private $recommended_plugins;
 
 	/**
+	 * Dashboard page orchestrator.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @var Dashboard|null
+	 */
+	private $dashboard;
+
+	/**
 	 * List of official registered pages.
 	 *
 	 * @since 2.0.0
 	 *
 	 * @var array
 	 */
-	public static $pages_registered = [ 'general', 'logs', 'tools', 'reports' ];
+	public static $pages_registered = [ 'general', 'logs', 'tools', 'reports', 'setup-checklist', 'dashboard' ];
 
 	/**
 	 * Area constructor.
@@ -115,6 +126,8 @@ class Area {
 		// Outputs the plugin promotional admin footer.
 		add_action( 'in_admin_footer', [ $this, 'display_admin_footer' ] );
 
+		add_action( 'admin_footer', [ $this, 'display_upgrade_modal' ] );
+
 		// Outputs the plugin version in the admin footer.
 		add_filter( 'update_footer', [ $this, 'display_update_footer' ], PHP_INT_MAX );
 
@@ -143,6 +156,8 @@ class Area {
 		$this->recommended_plugins->hooks();
 
 		( new WooCommerceActiveLayerEducation() )->hooks();
+
+		$this->get_dashboard()->hooks();
 
 		// Enable "Compact Mode" menu view.
 		if ( $this->is_top_level_menu_hidden() ) {
@@ -192,6 +207,29 @@ class Area {
 				}
 			} );
 		}
+	}
+
+	/**
+	 * Get the Dashboard page orchestrator, built on first call.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return Dashboard
+	 */
+	public function get_dashboard() {
+
+		if ( $this->dashboard === null ) {
+			/**
+			 * Filter the Dashboard orchestrator instance.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param Dashboard $dashboard Dashboard orchestrator instance.
+			 */
+			$this->dashboard = apply_filters( 'easy_wp_smtp_admin_area_get_dashboard', new Dashboard() ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
+		}
+
+		return $this->dashboard;
 	}
 
 	/**
@@ -297,6 +335,8 @@ class Area {
 				self::SLUG,
 				[ $this, 'display' ]
 			);
+
+			$this->get_dashboard()->add_submenu_item( $access_capability );
 		} else {
 			$this->hook = add_menu_page(
 				esc_html__( 'Easy WP SMTP', 'easy-wp-smtp' ),
@@ -307,6 +347,8 @@ class Area {
 				'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMTMiIHZpZXdCb3g9IjAgMCAyMCAxMyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTUuODgyMTEgMTEuMzI4NkM2LjAxMzM2IDExLjI1ODggNi4xNjAxMiAxMS4yMjIyIDYuMzA5MjIgMTEuMjIyMkwxMy42OTA4IDExLjIyMjJDMTMuODM5OSAxMS4yMjIyIDEzLjk4NjYgMTEuMjU4OCAxNC4xMTc5IDExLjMyODZDMTQuOTQxMiAxMS43NjY2IDE0LjYyNiAxMyAxMy42OTA4IDEzTDYuMzA5MjEgMTNDNS4zNzQwMSAxMyA1LjA1ODgzIDExLjc2NjYgNS44ODIxMSAxMS4zMjg2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTMuMTMzNTQgOC4yMTc0OUMzLjI2MjYzIDguMTQ3NjcgMy40MDY5OCA4LjExMTExIDMuNTUzNjIgOC4xMTExMUwxNi40NDY0IDguMTExMTFDMTYuNTkzIDguMTExMTEgMTYuNzM3NCA4LjE0NzY3IDE2Ljg2NjUgOC4yMTc0OUMxNy42NzYyIDguNjU1NSAxNy4zNjYyIDkuODg4ODkgMTYuNDQ2NCA5Ljg4ODg5TDMuNTUzNjIgOS44ODg4OUMyLjYzMzc5IDkuODg4ODkgMi4zMjM4IDguNjU1NSAzLjEzMzU0IDguMjE3NDlaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMi4yNjMzNCAwLjUzNjY5M0MyLjEyMTQyIDAuNjY4NzY5IDEuOTk5MDIgMC44MjQwMzMgMS45MDIzNSAwLjk5ODgyM0wwLjIzNTM4MiA0LjAxMjg3Qy0wLjQ1MTQ3OCA1LjI1NDc4IDAuNDQ3MTA2IDYuNzc3NzggMS44NjY3MSA2Ljc3Nzc4TDE4LjEzMzMgNi43Nzc3OEMxOS41NTI5IDYuNzc3NzggMjAuNDUxNSA1LjI1NDc4IDE5Ljc2NDYgNC4wMTI4N0wxOC4wOTc2IDAuOTk4ODIyQzE3Ljk5MjMgMC44MDgzNTQgMTcuODU2NCAwLjY0MTA3MiAxNy42OTggMC41MDE3MTRDMTYuMDk1OSAxLjUwNTg5IDEyLjA5MTQgMy44NzM3NyA5Ljk1MjcyIDMuODczNzdDNy44Mzg0OSAzLjg3Mzc3IDMuOTAwODcgMS41NTk3MyAyLjI2MzM0IDAuNTM2NjkzWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTIuOTYwNjMgMC4xMjcyMzNDNC43MjU2NiAxLjE5ODU5IDguMDk5MzEgMy4wODY3NyA5Ljk1MjcyIDMuMDg2NzdDMTEuODE3MiAzLjA4Njc3IDE1LjIyMDIgMS4xNzU5MiAxNi45NzYzIDAuMTA4MDlDMTYuODEyNyAwLjA2MTU0MjMgMTYuNjQxMyAwLjAzNzAzOSAxNi40NjYzIDAuMDM3MDM5TDMuNTMzNjggMC4wMzcwMzc4QzMuMzM2MTIgMC4wMzcwMzc5IDMuMTQzMSAwLjA2ODI4MjcgMi45NjA2MyAwLjEyNzIzM1oiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=',
 				$this->get_menu_item_position()
 			);
+
+			$this->get_dashboard()->add_submenu_item( $access_capability );
 
 			add_submenu_page(
 				self::SLUG,
@@ -354,14 +396,19 @@ class Area {
 		$this->recommended_plugins->add_submenu_item( $access_capability );
 
 		if ( ! easy_wp_smtp()->is_pro() ) {
-			add_submenu_page(
+			$upgrade_hook = add_submenu_page(
 				self::SLUG,
 				esc_html__( 'Upgrade to Pro', 'easy-wp-smtp' ),
 				esc_html__( 'Upgrade to Pro', 'easy-wp-smtp' ),
 				$access_capability,
-				// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
-				esc_url( easy_wp_smtp()->get_upgrade_link( [ 'medium' => 'admin-menu', 'content' => 'Upgrade to Pro' ] ) )
+				self::SLUG . '-upgrade',
+				'__return_null'
 			);
+
+			// The page hook starts with the translated menu title, so use the one WP returns.
+			if ( $upgrade_hook ) {
+				add_action( 'load-' . $upgrade_hook, [ $this, 'redirect_upgrade_pro_menu' ] );
+			}
 		}
 	}
 
@@ -404,6 +451,9 @@ class Area {
 			function ( $classes ) {
 				$classes .= ' easy-wp-smtp-admin-page-body';
 
+				// Every design system utility is compiled under this class.
+				$classes .= ' easy-wp-smtp-scope';
+
 				if ( easy_wp_smtp()->is_pro() ) {
 					$classes .= ' easy-wp-smtp-pro';
 				} else {
@@ -444,12 +494,17 @@ class Area {
 		wp_enqueue_script(
 			'easy-wp-smtp-admin',
 			easy_wp_smtp()->assets_url . '/js/smtp-admin' . WP::asset_min() . '.js',
-			[ 'jquery', 'underscore' ],
+			[ 'jquery', 'underscore', 'wp-a11y' ],
 			EasyWPSMTP_PLUGIN_VERSION,
 			false
 		);
 
 		$script_data = [
+			// Plain text for wp.a11y.speak(), which writes textContent: HTML entities would be read aloud.
+			'a11y'                    => [
+				'url_copied'        => __( 'The URL has been copied to your clipboard.', 'easy-wp-smtp' ),
+				'error_code_copied' => __( 'The error code has been copied to your clipboard.', 'easy-wp-smtp' ),
+			],
 			'text_provider_remove'    => esc_html__( 'Are you sure you want to reset the current provider connection? You will need to immediately create a new one to be able to send emails.', 'easy-wp-smtp' ),
 			'text_settings_not_saved' => esc_html__( 'Changes that you made to the settings are not saved!', 'easy-wp-smtp' ),
 			'default_mailer_notice'   => [
@@ -464,32 +519,23 @@ class Area {
 			],
 			'plugin_url'              => easy_wp_smtp()->plugin_url,
 			'education'               => [
-				'upgrade_icon_lock' => '<svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="lock" class="svg-inline--fa fa-lock fa-w-14" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M400 224h-24v-72C376 68.2 307.8 0 224 0S72 68.2 72 152v72H48c-26.5 0-48 21.5-48 48v192c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V272c0-26.5-21.5-48-48-48zm-104 0H152v-72c0-39.7 32.3-72 72-72s72 32.3 72 72v72z"></path></svg>',
-				'upgrade_title'     => esc_html__( '%name% is a PRO Feature', 'easy-wp-smtp' ),
-				'upgrade_content'   => esc_html__( 'Sorry, but the %name% mailer isn’t available in the lite version. Please upgrade to PRO to unlock this mailer and much more.', 'easy-wp-smtp' ),
-				'upgrade_button'    => esc_html__( 'Upgrade to Pro', 'easy-wp-smtp' ),
-				'upgrade_url'       => add_query_arg( 'discount', 'SMTPLITEUPGRADE', easy_wp_smtp()->get_upgrade_link( '' ) ),
-				'upgrade_bonus'     => '<div class="easy-wp-smtp-upgrade-bonus-badge"><span>' .
-											sprintf(
-												wp_kses( /* Translators: %s - discount value 50%. */
-													__( '<strong>%s OFF</strong> for Easy WP SMTP users, applied at checkout.', 'easy-wp-smtp' ),
-													[
-														'strong' => [],
-													]
-												),
-												'50%'
-											)
-											. '</span></div>',
-				'upgrade_doc'       => sprintf(
-					'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
-					// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
-					esc_url( easy_wp_smtp()->get_utm_url( 'https://easywpsmtp.com/docs/how-to-upgrade-easy-wp-smtp-to-pro-version/', [ 'medium' => 'plugin-settings', 'content' => 'Pro Mailer Popup - Already purchased' ] ) ),
-					esc_html__( 'Already purchased?', 'easy-wp-smtp' )
-				),
-				'rate_limit'        => [
+				'upgrade_title'   => esc_html__( '%name% is a Pro Feature', 'easy-wp-smtp' ),
+				'upgrade_content' => esc_html__( 'Upgrade to Easy WP SMTP Pro to unlock %name% and everything you need to keep your WordPress emails sending smoothly.', 'easy-wp-smtp' ),
+				'upgrade_url'     => add_query_arg( 'discount', 'SMTPLITEUPGRADE', easy_wp_smtp()->get_upgrade_link( '' ) ),
+				'rate_limit'      => [
 					'upgrade_title'   => esc_html__( 'Email Rate Limiting is a Pro Feature', 'easy-wp-smtp' ),
 					'upgrade_content' => esc_html__( 'We\'re sorry, Email Rate Limiting is not available on your plan. Please upgrade to the Pro plan to unlock all these awesome features.', 'easy-wp-smtp' ),
 				],
+			],
+			'connecting'              => esc_html__( 'Connecting...', 'easy-wp-smtp' ),
+			'server_error'            => esc_html__( 'A server error occurred. Please try again.', 'easy-wp-smtp' ),
+			'generic_error'           => esc_html__( 'An error occurred. Please try again.', 'easy-wp-smtp' ),
+			'upgrade_success_modal'   => [
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The is_pro() check is what this gates on.
+				'is_upgraded' => ! empty( $_GET[ Connect::UPGRADED_QUERY_ARG ] ) && easy_wp_smtp()->is_pro(),
+				'title'       => esc_html__( 'Welcome to Easy WP SMTP Pro!', 'easy-wp-smtp' ),
+				'content'     => esc_html__( 'Easy WP SMTP Pro has been successfully installed and activated. Feel free to close this window and start exploring your new Pro features.', 'easy-wp-smtp' ),
+				'button'      => esc_html__( 'Done', 'easy-wp-smtp' ),
 			],
 			'all_mailers_supports'    => easy_wp_smtp()->get_providers()->get_supports_all(),
 			'nonce'                   => wp_create_nonce( 'easy-wp-smtp-admin' ),
@@ -500,17 +546,15 @@ class Area {
 			'yes_text'                => esc_html__( 'Yes', 'easy-wp-smtp' ),
 			'cancel_text'             => esc_html__( 'Cancel', 'easy-wp-smtp' ),
 			'ok_text'                 => esc_html__( 'OK', 'easy-wp-smtp' ),
+			'copy_text'               => esc_attr__( 'Copy', 'easy-wp-smtp' ),
 			'error_occurred'          => esc_html__( 'An error occurred!', 'easy-wp-smtp' ),
 			'lang_code'               => sanitize_key( WP::get_language_code() ),
 			'clear_debug_log'         => esc_html__( 'Are you sure want to clear log?', 'easy-wp-smtp' ),
 			'debug_log_cleared'       => esc_html__( 'Log cleared.', 'easy-wp-smtp' ),
 			'sendlayer'               => [
-				'connect_nonce'   => wp_create_nonce( 'easy-wp-smtp-sendlayer-connect' ),
-				'return_url'      => $this->get_admin_page_url(),
-				'error_title'     => esc_html__( 'Error', 'easy-wp-smtp' ),
-				'error_text'      => esc_html__( 'An error occurred. Please try again.', 'easy-wp-smtp' ),
-				'server_error'    => esc_html__( 'A server error occurred. Please try again.', 'easy-wp-smtp' ),
-				'connecting_text' => esc_html__( 'Connecting...', 'easy-wp-smtp' ),
+				'connect_nonce' => wp_create_nonce( 'easy-wp-smtp-sendlayer-connect' ),
+				'return_url'    => $this->get_admin_page_url(),
+				'error_title'   => esc_html__( 'Error', 'easy-wp-smtp' ),
 			],
 			'plugin_install'          => [
 				'processing'         => esc_html__( 'Processing...', 'easy-wp-smtp' ),
@@ -519,11 +563,15 @@ class Area {
 				/* translators: %s - plugin name (e.g. WPConsent). */
 				'activate_with_name' => esc_html__( 'Activate %s', 'easy-wp-smtp' ),
 				'setup_now'          => esc_html__( 'Setup Now', 'easy-wp-smtp' ),
-				'error'              => esc_html__( 'Could not install a plugin. Please download from WordPress.org and install manually.', 'easy-wp-smtp' ),
+				'error'              => esc_html__( 'Could not install the plugin. Please download it from WordPress.org and install it manually.', 'easy-wp-smtp' ),
+				'error_activate'     => esc_html__( 'Could not activate the plugin. Please activate it from the Plugins page.', 'easy-wp-smtp' ),
 				'error_title'        => esc_html__( 'Error', 'easy-wp-smtp' ),
+				'manual_link'        => esc_html__( 'Install it manually from WordPress.org', 'easy-wp-smtp' ),
+				'manual_btn'         => esc_html__( 'Download', 'easy-wp-smtp' ),
 				'btn_ok'             => esc_html__( 'OK', 'easy-wp-smtp' ),
 			],
 			'dismiss_error'           => esc_html__( 'Could not dismiss the notice. Please try again.', 'easy-wp-smtp' ),
+			'ai_mcp_write_save_error' => esc_html__( 'Could not save the setting. Please try again.', 'easy-wp-smtp' ),
 			'hide_delivery_errors'    => [
 				'title'         => esc_html__( 'Are you sure?', 'easy-wp-smtp' ),
 				'content'       => wp_kses(
@@ -594,6 +642,18 @@ class Area {
 		 * @param string $hook Current hook.
 		 */
 		do_action( 'easy_wp_smtp_admin_area_enqueue_assets', $hook );
+
+		/*
+		 * Tailwind utilities and the design system reset, enqueued last so they load after
+		 * everything above and anything hooked on the action: the cascade layers give them
+		 * `!important` strength, and source order settles ties within the same layer.
+		 */
+		wp_enqueue_style(
+			'easy-wp-smtp-admin-tailwind',
+			easy_wp_smtp()->assets_url . '/css/admin-tailwind.min.css',
+			[ 'easy-wp-smtp-admin' ],
+			EasyWPSMTP_PLUGIN_VERSION
+		);
 	}
 
 	/**
@@ -934,7 +994,7 @@ class Area {
 	 * Tabs registered under the Tools parent page.
 	 *
 	 * The AI MCP tab registers only on WP 6.9+, where the Abilities API exists
-	 * and the plugin's read-only abilities are available for AI clients to use.
+	 * and the plugin's abilities are available for AI clients to use.
 	 *
 	 * @since 2.15.0
 	 *
@@ -947,6 +1007,7 @@ class Area {
 			'export'           => Pages\ExportTab::class,
 			'action-scheduler' => Pages\ActionSchedulerTab::class,
 			'debug-events'     => Pages\DebugEventsTab::class,
+			'email-detective'  => Pages\EmailDetectiveTab::class,
 		];
 
 		if ( function_exists( 'wp_register_ability' ) ) {
@@ -1191,6 +1252,10 @@ class Area {
 				$this->recommended_plugins->ajax_plugin_activate();
 				break;
 
+			case 'ai_mcp_write_toggle':
+				Pages\AiMcpTab::ajax_save_write_enabled();
+				break;
+
 			default:
 				// Allow custom tasks data processing being added here.
 				$data = apply_filters( 'easy_wp_smtp_admin_process_ajax_' . $task . '_data', $data );
@@ -1409,6 +1474,124 @@ class Area {
 	}
 
 	/**
+	 * Render the upgrade modal card into the admin footer.
+	 *
+	 * @since 2.16.0
+	 */
+	public function display_upgrade_modal() {
+
+		if (
+			easy_wp_smtp()->is_pro() ||
+			! current_user_can( 'install_plugins' ) ||
+			! $this->is_admin_page()
+		) {
+			return;
+		}
+
+		$link_allowed_html = [
+			'a' => [
+				'class'  => [],
+				'href'   => [],
+				'target' => [],
+				'rel'    => [],
+			],
+		];
+
+		// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$need_help_url = easy_wp_smtp()->get_utm_url( 'https://easywpsmtp.com/docs/how-to-upgrade-easy-wp-smtp-to-pro-version/', [ 'medium' => 'plugin-settings', 'content' => 'Upgrade Modal - Need Help' ] );
+
+		$purchase_here_url = easy_wp_smtp()->get_upgrade_link( [ 'content' => 'Upgrade Modal - Purchase Here' ] );
+
+		// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$account_url = easy_wp_smtp()->get_utm_url( 'https://easywpsmtp.com/account/', [ 'medium' => 'plugin-settings', 'content' => 'Upgrade Modal - Account Dashboard' ] );
+		?>
+		<div class="esmtp-upgrade-modal-source">
+			<div class="esmtp-upgrade-modal esmtp-license-key-card">
+
+				<!-- The header glyph sits outside the screens; both screens show it. -->
+				<i data-icon="fa6-solid--lock" aria-hidden="true" class="esmtp-license-key-card__icon esmtp:icon-[fa6-solid--lock]"></i>
+
+				<!-- Upsell screen. The heading and body are filled from the localized copy on open,
+				since which feature is being upsold is only known then. -->
+				<div data-screen="default" class="esmtp-license-key-card__screen">
+					<p class="esmtp-license-key-card__title"></p>
+					<p class="esmtp-license-key-card__body"></p>
+					<button type="button" class="js-easy-wp-smtp-upgrade-modal-upgrade easy-wp-smtp-btn easy-wp-smtp-btn--green easy-wp-smtp-btn--lg">
+						<?php esc_html_e( 'Upgrade to Pro', 'easy-wp-smtp' ); ?>
+					</button>
+					<div class="esmtp-upgrade-modal__bonus">
+						<span class="esmtp-upgrade-modal__bonus-check">
+							<i data-icon="fa6-solid--circle-check" aria-hidden="true" class="esmtp-upgrade-modal__bonus-check-glyph esmtp:icon-[fa6-solid--circle-check]"></i>
+						</span>
+						<p class="esmtp-upgrade-modal__bonus-text">
+							<strong class="esmtp-upgrade-modal__bonus-lead"><?php esc_html_e( 'Bonus:', 'easy-wp-smtp' ); ?></strong>
+							<?php esc_html_e( 'Easy WP SMTP users get', 'easy-wp-smtp' ); ?>
+							<span class="esmtp-upgrade-modal__bonus-highlight"><?php esc_html_e( '50% off', 'easy-wp-smtp' ); ?></span>
+							<?php esc_html_e( 'regular price, automatically applied at checkout.', 'easy-wp-smtp' ); ?>
+						</p>
+						<button type="button" class="js-easy-wp-smtp-upgrade-modal-already-purchased esmtp-upgrade-modal__alt-action">
+							<?php esc_html_e( 'Already purchased?', 'easy-wp-smtp' ); ?>
+						</button>
+					</div>
+				</div>
+
+				<!-- License screen. The error region is empty until a key is rejected. -->
+				<div data-screen="already-purchased" class="esmtp-license-key-card__screen" hidden>
+					<p class="esmtp-license-key-card__title">
+						<?php esc_html_e( 'Enter your License Key', 'easy-wp-smtp' ); ?>
+					</p>
+					<p class="esmtp-license-key-card__body">
+						<?php
+						printf(
+							wp_kses(
+								/* translators: %s - URL to the upgrade documentation. */
+								__( 'Paste your license key below to verify your purchase and upgrade to Easy WP SMTP Pro. <a class="esmtp-license-key-card__link" href="%s" target="_blank" rel="noopener noreferrer">Need Help?</a>', 'easy-wp-smtp' ),
+								$link_allowed_html
+							),
+							esc_url( $need_help_url )
+						);
+						?>
+					</p>
+					<div class="esmtp-license-key-card__form">
+						<div class="esmtp-license-key-card__field">
+							<input type="password" placeholder="<?php esc_attr_e( 'Paste your license key here', 'easy-wp-smtp' ); ?>" aria-label="<?php esc_attr_e( 'License key', 'easy-wp-smtp' ); ?>" class="js-easy-wp-smtp-upgrade-modal-license" />
+						</div>
+						<button type="button" class="js-easy-wp-smtp-upgrade-modal-connect easy-wp-smtp-btn easy-wp-smtp-btn--green easy-wp-smtp-btn--lg">
+							<?php esc_html_e( 'Upgrade', 'easy-wp-smtp' ); ?>
+						</button>
+					</div>
+					<div role="alert" class="js-easy-wp-smtp-upgrade-modal-error esmtp-license-key-card__error"></div>
+					<p class="esmtp-license-key-card__desc">
+						<?php
+						printf(
+							wp_kses(
+								/* translators: %s - URL to the Easy WP SMTP account dashboard. */
+								__( 'Your license key can be found in your <a class="esmtp-license-key-card__link" href="%s" target="_blank" rel="noopener noreferrer">Easy WP SMTP Account Dashboard</a>.', 'easy-wp-smtp' ),
+								$link_allowed_html
+							),
+							esc_url( $account_url )
+						);
+						?>
+					</p>
+					<p class="esmtp-license-key-card__footer">
+						<?php
+						printf(
+							wp_kses(
+								/* translators: %s - URL to purchase a license. */
+								__( 'Don\'t have a license key yet? <a class="js-easy-wp-smtp-upgrade-modal-purchase esmtp-license-key-card__link" href="%s" target="_blank" rel="noopener noreferrer">Purchase Here!</a>', 'easy-wp-smtp' ),
+								$link_allowed_html
+							),
+							esc_url( $purchase_here_url )
+						);
+						?>
+					</p>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Display the promotional footer in our plugin pages.
 	 *
 	 * @since 2.4.0
@@ -1423,7 +1606,7 @@ class Area {
 		$title = esc_html__( 'Made with ♥ by the Easy WP SMTP team', 'easy-wp-smtp' );
 		$links = [
 			[
-				'url'    => easy_wp_smtp()->is_pro() ?
+				'url'     => easy_wp_smtp()->is_pro() ?
 					easy_wp_smtp()->get_utm_url(
 						'https://easywpsmtp.com/account/support/',
 						[
@@ -1431,49 +1614,43 @@ class Area {
 							'content' => 'Contact Support',
 						]
 					) : 'https://wordpress.org/support/plugin/easy-wp-smtp/',
-				'text'   => esc_html__( 'Support', 'easy-wp-smtp' ),
-				'target' => '_blank',
+				'text'    => esc_html__( 'Support', 'easy-wp-smtp' ),
+				'target'  => '_blank',
+				'control' => 'contact_support',
 			],
 			[
-				'url'    => easy_wp_smtp()->get_utm_url(
+				'url'     => easy_wp_smtp()->get_utm_url(
 					'https://easywpsmtp.com/docs/',
 					[
 						'medium'  => 'Plugin Footer',
 						'content' => 'Plugin Documentation',
 					]
 				),
-				'text'   => esc_html__( 'Docs', 'easy-wp-smtp' ),
-				'target' => '_blank',
+				'text'    => esc_html__( 'Docs', 'easy-wp-smtp' ),
+				'target'  => '_blank',
+				'control' => 'open_all_docs',
 			],
 		];
 
 		$links_count = count( $links );
 		?>
-		<div class="easy-wp-smtp-footer-promotion">
+		<div class="easy-wp-smtp-footer-promotion" data-section="admin_footer">
 			<p><?php echo esc_html( $title ); ?></p>
 			<ul class="easy-wp-smtp-footer-promotion-links">
 				<?php foreach ( $links as $key => $item ) : ?>
 					<li>
 						<?php
-						$attrs = 'href="' . esc_url( $item['url'] ) . '"';
-
-						if ( isset( $item['target'] ) ) {
-							$attrs .= ' target="' . esc_attr( $item['target'] ) . '"';
-							$attrs .= ' rel="noopener noreferrer"';
-						}
-
-						$text    = esc_html( $item['text'] );
-						$divider = $links_count !== $key + 1 ? '<span>/</span>' : '';
-
 						printf(
-							'<a %1$s>%2$s</a>%3$s',
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-							$attrs,
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-							$text,
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-							$divider
+							'<a href="%1$s"%2$s data-control="%4$s">%3$s</a>',
+							esc_url( $item['url'] ),
+							isset( $item['target'] ) ? ' target="' . esc_attr( $item['target'] ) . '" rel="noopener noreferrer"' : '',
+							esc_html( $item['text'] ),
+							esc_attr( $item['control'] )
 						);
+
+						if ( $links_count !== $key + 1 ) {
+							echo '<span>/</span>';
+						}
 						?>
 					</li>
 				<?php endforeach; ?>
@@ -1499,6 +1676,38 @@ class Area {
 	}
 
 	/**
+	 * Redirect the "Upgrade to Pro" WP menu link to the upgrade page.
+	 *
+	 * @since 2.16.0
+	 */
+	public function redirect_upgrade_pro_menu() {
+
+		if ( ! current_user_can( easy_wp_smtp()->get_capability_manage_options() ) ) {
+			return;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$referrer_screen = isset( $_GET['referrer_screen'] ) ? sanitize_key( $_GET['referrer_screen'] ) : '';
+		$referrer_tab    = isset( $_GET['referrer_tab'] ) ? sanitize_key( $_GET['referrer_tab'] ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$utm_content = 'Upgrade to Pro';
+
+		if ( ! empty( $referrer_screen ) ) {
+			$utm_content .= ' - ' . $referrer_screen;
+		}
+
+		if ( ! empty( $referrer_tab ) ) {
+			$utm_content .= ' -- ' . $referrer_tab;
+		}
+
+		// The upgrade page is external, so `wp_safe_redirect()` can't be used.
+		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect, WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		wp_redirect( easy_wp_smtp()->get_upgrade_link( [ 'medium' => 'admin-menu', 'content' => $utm_content ] ) );
+		exit;
+	}
+
+	/**
 	 * Define inline styles for "Upgrade to Pro" left sidebar menu item.
 	 *
 	 * @since 2.4.0
@@ -1516,7 +1725,7 @@ class Area {
 			array_filter(
 				$submenu[ self::SLUG ],
 				function ( $item ) {
-					return strpos( urldecode( $item[2] ), 'easywpsmtp.com/lite-upgrade' ) !== false;
+					return $item[2] === self::SLUG . '-upgrade';
 				}
 			)
 		);
@@ -1534,14 +1743,21 @@ class Area {
 			$submenu[ self::SLUG ][ $upgrade_link_position ][] = 'easy-wp-smtp-sidebar-upgrade-pro';
 		}
 
-		$current_screen      = get_current_screen();
-		$upgrade_utm_content = $current_screen === null ? 'Upgrade to Pro' : 'Upgrade to Pro - ' . $current_screen->base;
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$upgrade_utm_content = empty( $_GET['tab'] ) ? $upgrade_utm_content : $upgrade_utm_content . ' -- ' . sanitize_key( $_GET['tab'] );
+		$current_screen = get_current_screen();
 
-		// Add the correct utm_content to the menu item.
-		$submenu[ self::SLUG ][ $upgrade_link_position ][2] =
-			esc_url( easy_wp_smtp()->get_upgrade_link( [ 'medium' => 'admin-menu', 'content' => $upgrade_utm_content ] ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$submenu[ self::SLUG ][ $upgrade_link_position ][2] = esc_url(
+			add_query_arg(
+				array_filter(
+					[
+						'page'            => self::SLUG . '-upgrade',
+						'referrer_screen' => $current_screen === null ? '' : $current_screen->base,
+						// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+						'referrer_tab'    => isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '',
+					]
+				),
+				'admin.php'
+			)
+		);
 		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
 
 		// Output inline styles.

@@ -1,9 +1,9 @@
 === morkva UA Shipping – Nova Poshta, Ukrposhta, Rozetka, Nova Global ===
 Contributors: bandido, dpmine
 Tags: Nova Poshta, Нова Пошта, Укрпошта, доставка, Rozetka Delivery
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.16.4
+Stable tag: 1.17.2
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -177,20 +177,36 @@ Yes, for Nova Poshta: pick the sender counterparty from the list in your Nova Po
 
 == Screenshots ==
 
-1. Turning on the carriers you need
-2. Nova Poshta API key settings
-3. Nova Poshta sender settings
-4. Default values settings
-5. Settings for the email with the Nova Poshta shipping label
-6. Automation settings (Pro only)
-7. Checkout field placement
-8. Nova Poshta debug log
-9. WooCommerce shipping methods
-10. Shipping method settings
-11. Ukrposhta settings within Ukraine
-12. Ukrposhta international sender settings (Pro only)
+1. Checkout block: Nova Poshta city and warehouse fields right under the chosen shipping method. The classic checkout is supported too.
+2. Create a Nova Poshta shipping label (TTN) from the order: sender, recipient, weight and dimensions are filled in from the order.
+3. Order with a shipping label: TTN number, print the label or sticker, delete it, change the delivery address.
+4. Turn on the carriers you need and choose where the shipping fields appear on the Checkout block.
+5. Nova Poshta sender: API key, private person or company (FOP, LLC), contact person and the sender's warehouse.
+6. Nova Poshta default values: payer, cargo type, weight and dimensions for orders without their own.
+7. Order status follows Nova Poshta tracking automatically: received, refused, cash on delivery paid out.
+8. Nova Poshta checkout settings: field position and patronymic field.
+9. WooCommerce shipping zone with Nova Poshta (warehouse, poshtomat, courier), Ukrposhta and Rozetka Delivery.
+10. Shipping method settings: fixed cost, free shipping from an order amount, warehouses only.
+11. Ukrposhta within Ukraine: sender, payer, shipment defaults and sticker format.
 
 == Changelog ==
+
+= 1.17.2 =
+* [new] додали секретний ключ в адресу Server Cron для перевірки статусів ТТН
+* [fix] прибрали створення внутрішньої ТТН Укрпошти на стару адресу покупця 
+
+= 1.17.1 =
+* [fix] виправили розрахунок міжнародної доставки Нової Пошти, коли замість вартості доставки відображалася вартість страхування
+* [fix] виправили повторну появу назви відділення Nova Post після очищення поля та перезавантаження блочного чекауту
+* [fix] переклали повідомлення Nova Post на чекауті українською
+
+= 1.17.0 =
+* [new] додали сторінку логування розрахунку міжнародної доставки
+* [new] додали лист магазину про помилки міжнародної доставки
+* [fix] виправили помилку «Checkout error — Your cart changed during checkout» на блоковому чекауті
+* [fix] прибрали PHP-попередження в лозі при мережевій помилці Nova Post
+* [fix] прибрали помилку «Помилка під час завантаження результатів» під час пошуку відділень, поштоматів і вулиць Нової Пошти
+* WP 7.2 - сумісний
 
 = 1.16.4 =
 * [fix] виправвили завантаження поштаматів на сторінці замовлення

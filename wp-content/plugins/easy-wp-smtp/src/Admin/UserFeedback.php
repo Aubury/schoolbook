@@ -60,8 +60,9 @@ class UserFeedback {
 	 */
 	public function maybe_display() {
 
-		// Only admin users should see the feedback notice.
-		if ( ! is_super_admin() ) {
+		$cap = is_multisite() ? 'manage_network_options' : easy_wp_smtp()->get_capability_manage_options();
+
+		if ( ! current_user_can( $cap ) ) {
 			return;
 		}
 
@@ -104,7 +105,7 @@ class UserFeedback {
 		}
 
 		?>
-		<div class="notice notice-info is-dismissible easy-wp-smtp-notice easy-wp-smtp-review-notice">
+		<div class="notice notice-info is-dismissible easy-wp-smtp-notice easy-wp-smtp-review-notice" data-nonce="<?php echo esc_attr( wp_create_nonce( 'easy-wp-smtp-admin' ) ); ?>">
 			<div class="easy-wp-smtp-review-step easy-wp-smtp-review-step-1">
 				<p><?php esc_html_e( 'Are you enjoying Easy WP SMTP?', 'easy-wp-smtp' ); ?></p>
 				<p>
@@ -151,11 +152,12 @@ class UserFeedback {
           if (!$(this).hasClass('easy-wp-smtp-review-out')) {
             e.preventDefault();
           }
+          var $notice = $(this).closest('.easy-wp-smtp-review-notice');
           $.post(ajaxurl, {
             action: 'easy_wp_smtp_feedback_notice_dismiss',
-            nonce: '<?php echo esc_js( wp_create_nonce( 'easy-wp-smtp-feedback-notice-dismiss' ) ); ?>'
+            nonce: $notice.attr('data-nonce')
           });
-          $('.easy-wp-smtp-review-notice').remove();
+          $notice.remove();
         });
 
         $(document).on('click', '.easy-wp-smtp-review-switch-step', function (e) {
@@ -210,10 +212,20 @@ class UserFeedback {
 	 */
 	public function feedback_notice_dismiss() {
 
-		check_ajax_referer( 'easy-wp-smtp-feedback-notice-dismiss', 'nonce' );
+		if ( ! check_ajax_referer( 'easy-wp-smtp-admin', 'nonce', false ) ) {
+			wp_send_json_error(
+				esc_html__( 'Your session has expired. Please refresh this page and try again.', 'easy-wp-smtp' ),
+				403
+			);
+		}
 
-		if ( ! is_super_admin() ) {
-			wp_send_json_error();
+		$cap = is_multisite() ? 'manage_network_options' : easy_wp_smtp()->get_capability_manage_options();
+
+		if ( ! current_user_can( $cap ) ) {
+			wp_send_json_error(
+				esc_html__( 'You do not have permission to dismiss this notice.', 'easy-wp-smtp' ),
+				403
+			);
 		}
 
 		$options              = get_option( self::OPTION_NAME, [] );
@@ -222,15 +234,17 @@ class UserFeedback {
 
 		update_option( self::OPTION_NAME, $options );
 
-		if ( is_super_admin() && is_multisite() ) {
-			$site_list = get_sites();
+		if ( is_multisite() ) {
+			$site_list = get_sites(
+				[
+					'network_id' => get_current_network_id(),
+					'number'     => 0,
+					'fields'     => 'ids',
+				]
+			);
 
-			foreach ( (array) $site_list as $site ) {
-				switch_to_blog( $site->blog_id );
-
-				update_option( self::OPTION_NAME, $options );
-
-				restore_current_blog();
+			foreach ( $site_list as $site_id ) {
+				update_blog_option( $site_id, self::OPTION_NAME, $options );
 			}
 		}
 

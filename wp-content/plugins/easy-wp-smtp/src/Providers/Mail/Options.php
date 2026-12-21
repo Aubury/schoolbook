@@ -4,6 +4,7 @@ namespace EasyWPSMTP\Providers\Mail;
 
 use EasyWPSMTP\Admin\SetupWizard;
 use EasyWPSMTP\Providers\OptionsAbstract;
+use EasyWPSMTP\Helpers\UI;
 
 /**
  * Class Option.
@@ -20,14 +21,22 @@ class Options extends OptionsAbstract {
 	public function __construct() {
 
 		$description = sprintf(
-			wp_kses( /* translators: %1$s - URL to all mailer doc page. %2$s - URL to the setup wizard. */
-				__( 'You currently have the <strong>Default (none)</strong> mailer selected, which won\'t improve email deliverability. Please select <a href="%1$s" target="_blank" rel="noopener noreferrer">any other email provider</a> and use the easy <a href="%2$s">Setup Wizard</a> to configure it.', 'easy-wp-smtp' ),
+			wp_kses(
+				UI::add_link_attributes(
+					/* translators: %1$s - URL to all mailer doc page. %2$s - URL to the setup wizard. */
+					__( 'You currently have the <strong>Default (none)</strong> mailer selected, which won\'t improve email deliverability. Please select <a href="%1$s" target="_blank" rel="noopener noreferrer">any other email provider</a> and use the easy <a href="%2$s">Setup Wizard</a> to configure it.', 'easy-wp-smtp' ),
+					[
+						'%1$s' => 'open_doc',
+						'%2$s' => 'launch_setup_wizard',
+					]
+				),
 				[
 					'strong' => [],
 					'a'      => [
-						'href'   => [],
-						'rel'    => [],
-						'target' => [],
+						'href'         => [],
+						'data-control' => [],
+						'rel'          => [],
+						'target'       => [],
 					],
 				]
 			),

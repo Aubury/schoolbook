@@ -3,8 +3,8 @@
 namespace EasyWPSMTP\Admin\DebugEvents;
 
 use EasyWPSMTP\Admin\Area;
+use EasyWPSMTP\Deprecated\Admin\DebugEvents\DebugEvents as DeprecatedMethods;
 use EasyWPSMTP\Options;
-use EasyWPSMTP\Tasks\DebugEventsCleanupTask;
 use EasyWPSMTP\WP;
 use WP_Error;
 
@@ -14,6 +14,13 @@ use WP_Error;
  * @since 2.0.0
  */
 class DebugEvents {
+
+	/**
+	 * Backward-compatibility methods relocated from this class.
+	 *
+	 * @since 2.16.0
+	 */
+	use DeprecatedMethods;
 
 	/**
 	 * Transient name for the error debug events.
@@ -39,51 +46,6 @@ class DebugEvents {
 		add_action( 'load-' . easy_wp_smtp()->get_admin()->get_admin_page_hook( 'tools' ), [ $this, 'screen_options' ] );
 		add_filter( 'set-screen-option', [ $this, 'set_screen_options' ], 10, 3 );
 		add_filter( 'set_screen_option_easy_wp_smtp_debug_events_per_page', [ $this, 'set_screen_options' ], 10, 3 );
-
-		// Cancel previous debug events cleanup task if retention period option was changed.
-		add_filter( 'easy_wp_smtp_options_set', [ $this, 'maybe_cancel_debug_events_cleanup_task' ] );
-
-		// Detect debug events log retention period constant change.
-		if ( Options::init()->is_const_defined( 'debug_events', 'retention_period' ) ) {
-			add_action( 'admin_init', [ $this, 'detect_debug_events_retention_period_constant_change' ] );
-		}
-	}
-
-	/**
-	 * Detect debug events retention period constant change.
-	 *
-	 * @since 2.0.0
-	 */
-	public function detect_debug_events_retention_period_constant_change() {
-
-		if ( ! WP::in_wp_admin() ) {
-			return;
-		}
-
-		if ( Options::init()->is_const_changed( 'debug_events', 'retention_period' ) ) {
-			( new DebugEventsCleanupTask() )->cancel();
-		}
-	}
-
-	/**
-	 * Cancel previous debug events cleanup task if retention period option was changed.
-	 *
-	 * @since 2.0.0
-	 *
-	 * @param array $options Currently processed options passed to a filter hook.
-	 *
-	 * @return array
-	 */
-	public function maybe_cancel_debug_events_cleanup_task( $options ) {
-
-		if ( isset( $options['debug_events']['retention_period'] ) ) {
-			// If this option has changed, cancel the recurring cleanup task and init again.
-			if ( Options::init()->is_option_changed( $options['debug_events']['retention_period'], 'debug_events', 'retention_period' ) ) {
-				( new DebugEventsCleanupTask() )->cancel();
-			}
-		}
-
-		return $options;
 	}
 
 	/**
@@ -330,11 +292,18 @@ class DebugEvents {
 			return (int) $cached_error_events_count;
 		}
 
+		// Cache the zero too, so a missing table isn't checked on every request.
+		if ( ! self::is_valid_db() ) {
+			set_transient( $transient_key, 0, HOUR_IN_SECONDS );
+
+			return 0;
+		}
+
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder
 		$sql = $wpdb->prepare(
-			'SELECT COUNT(*) FROM `%1$s` WHERE event_type = %2$d AND created_at >= "%3$s"',
+			'SELECT COUNT(*) FROM `%1$s` WHERE event_type = %2$d AND created_at >= \'%3$s\'',
 			self::get_table_name(),
 			Event::TYPE_ERROR,
 			gmdate( WP::datetime_mysql_format(), $timestamp )

@@ -206,10 +206,56 @@ class Notifications {
 				continue;
 			}
 
-			$data[] = $notification;
+			$data[] = $this->sanitize( $notification );
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Sanitize the plain-text parts of a notification before it is saved.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param array $notification Notification item.
+	 *
+	 * @return array
+	 */
+	private function sanitize( $notification ) {
+
+		foreach ( [ 'id', 'title' ] as $key ) {
+			if ( isset( $notification[ $key ] ) ) {
+				$notification[ $key ] = sanitize_text_field( $notification[ $key ] );
+			}
+		}
+
+		if ( isset( $notification['btns'] ) && is_array( $notification['btns'] ) ) {
+			$notification['btns'] = array_map( [ $this, 'sanitize_button' ], $notification['btns'] );
+		}
+
+		return $notification;
+	}
+
+	/**
+	 * Sanitize a notification button before it is saved.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param array $btn Button data.
+	 *
+	 * @return array
+	 */
+	private function sanitize_button( $btn ) {
+
+		if ( isset( $btn['text'] ) ) {
+			$btn['text'] = sanitize_text_field( $btn['text'] );
+		}
+
+		if ( isset( $btn['url'] ) && is_string( $btn['url'] ) ) {
+			$btn['url'] = esc_url_raw( $btn['url'] );
+		}
+
+		return $btn;
 	}
 
 	/**
@@ -337,6 +383,10 @@ class Notifications {
 	 */
 	public function update() {
 
+		if ( ! $this->is_enabled() ) {
+			return;
+		}
+
 		$option = $this->get_option();
 
 		// Bail if feed was updated less than an interval ago.
@@ -444,7 +494,7 @@ class Notifications {
 						! empty( $btn['url'] ) ? esc_url( $btn['url'] ) : '',
 						$btn_type === 'main' ? 'primary' : 'secondary',
 						! empty( $btn['target'] ) && $btn['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '',
-						sanitize_text_field( $btn['text'] )
+						esc_html( $btn['text'] )
 					);
 				}
 				$buttons_html = ! empty( $buttons_html ) ? '<div class="easy-wp-smtp-notifications-buttons">' . $buttons_html . '</div>' : '';
@@ -457,10 +507,10 @@ class Notifications {
 					<div class="easy-wp-smtp-notifications-content">%2$s</div>
 					%3$s
 				</div>',
-				! empty( $notification['title'] ) ? sanitize_text_field( $notification['title'] ) : '',
+				! empty( $notification['title'] ) ? esc_html( $notification['title'] ) : '',
 				! empty( $notification['content'] ) ? wp_kses( wpautop( $notification['content'] ), $content_allowed_tags ) : '',
 				$buttons_html,
-				! empty( $notification['id'] ) ? esc_attr( sanitize_text_field( $notification['id'] ) ) : 0,
+				! empty( $notification['id'] ) ? esc_attr( $notification['id'] ) : 0,
 				$current_class
 			);
 
@@ -469,7 +519,7 @@ class Notifications {
 		}
 		?>
 
-		<div id="easy-wp-smtp-notifications">
+		<div id="easy-wp-smtp-notifications" data-section="notifications">
 
 			<div class="easy-wp-smtp-notifications-header">
 				<div class="easy-wp-smtp-notifications-bell">
@@ -481,7 +531,7 @@ class Notifications {
 			</div>
 
 			<div class="easy-wp-smtp-notifications-body">
-				<a class="dismiss" title="<?php echo esc_attr__( 'Dismiss this message', 'easy-wp-smtp' ); ?>">
+				<a class="dismiss" data-control="dismiss_notification" title="<?php echo esc_attr__( 'Dismiss this message', 'easy-wp-smtp' ); ?>">
 					<svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<path d="M8 .25A7.749 7.749 0 0 0 .25 8 7.749 7.749 0 0 0 8 15.75 7.749 7.749 0 0 0 15.75 8 7.749 7.749 0 0 0 8 .25zm0 14A6.228 6.228 0 0 1 1.75 8 6.248 6.248 0 0 1 8 1.75c3.438 0 6.25 2.813 6.25 6.25A6.248 6.248 0 0 1 8 14.25zm3.156-8.188c.156-.125.156-.375 0-.53l-.687-.688c-.156-.157-.406-.157-.531 0L8 6.78 6.031 4.844c-.125-.157-.375-.157-.531 0l-.688.687c-.156.157-.156.407 0 .532L6.75 8 4.812 9.969c-.156.125-.156.375 0 .531l.688.688c.156.156.406.156.531 0L8 9.25l1.938 1.938c.124.156.374.156.53 0l.688-.688c.156-.156.156-.406 0-.531L9.22 8l1.937-1.938z" fill="currentColor"/>
 					</svg>
@@ -489,11 +539,11 @@ class Notifications {
 
 				<?php if ( count( $notifications ) > 1 ) : ?>
 					<div class="navigation">
-						<a class="prev">
+						<a class="prev" data-control="view_previous_notification">
 							<span class="screen-reader-text"><?php esc_attr_e( 'Previous message', 'easy-wp-smtp' ); ?></span>
 							<span aria-hidden="true">‹</span>
 						</a>
-						<a class="next">
+						<a class="next" data-control="view_next_notification">
 							<span class="screen-reader-text"><?php esc_attr_e( 'Next message', 'easy-wp-smtp' ); ?>"></span>
 							<span aria-hidden="true">›</span>
 						</a>
@@ -501,7 +551,7 @@ class Notifications {
 				<?php endif; ?>
 
 				<div class="easy-wp-smtp-notifications-messages">
-					<?php echo $notifications_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo wp_kses_post( $notifications_html ); ?>
 				</div>
 			</div>
 		</div>

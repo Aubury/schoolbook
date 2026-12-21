@@ -93,6 +93,7 @@ class SettingsTab extends PageAbstract {
 	 * Settings tab content.
 	 *
 	 * @since 2.0.0
+	 * @since 2.16.0 Prints the sections through display_sections().
 	 */
 	public function display() {
 		?>
@@ -100,33 +101,7 @@ class SettingsTab extends PageAbstract {
 		<form method="POST" action="" autocomplete="off" class="easy-wp-smtp-connection-settings-form">
 			<?php $this->wp_nonce_field(); ?>
 
-			<?php ob_start(); ?>
-
-			<div class="easy-wp-smtp-meta-box">
-				<div class="easy-wp-smtp-meta-box__header">
-					<div class="easy-wp-smtp-meta-box__heading">
-						<?php esc_html_e( 'License', 'easy-wp-smtp' ); ?>
-					</div>
-				</div>
-				<div class="easy-wp-smtp-meta-box__content">
-					<?php do_action( 'easy_wp_smtp_admin_pages_settings_license_key', Options::init() ); ?>
-				</div>
-			</div>
-
-			<?php
-			$connection          = easy_wp_smtp()->get_connections_manager()->get_primary_connection();
-			$connection_settings = new ConnectionSettings( $connection );
-
-			// Display connection settings.
-			$connection_settings->display();
-			?>
-
-			<?php
-			$settings_content = apply_filters( 'easy_wp_smtp_admin_settings_tab_display', ob_get_clean() );
-			echo $settings_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			?>
-
-			<?php $this->display_backup_connection_education(); ?>
+			<?php $this->display_sections(); ?>
 
 			<?php $this->display_save_btn(); ?>
 		</form>
@@ -135,6 +110,55 @@ class SettingsTab extends PageAbstract {
 		if ( $this->is_display_pro_banner() ) {
 			$this->display_pro_banner();
 		}
+
+		if ( has_filter( 'easy_wp_smtp_admin_settings_tab_display' ) ) {
+			_deprecated_hook( 'easy_wp_smtp_admin_settings_tab_display', '2.16.0', 'easy_wp_smtp_admin_pages_settings_tab_display_sections_after' );
+		}
+	}
+
+	/**
+	 * Display the settings sections of the tab.
+	 *
+	 * @since 2.16.0
+	 */
+	protected function display_sections() {
+		?>
+
+		<div class="easy-wp-smtp-meta-box">
+			<div class="easy-wp-smtp-meta-box__header">
+				<div class="easy-wp-smtp-meta-box__heading">
+					<?php esc_html_e( 'License', 'easy-wp-smtp' ); ?>
+				</div>
+			</div>
+			<div class="easy-wp-smtp-meta-box__content">
+				<?php
+				/**
+				 * Fires inside the License Key field.
+				 *
+				 * @since 2.1.0
+				 *
+				 * @param Options $options The plugin options.
+				 */
+				do_action( 'easy_wp_smtp_admin_pages_settings_license_key', Options::init() ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
+				?>
+			</div>
+		</div>
+
+		<?php
+		$connection          = easy_wp_smtp()->get_connections_manager()->get_primary_connection();
+		$connection_settings = new ConnectionSettings( $connection );
+
+		// Display connection settings.
+		$connection_settings->display();
+
+		/**
+		 * Fires after the settings sections of the General tab.
+		 *
+		 * @since 2.16.0
+		 */
+		do_action( 'easy_wp_smtp_admin_pages_settings_tab_display_sections_after' ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
+
+		$this->display_backup_connection_education();
 	}
 
 	/**
@@ -196,13 +220,13 @@ class SettingsTab extends PageAbstract {
 		<!-- License Key -->
 		<div class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
-				<label for="easy-wp-smtp-setting-license_key">
+				<label for="easy-wp-smtp-setting-upgrade-license-key">
 					<?php esc_html_e( 'License Key', 'easy-wp-smtp' ); ?>
 				</label>
 			</div>
 			<div class="easy-wp-smtp-setting-row__field">
 				<div class="easy-wp-smtp-input-btn-row">
-					<input type="password" id="easy-wp-smtp-setting-upgrade-license-key" class="easy-wp-smtp-not-form-input" placeholder="<?php esc_attr_e( 'Paste license key here', 'easy-wp-smtp' ); ?>" value="" />
+					<input type="password" id="easy-wp-smtp-setting-upgrade-license-key" class="easy-wp-smtp-not-form-input" placeholder="<?php esc_attr_e( 'Paste your license key here', 'easy-wp-smtp' ); ?>" value="" />
 					<button type="button" class="easy-wp-smtp-btn easy-wp-smtp-btn--primary" id="easy-wp-smtp-setting-upgrade-license-button">
 						<?php esc_attr_e( 'Connect', 'easy-wp-smtp' ); ?>
 					</button>
@@ -321,7 +345,7 @@ class SettingsTab extends PageAbstract {
 						<?php foreach ( $screenshots as $screenshot ) : ?>
 							<div>
 								<a href="<?php echo esc_url( $screenshot['url'] ); ?>" data-lity data-lity-desc="<?php echo esc_attr( $screenshot['title'] ); ?>">
-									<img src="<?php echo esc_url( $screenshot['url_thumbnail'] ); ?>" alt="<?php esc_attr( $screenshot['title'] ); ?>">
+									<img src="<?php echo esc_url( $screenshot['url_thumbnail'] ); ?>" alt="<?php echo esc_attr( $screenshot['title'] ); ?>">
 								</a>
 								<span><?php echo esc_html( $screenshot['title'] ); ?></span>
 							</div>
@@ -493,16 +517,31 @@ class SettingsTab extends PageAbstract {
 		 *
 		 * @param array $data Settings data.
 		 */
-		$data = apply_filters( 'easy_wp_smtp_settings_tab_process_post', $data );
+		$data = apply_filters( 'easy_wp_smtp_settings_tab_process_post', $data ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
+
+		$options     = Options::init();
+		$old_options = $options->get_all();
 
 		// All the sanitization is done in Options class.
-		Options::init()->set( $data, false, false );
+		$options->set( $data, false, false );
+
+		/**
+		 * Fires after the General settings are saved.
+		 *
+		 * @since 2.16.0
+		 *
+		 * @param array $options     Options as they were saved.
+		 * @param array $old_options Options as they were before the save.
+		 */
+		do_action( 'easy_wp_smtp_admin_pages_settings_tab_process_post_after', $options->get_all(), $old_options ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
 
 		$connection_settings->post_process( $data, $old_data );
 
 		if ( $connection_settings->get_scroll_to() !== false ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated
-			wp_safe_redirect( sanitize_text_field( wp_unslash( $_POST['_wp_http_referer'] ) ) . $connection_settings->get_scroll_to() );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$referer = isset( $_POST['_wp_http_referer'] ) ? sanitize_text_field( wp_unslash( $_POST['_wp_http_referer'] ) ) : '';
+
+			wp_safe_redirect( $referer . $connection_settings->get_scroll_to() );
 			exit;
 		}
 

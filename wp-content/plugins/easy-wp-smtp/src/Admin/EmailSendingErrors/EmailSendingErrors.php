@@ -3,8 +3,9 @@
 namespace EasyWPSMTP\Admin\EmailSendingErrors;
 
 use EasyWPSMTP\EmailSendingDebug;
+use EasyWPSMTP\Helpers\UI;
 use EasyWPSMTP\Options;
-use EasyWPSMTP\ConnectionInterface;
+use EasyWPSMTP\TestEmail\TestEmail;
 
 /**
  * Persistent error banner shown across Easy WP SMTP admin pages whenever a real
@@ -44,6 +45,7 @@ class EmailSendingErrors {
 	public function hooks() {
 
 		add_action( 'easy_wp_smtp_admin_pages_before_content', [ $this, 'render_error_banner' ] );
+		add_action( 'easy_wp_smtp_admin_dashboard_page_before_widgets', [ $this, 'render_error_banner' ] );
 		add_action( 'admin_notices', [ $this, 'render_global_error_notice' ] );
 
 		add_action( 'wp_ajax_easy_wp_smtp_email_sending_errors_dismiss', [ $this, 'ajax_dismiss' ] );
@@ -52,20 +54,18 @@ class EmailSendingErrors {
 	/**
 	 * Render the in-plugin banner on every Easy WP SMTP admin page.
 	 *
-	 * Renders the primary connection's record as a full banner (when set) and
-	 * each additional connection's record as a stacked one-liner. Suppressed
-	 * when no records exist or the current user lacks the manage-options cap.
+	 * Suppressed when no records exist or the current user lacks the manage-options cap.
 	 *
 	 * @since 2.15.0
 	 */
-	public function render_error_banner() { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded -- Linear gate chain over context (capability, multisite, test-tab, AC-edit). Splitting hurts readability.
+	public function render_error_banner() {
 
 		if ( ! current_user_can( easy_wp_smtp()->get_capability_manage_options() ) ) {
 			return;
 		}
 
 		// Read-only sticky-banner gate during admin render. Submission nonce is verified by TestTab::process_post() before any side effects.
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$is_test_submission = $this->is_test_tab() && isset( $_POST['easy-wp-smtp'] );
 
 		// Respect the "hide delivery errors" option, except on a fresh test
@@ -81,67 +81,21 @@ class EmailSendingErrors {
 			return;
 		}
 
-		$all = EmailSendingDebug::get();
+		$records = $this->get_failure_records();
 
-		if ( empty( $all ) ) {
+		if ( empty( $records ) ) {
 			return;
 		}
 
 		// Test Email tab always starts fresh on initial load — the banner only
 		// surfaces after the user actually submits a test send. Read-only
 		// presence check; submission nonce is verified by TestTab::process_post().
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( $this->is_test_tab() && ! isset( $_POST['easy-wp-smtp'] ) ) {
 			return;
 		}
 
-		// Which connection's record gets the primary (full banner) slot on this
-		// page: the AC edit-view's `connection_id`, the just-tested connection on
-		// the Test Email tab, or 'primary' everywhere else.
-		$connection_id = $this->get_primary_banner_connection_id();
-
-		// Render the full banner — except on the Connections list page, where
-		// primary failures route to the one-liner notice and the full banner is
-		// reserved for the per-connection edit view.
-		if (
-			isset( $all[ $connection_id ] ) &&
-			! ( $this->is_connections_tab() && $connection_id === 'primary' )
-		) {
-			$this->print_primary_banner(
-				$connection_id === 'primary' ? 'primary' : 'additional',
-				$all[ $connection_id ],
-				$this->get_connection_name( $connection_id ),
-				$connection_id
-			);
-
-			unset( $all[ $connection_id ] );
-		}
-
-		// AC edit page and Test Email tab are connection-focused surfaces:
-		// they show only the active connection's banner. Skip stacking the
-		// one-liner notices for every other failing connection. Read-only
-		// presence check; the connection_id GET param is a navigation key.
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended
-		if (
-			( $this->is_connections_tab() && isset( $_GET['connection_id'] ) ) ||
-			$this->is_test_tab()
-		) {
-			return;
-		}
-		// phpcs:enable WordPress.Security.NonceVerification.Recommended
-
-		// Primary was either rendered above (and removed from $all) or is
-		// suppressed on the Connections list page. Either way, the loop below
-		// only handles additional connections.
-		unset( $all['primary'] );
-
-		foreach ( $all as $connection_id => $record ) {
-			$connection = easy_wp_smtp()->get_connections_manager()->get_connection( $connection_id, false );
-
-			if ( $connection !== false ) {
-				$this->print_additional_connection_note( $record, $connection );
-			}
-		}
+		$this->print_error_banners( $records );
 	}
 
 	/**
@@ -167,9 +121,8 @@ class EmailSendingErrors {
 			return;
 		}
 
-		$all  = EmailSendingDebug::get();
 		$live = array_filter(
-			$all,
+			$this->get_failure_records(),
 			static function ( $record ) {
 
 				return isset( $record['status'], $record['context'] )
@@ -182,25 +135,10 @@ class EmailSendingErrors {
 			return;
 		}
 
-		$settings_url  = easy_wp_smtp()->get_admin()->get_admin_page_url();
-		$connection_id = array_keys( $live )[0];
-
-		if ( count( $live ) === 1 && $connection_id !== 'primary' ) {
-			$settings_url = add_query_arg(
-				[
-					'page'          => 'easy-wp-smtp',
-					'tab'           => 'connections',
-					'mode'          => 'edit',
-					'connection_id' => $connection_id,
-				],
-				admin_url( 'admin.php' )
-			);
-		}
-
 		printf(
 			'<div class="notice notice-error"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
 			esc_html__( 'Easy WP SMTP: One or more emails recently failed to send.', 'easy-wp-smtp' ),
-			esc_url( $settings_url ),
+			esc_url( $this->get_global_error_notice_url( $live ) ),
 			esc_html__( 'View details', 'easy-wp-smtp' )
 		);
 	}
@@ -232,56 +170,47 @@ class EmailSendingErrors {
 	}
 
 	/**
-	 * Resolve the connection_id when viewing an Additional Connection's edit page.
+	 * Get the failure records the banners and the notice report, keyed by connection id.
 	 *
-	 * Returns an empty string when not on the AC edit view. Read-only access to
-	 * request superglobals — no state changes are made here.
+	 * @since 2.16.0
 	 *
-	 * @since 2.15.0
-	 *
-	 * @return string
+	 * @return array
 	 */
-	private function get_primary_banner_connection_id() {
+	protected function get_failure_records() {
 
-		$connection_id = 'primary';
+		$records = EmailSendingDebug::get();
 
-		// Read-only banner-target resolution during admin render. Submission
-		// nonce is verified by TestTab::process_post() before any side effects,
-		// and the AC edit view's connection_id is a navigation parameter (not
-		// processed input).
-		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
-		if ( $this->is_connections_tab() && isset( $_GET['connection_id'] ) ) {
-			$connection_id = sanitize_key( wp_unslash( $_GET['connection_id'] ) );
-		} elseif ( $this->is_test_tab() && isset( $_POST['easy-wp-smtp']['test']['connection'] ) ) {
-			$connection_id = sanitize_key( wp_unslash( $_POST['easy-wp-smtp']['test']['connection'] ) );
-		}
-		// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
-
-		return $connection_id;
+		return isset( $records['primary'] ) ? [ 'primary' => $records['primary'] ] : [];
 	}
 
 	/**
-	 * Look up a connection's display name (primary or additional).
+	 * Print the in-plugin banners for the failure records.
 	 *
-	 * @since 2.15.0
+	 * @since 2.16.0
 	 *
-	 * @param string $connection_id Connection ID.
+	 * @param array $records Failure records keyed by connection id.
+	 */
+	protected function print_error_banners( $records ) {
+
+		if ( ! isset( $records['primary'] ) ) {
+			return;
+		}
+
+		$this->print_primary_banner( 'primary', $records['primary'], esc_html__( 'Primary Connection', 'easy-wp-smtp' ), 'primary' );
+	}
+
+	/**
+	 * Get the URL the cross-admin notice links to.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param array $failed_records Failed regular-context records keyed by connection id.
 	 *
 	 * @return string
 	 */
-	private function get_connection_name( $connection_id ) {
+	protected function get_global_error_notice_url( $failed_records ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 
-		if ( $connection_id === 'primary' ) {
-			return esc_html__( 'Primary Connection', 'easy-wp-smtp' );
-		}
-
-		$connection = easy_wp_smtp()->get_connections_manager()->get_connection( $connection_id, false );
-
-		if ( $connection ) {
-			return $connection->get_name();
-		}
-
-		return esc_html__( 'an additional connection', 'easy-wp-smtp' );
+		return easy_wp_smtp()->get_admin()->get_admin_page_url();
 	}
 
 	/**
@@ -295,7 +224,7 @@ class EmailSendingErrors {
 	 * @param string $connection_name Display name.
 	 * @param string $connection_id   Connection id this banner is rendering ('primary' or an additional id).
 	 */
-	private function print_primary_banner( $role, $record, $connection_name, $connection_id ) {
+	protected function print_primary_banner( $role, $record, $connection_name, $connection_id ) {
 
 		$is_warning = ( isset( $record['status'] ) && $record['status'] === 'sent' );
 
@@ -307,39 +236,41 @@ class EmailSendingErrors {
 			? esc_html__( 'Warning', 'easy-wp-smtp' )
 			: esc_html__( 'Error', 'easy-wp-smtp' );
 
-		$title = $this->get_title( $record, $role, $connection_name );
+		$title = $this->get_banner_title( $record, $role, $connection_name );
 
 		$doc_state = $this->resolve_doc_state( $record );
 
-		ob_start();
-		$this->print_banner_body( $record, $doc_state, $connection_id );
-		$body = ob_get_clean();
+		?>
+		<div class="esmtp-email-sending-errors-banner <?php echo esc_attr( $severity_class ); ?>" data-connection-id="<?php echo esc_attr( $connection_id ); ?>" data-section="email_sending_errors_banner" data-prop-connection="<?php echo esc_attr( $this->get_banner_connection_role( $role, $connection_id ) ); ?>">
+			<button type="button" class="notice-dismiss esmtp-email-sending-errors-banner__dismiss" data-control="dismiss_email_sending_errors_banner" aria-label="<?php esc_attr_e( 'Dismiss this notice', 'easy-wp-smtp' ); ?>">
+				<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice', 'easy-wp-smtp' ); ?></span>
+			</button>
+			<div class="esmtp-email-sending-errors-banner__header">
+				<span class="esmtp-email-sending-errors-banner__icon esmtp:icon-[fa6-solid--circle-exclamation] esmtp:w-[16px] esmtp:h-[16px] esmtp:shrink-0" role="img" aria-label="<?php echo esc_attr( $severity_label ); ?>"></span>
+				<p class="esmtp-email-sending-errors-banner__title"><?php echo wp_kses_post( $title ); ?></p>
+			</div>
+			<div class="esmtp-email-sending-errors-banner__body"><?php $this->print_banner_body( $record, $doc_state, $connection_id ); ?></div>
+		</div>
+		<?php
+	}
 
-		printf(
-			'<div class="esmtp-email-sending-errors-banner %1$s" data-connection-id="%2$s">' .
-			'<button type="button" class="notice-dismiss esmtp-email-sending-errors-banner__dismiss" aria-label="%3$s"><span class="screen-reader-text">%3$s</span></button>' .
-			'<div class="esmtp-email-sending-errors-banner__header">' .
-			'<span class="esmtp-email-sending-errors-banner__icon esmtp:icon-[fa6-solid--circle-exclamation] esmtp:w-[16px] esmtp:h-[16px] esmtp:shrink-0" role="img" aria-label="%4$s"></span>' .
-			'<p class="esmtp-email-sending-errors-banner__title">%5$s</p>' .
-			'</div>' .
-			'<div class="esmtp-email-sending-errors-banner__body">%6$s</div>' .
-			'</div>',
-			esc_attr( $severity_class ),
-			esc_attr( $connection_id ),
-			esc_attr__( 'Dismiss this notice', 'easy-wp-smtp' ),
-			esc_attr( $severity_label ),
-			$title, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			$body // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		);
+	/**
+	 * The role of the banner's connection, sent as the `connection` property.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param string $role          Role: 'primary' or 'additional'.
+	 * @param string $connection_id Connection ID.
+	 *
+	 * @return string
+	 */
+	protected function get_banner_connection_role( $role, $connection_id ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
+
+		return $role;
 	}
 
 	/**
 	 * Build the banner title.
-	 *
-	 * The generic "last email was unsuccessful" string is the unconditional
-	 * fallback; specific framings override for primary-rescued, additional-failed,
-	 * and additional-rescued. The test-context variants substitute "test email"
-	 * (bolded) for "email".
 	 *
 	 * @since 2.15.0
 	 *
@@ -349,42 +280,9 @@ class EmailSendingErrors {
 	 *
 	 * @return string Title HTML (with bolded interpolations).
 	 */
-	private function get_title( $record, $role, $connection_name ) {
+	protected function get_banner_title( $record, $role, $connection_name ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 
-		$is_test    = ( isset( $record['context'] ) && $record['context'] === 'test' );
-		$rescued    = ( isset( $record['status'] ) && $record['status'] === 'sent' );
-		$is_primary = ( $role === 'primary' );
-		$name_html  = '<strong>' . esc_html( $connection_name ) . '</strong>';
-
-		if ( $is_primary && $rescued ) {
-			return $is_test
-				? esc_html__( 'Heads up! Your primary connection failed to send the last test email. Your backup connection sent it successfully', 'easy-wp-smtp' )
-				: esc_html__( 'Heads up! Your primary connection failed to send the last email. Your backup connection sent it successfully', 'easy-wp-smtp' );
-		}
-
-		if ( ! $is_primary && $rescued ) {
-			return $is_test
-				? sprintf( /* translators: %s: the connection name, bolded. */
-					__( 'Heads up! %s failed to send the last test email. Your backup connection sent it successfully', 'easy-wp-smtp' ),
-					$name_html
-				)
-				: sprintf( /* translators: %s: the connection name, bolded. */
-					__( 'Heads up! %s failed to send the last email. Your backup connection sent it successfully', 'easy-wp-smtp' ),
-					$name_html
-				);
-		}
-
-		if ( ! $is_primary && ! $rescued ) {
-			return $is_test
-				? sprintf( /* translators: %s: connection name, bolded. */
-					__( 'Heads up! The last test email your site attempted to send via %s was unsuccessful', 'easy-wp-smtp' ),
-					$name_html
-				)
-				: sprintf( /* translators: %s: the additional connection name, bolded. */
-					__( 'Heads up! The last email your site attempted to send via %s was unsuccessful', 'easy-wp-smtp' ),
-					$name_html
-				);
-		}
+		$is_test = ( isset( $record['context'] ) && $record['context'] === 'test' );
 
 		if ( $is_test ) {
 			return esc_html__( 'Heads up! The last test email your site attempted to send was unsuccessful', 'easy-wp-smtp' );
@@ -477,13 +375,13 @@ class EmailSendingErrors {
 
 				$actions = [
 					sprintf(
-						'<a href="%1$s" class="easy-wp-smtp-btn easy-wp-smtp-btn--sm easy-wp-smtp-btn--primary" target="_blank" rel="noopener noreferrer">%2$s</a>',
+						'<a href="%1$s" class="easy-wp-smtp-btn easy-wp-smtp-btn--sm easy-wp-smtp-btn--primary" target="_blank" data-control="open_doc" data-prop-doc="troubleshooting" rel="noopener noreferrer">%2$s</a>',
 						esc_url( easy_wp_smtp()->get_utm_url( $doc_state['doc_url'], [ 'medium' => 'email-sending-errors-banner', 'content' => 'Troubleshoot Guide' ] ) ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 						esc_html__( 'Open Troubleshoot Guide', 'easy-wp-smtp' )
 					),
 					$this->build_error_log_toggle_button( $record ),
 					sprintf(
-						'<a href="%1$s" class="easy-wp-smtp-btn easy-wp-smtp-btn--link">%2$s</a>',
+						'<a href="%1$s" class="easy-wp-smtp-btn easy-wp-smtp-btn--link" data-control="send_test_email">%2$s</a>',
 						esc_url( $test_tab_url ),
 						esc_html__( 'Send Test Email', 'easy-wp-smtp' )
 					),
@@ -500,7 +398,7 @@ class EmailSendingErrors {
 				$actions = [
 					$this->build_error_log_toggle_button( $record ),
 					sprintf(
-						'<a href="%1$s" class="easy-wp-smtp-btn easy-wp-smtp-btn--link">%2$s</a>',
+						'<a href="%1$s" class="easy-wp-smtp-btn easy-wp-smtp-btn--link" data-control="send_test_email">%2$s</a>',
 						esc_url( $test_tab_url ),
 						esc_html__( 'Send Test Email', 'easy-wp-smtp' )
 					),
@@ -551,16 +449,20 @@ class EmailSendingErrors {
 
 		$allowed_tags = [
 			'a'      => [
-				'href'   => [],
-				'rel'    => [],
-				'target' => [],
-				'class'  => [],
+				'href'          => [],
+				'rel'           => [],
+				'target'        => [],
+				'class'         => [],
+				'data-control'  => [],
+				'data-prop-doc' => [],
 			],
 			'button' => [
 				'type'            => [],
 				'class'           => [],
 				'data-show-label' => [],
 				'data-hide-label' => [],
+				'data-control'    => [],
+				'aria-expanded'   => [],
 			],
 			'span'   => [
 				'class' => [],
@@ -592,7 +494,7 @@ class EmailSendingErrors {
 		}
 
 		return sprintf(
-			'<button type="button" class="easy-wp-smtp-btn easy-wp-smtp-btn--sm easy-wp-smtp-btn--tertiary esmtp-email-sending-errors-banner__error-log-toggle" data-show-label="%1$s" data-hide-label="%2$s">%1$s</button>',
+			'<button type="button" class="easy-wp-smtp-btn easy-wp-smtp-btn--sm easy-wp-smtp-btn--tertiary esmtp-email-sending-errors-banner__error-log-toggle" aria-expanded="false" data-control="expand_error_log" data-show-label="%1$s" data-hide-label="%2$s">%1$s</button>',
 			esc_attr__( 'View Error Log', 'easy-wp-smtp' ),
 			esc_attr__( 'Hide Error Log', 'easy-wp-smtp' )
 		);
@@ -614,30 +516,11 @@ class EmailSendingErrors {
 			return;
 		}
 
-		$allowed_tags = [
-			'a'      => [
-				'href'   => [],
-				'rel'    => [],
-				'target' => [],
-			],
-			'p'      => [],
-			'strong' => [],
-			'b'      => [],
-			'i'      => [],
-			'br'     => [],
-			'code'   => [],
-			'ul'     => [],
-			'ol'     => [],
-			'li'     => [],
-			'pre'    => [],
-		];
-
 		printf(
 			'<div class="esmtp-email-sending-errors-banner__error-log esmtp-email-sending-errors-error-log" hidden>' .
 			'<div class="esmtp-email-sending-errors-error-log__inner">' .
 			'<button type="button" class="esmtp-email-sending-errors-error-log__copy-icon" aria-label="%1$s" title="%1$s">' .
-			'<span class="esmtp-email-sending-errors-error-log__copy-icon-default esmtp:icon-[fa6-regular--copy] esmtp:w-[16px] esmtp:h-[16px]"></span>' .
-			'<span class="esmtp-email-sending-errors-error-log__copy-icon-done esmtp:icon-[fa6-solid--check] esmtp:text-success esmtp:w-[16px] esmtp:h-[16px]" hidden></span>' .
+			'<span class="esmtp-email-sending-errors-error-log__copy-glyph esmtp:icon-[fa6-regular--copy] esmtp:w-[16px] esmtp:h-[16px]"></span>' .
 			'</button>' .
 			'<span class="esmtp-email-sending-errors-error-log__copy-tooltip" hidden>%2$s</span>' .
 			'%3$s' .
@@ -645,7 +528,7 @@ class EmailSendingErrors {
 			'</div>',
 			esc_attr__( 'Copy error log', 'easy-wp-smtp' ),
 			esc_html__( 'Copied!', 'easy-wp-smtp' ),
-			wp_kses( $this->build_error_log( $record ), $allowed_tags )
+			wp_kses_post( $this->build_error_log( $record ) )
 		);
 	}
 
@@ -661,9 +544,9 @@ class EmailSendingErrors {
 	 *
 	 * @param array $record EmailSendingDebug record for a single connection.
 	 *
-	 * @return string Pre-formatted HTML block.
+	 * @return string Pre-formatted, sanitized HTML block.
 	 */
-	private function build_error_log( $record ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded -- Linear assembly of optional debug sections; splitting would scatter the bundle layout.
+	public function build_error_log( $record ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded -- Linear assembly of optional debug sections; splitting would scatter the bundle layout.
 
 		$mailer_slug = isset( $record['mailer'] ) ? $record['mailer'] : '';
 		$is_smtp     = ( $mailer_slug === 'smtp' );
@@ -671,26 +554,26 @@ class EmailSendingErrors {
 		/*
 		 * Versions Debug.
 		 */
-		$versions_text  = '<strong>Versions:</strong><br>';
+		$versions_text  = '<strong>' . esc_html__( 'Versions:', 'easy-wp-smtp' ) . '</strong><br>';
 		$versions_text .= '<strong>WordPress:</strong> ' . esc_html( isset( $record['wp_version'] ) ? $record['wp_version'] : '' ) . '<br>';
-		$versions_text .= '<strong>WordPress MS:</strong> ' . ( ! empty( $record['is_multisite'] ) ? 'Yes' : 'No' ) . '<br>';
+		$versions_text .= '<strong>' . esc_html__( 'WordPress MS:', 'easy-wp-smtp' ) . '</strong> ' . ( ! empty( $record['is_multisite'] ) ? esc_html__( 'Yes', 'easy-wp-smtp' ) : esc_html__( 'No', 'easy-wp-smtp' ) ) . '<br>';
 		$versions_text .= '<strong>PHP:</strong> ' . esc_html( isset( $record['php_version'] ) ? $record['php_version'] : '' ) . '<br>';
 		$versions_text .= '<strong>Easy WP SMTP:</strong> ' . esc_html( isset( $record['plugin_version'] ) ? $record['plugin_version'] : '' ) . '<br>';
 
 		/*
 		 * Mailer Debug.
 		 */
-		$mailer_text  = '<strong>Params:</strong><br>';
-		$mailer_text .= '<strong>Mailer:</strong> ' . esc_html( $mailer_slug ) . '<br>';
+		$mailer_text  = '<strong>' . esc_html__( 'Params:', 'easy-wp-smtp' ) . '</strong><br>';
+		$mailer_text .= '<strong>' . esc_html__( 'Mailer:', 'easy-wp-smtp' ) . '</strong> ' . esc_html( $mailer_slug ) . '<br>';
 
 		if ( $record['context'] !== 'test' ) {
-			$mailer_text .= '<strong>Source:</strong> ' . esc_html( isset( $record['initiator_name'] ) ? $record['initiator_name'] : '' ) . ' - ' . esc_html( isset( $record['initiator_file'] ) ? $record['initiator_file'] : '' ) . '<br>';
+			$mailer_text .= '<strong>' . esc_html__( 'Source:', 'easy-wp-smtp' ) . '</strong> ' . esc_html( isset( $record['initiator_name'] ) ? $record['initiator_name'] : '' ) . ' - ' . esc_html( isset( $record['initiator_file'] ) ? $record['initiator_file'] : '' ) . '<br>';
 		}
 
-		$mailer_text .= '<strong>Constants:</strong> ' . ( ! empty( $record['constants_enabled'] ) ? 'Yes' : 'No' ) . '<br>';
+		$mailer_text .= '<strong>' . esc_html__( 'Constants:', 'easy-wp-smtp' ) . '</strong> ' . ( ! empty( $record['constants_enabled'] ) ? esc_html__( 'Yes', 'easy-wp-smtp' ) : esc_html__( 'No', 'easy-wp-smtp' ) ) . '<br>';
 
 		if ( ! empty( $record['conflicts'] ) ) {
-			$mailer_text .= '<strong>Conflicts:</strong> ' . esc_html( implode( ', ', (array) $record['conflicts'] ) ) . '<br>';
+			$mailer_text .= '<strong>' . esc_html__( 'Conflicts:', 'easy-wp-smtp' ) . '</strong> ' . esc_html( implode( ', ', (array) $record['conflicts'] ) ) . '<br>';
 		}
 
 		if ( ! empty( $record['mailer_debug_info'] ) ) {
@@ -698,8 +581,8 @@ class EmailSendingErrors {
 		}
 
 		if ( ! empty( $record['error_message'] ) ) {
-			$mailer_text .= '<br><br><strong>Error:</strong><br>' .
-											wp_strip_all_tags( $record['error_message'] ) .
+			$mailer_text .= '<br><br><strong>' . esc_html__( 'Error:', 'easy-wp-smtp' ) . '</strong><br>' .
+											esc_html( wp_strip_all_tags( $record['error_message'] ) ) .
 											'<br>';
 		}
 
@@ -709,10 +592,10 @@ class EmailSendingErrors {
 		$smtp_text = '';
 
 		if ( $is_smtp ) {
-			$smtp_text  = '<strong>SMTP Debug:</strong><br>';
+			$smtp_text  = '<strong>' . esc_html__( 'SMTP Debug:', 'easy-wp-smtp' ) . '</strong><br>';
 			$smtp_text .= ! empty( $record['smtp_debug_info'] )
-				? '<pre>' . $record['smtp_debug_info'] . '</pre>'
-				: '[empty]';
+				? '<pre>' . esc_html( $record['smtp_debug_info'] ) . '</pre>'
+				: esc_html__( '[empty]', 'easy-wp-smtp' );
 		}
 
 		/**
@@ -744,7 +627,25 @@ class EmailSendingErrors {
 			]
 		);
 
-		return '<pre>' . implode( '<br>', array_filter( $errors ) ) . '</pre>';
+		$allowed_tags = [
+			'a'      => [
+				'href'   => [],
+				'rel'    => [],
+				'target' => [],
+			],
+			'p'      => [],
+			'strong' => [],
+			'b'      => [],
+			'i'      => [],
+			'br'     => [],
+			'code'   => [],
+			'ul'     => [],
+			'ol'     => [],
+			'li'     => [],
+			'pre'    => [],
+		];
+
+		return wp_kses( '<pre>' . implode( '<br>', array_filter( $errors ) ) . '</pre>', $allowed_tags );
 	}
 
 	/**
@@ -785,7 +686,7 @@ class EmailSendingErrors {
 
 		echo '<ul>';
 		foreach ( $description as $cause ) {
-			echo '<li>' . wp_kses( $cause, $allowed_tags ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<li>' . wp_kses( $cause, $allowed_tags ) . '</li>';
 		}
 		echo '</ul>';
 		echo '</div>';
@@ -804,9 +705,24 @@ class EmailSendingErrors {
 	 *
 	 * @return array
 	 */
-	private function get_local_failure_info( $record ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded,Generic.Metrics.NestingLevel.MaxExceeded -- Pattern-matching switch over a static registry of failure signatures; flattening would scatter the registry.
+	public function get_local_failure_info( $record ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded,Generic.Metrics.NestingLevel.MaxExceeded -- Pattern-matching switch over a static registry of failure signatures; flattening would scatter the registry.
 
 		$details = [
+			// [any] - Another plugin replaced the WordPress mailer during a test email.
+			[
+				'mailer'      => 'any',
+				'errors'      => [
+					[ TestEmail::MAILER_REPLACED_DEBUG_PREFIX ],
+				],
+				'title'       => esc_html__( 'Another plugin replaced the WordPress mailer.', 'easy-wp-smtp' ),
+				'description' => [
+					esc_html__( 'Another plugin or theme replaced the WordPress mailer while the email was being sent, so it sent the email instead of Easy WP SMTP.', 'easy-wp-smtp' ),
+				],
+				'steps'       => [
+					esc_html__( 'Open the Error Log to see which plugin replaced the mailer, then deactivate it or turn off its own email sending feature.', 'easy-wp-smtp' ),
+					esc_html__( 'Send the test email again.', 'easy-wp-smtp' ),
+				],
+			],
 			// [any] - cURL error 60/77.
 			[
 				'mailer'      => 'any',
@@ -1427,10 +1343,12 @@ class EmailSendingErrors {
 
 		$allowed_tags = [
 			'a'      => [
-				'href'   => [],
-				'rel'    => [],
-				'target' => [],
-				'class'  => [],
+				'href'             => [],
+				'rel'              => [],
+				'target'           => [],
+				'class'            => [],
+				'data-control'     => [],
+				'data-prop-mailer' => [],
 			],
 			'strong' => [],
 			'b'      => [],
@@ -1459,7 +1377,15 @@ class EmailSendingErrors {
 
 		if ( $primary_mailer !== 'sendlayer' && $record_mailer !== 'sendlayer' ) {
 			$bullets[] = wp_kses(
-				__( 'Resolve your email sending issues with <a href="#" class="js-easy-wp-smtp-sendlayer-quick-connect-link esmtp:focus:outline-none! esmtp:focus:shadow-none!">SendLayer</a>, and send your <strong>first 200 emails for free</strong> with just a few clicks!', 'easy-wp-smtp' ),
+				UI::add_link_attributes(
+					__( 'Resolve your email sending issues with <a href="#" class="js-easy-wp-smtp-sendlayer-quick-connect-link esmtp:focus:outline-none! esmtp:focus:shadow-none!">SendLayer</a>, and send your <strong>first 200 emails for free</strong> with just a few clicks!', 'easy-wp-smtp' ),
+					[
+						'#' => [
+							'data-control'     => 'authorize_mailer',
+							'data-prop-mailer' => 'sendlayer',
+						],
+					]
+				),
 				$allowed_tags
 			);
 		}
@@ -1475,8 +1401,12 @@ class EmailSendingErrors {
 		if ( $doc_state['state'] !== 'doc_present' ) {
 			if ( easy_wp_smtp()->is_pro() ) {
 				$bullets[] = sprintf(
-					wp_kses( /* translators: %s - EasyWPSMTP.com support URL. */
-						__( 'Still stuck? Please log in to your <a href="%s" target="_blank" rel="noopener noreferrer">Easy WP SMTP account</a> and submit a support ticket with the error log.', 'easy-wp-smtp' ),
+					wp_kses(
+						UI::add_link_attributes(
+							/* translators: %s - EasyWPSMTP.com support URL. */
+							__( 'Still stuck? Please log in to your <a href="%s" target="_blank" rel="noopener noreferrer">Easy WP SMTP account</a> and submit a support ticket with the error log.', 'easy-wp-smtp' ),
+							[ '%s' => 'contact_support' ]
+						),
 						$allowed_tags
 					),
 					esc_url( easy_wp_smtp()->get_utm_url( 'https://easywpsmtp.com/account/support/', [ 'medium' => 'email-sending-errors-banner', 'content' => 'submit a support ticket' ] ) ) // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
@@ -1500,113 +1430,10 @@ class EmailSendingErrors {
 		);
 		echo '<ul>';
 		foreach ( $bullets as $bullet ) {
-			echo '<li>' . $bullet . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<li>' . wp_kses( $bullet, $allowed_tags ) . '</li>';
 		}
 		echo '</ul>';
 		echo '</div>';
-	}
-
-	/**
-	 * Render the verbose one-liner notice for an additional connection. On the
-	 * General Settings page these stack vertically under the primary banner.
-	 *
-	 * @since 2.15.0
-	 *
-	 * @param array               $record     Failure record.
-	 * @param ConnectionInterface $connection Additional connection object.
-	 */
-	private function print_additional_connection_note( $record, $connection ) {
-
-		$connection_id   = $connection->get_id();
-		$connection_name = $connection->get_name();
-
-		if ( $connection_name === '' ) {
-			$connection_name = esc_html__( 'an additional connection', 'easy-wp-smtp' );
-		}
-
-		$severity_class = ( isset( $record['status'] ) && $record['status'] === 'sent' )
-			? 'notice-warning'
-			: 'notice-error';
-
-		$edit_url = add_query_arg(
-			[
-				'page'          => 'easy-wp-smtp',
-				'tab'           => 'connections',
-				'mode'          => 'edit',
-				'connection_id' => $connection_id,
-			],
-			admin_url( 'admin.php' )
-		);
-
-		$is_backup     = $this->is_backup_connection( $connection_id );
-		$name_html     = '<strong>' . esc_html( $connection_name ) . '</strong>';
-		$rescued       = ( isset( $record['status'] ) && $record['status'] === 'sent' );
-		$is_test       = ( isset( $record['context'] ) && $record['context'] === 'test' );
-		$test_word     = '<strong>' . esc_html__( 'test', 'easy-wp-smtp' ) . '</strong>';
-		$backup_prefix = $is_backup
-			? sprintf( /* translators: %s: connection name, bolded. */
-				__( 'your backup connection %s', 'easy-wp-smtp' ),
-				$name_html
-			)
-			: $name_html;
-
-		if ( $rescued ) {
-			$copy = sprintf( /* translators: %s: connection display name. */
-				__( '%s failed to send the last email. Your backup connection sent it successfully.', 'easy-wp-smtp' ),
-				$backup_prefix
-			);
-		} elseif ( $is_test ) {
-			$copy = sprintf( /* translators: %1$s: literal word "test", bolded. %2$s: connection display name. */
-				__( 'The last %1$s email your site attempted to send via %2$s was unsuccessful.', 'easy-wp-smtp' ),
-				$test_word,
-				$name_html
-			);
-		} else {
-			$copy = sprintf( /* translators: %s: connection display name. */
-				__( 'The last email your site attempted to send via %s was unsuccessful.', 'easy-wp-smtp' ),
-				$backup_prefix
-			);
-		}
-
-		$manage_html = wp_kses(
-			sprintf(
-				/* translators: %s - link to the Additional Connection Settings page. */
-				__( 'Manage it on the %s page.', 'easy-wp-smtp' ),
-				sprintf(
-					'<a href="%s">%s</a>',
-					esc_url( $edit_url ),
-					esc_html__( 'Additional Connection Settings', 'easy-wp-smtp' )
-				)
-			),
-			[ 'a' => [ 'href' => [] ] ]
-		);
-
-		printf(
-			'<div class="notice %1$s is-dismissible esmtp-email-sending-errors-one-liner" data-connection-id="%2$s">' .
-			'<p>%3$s %4$s</p>' .
-			'</div>',
-			esc_attr( $severity_class ),
-			esc_attr( $connection_id ),
-			wp_kses( $copy, [ 'strong' => [] ] ),
-			$manage_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		);
-	}
-
-	/**
-	 * Whether a given additional-connection id is currently configured as the
-	 * backup connection. Returns false when Pro is inactive or no backup is set.
-	 *
-	 * @since 2.15.0
-	 *
-	 * @param string $connection_id Connection ID.
-	 *
-	 * @return bool
-	 */
-	private function is_backup_connection( $connection_id ) {
-
-		$backup_id = Options::init()->get( 'backup_connection', 'connection_id' );
-
-		return ! empty( $backup_id ) && $backup_id === $connection_id;
 	}
 
 	/**
@@ -1622,7 +1449,7 @@ class EmailSendingErrors {
 	 *
 	 * @return bool
 	 */
-	private function is_test_tab() {
+	protected function is_test_tab() {
 
 		if ( ! easy_wp_smtp()->get_admin()->is_admin_page( 'tools' ) ) {
 			return false;
@@ -1632,29 +1459,5 @@ class EmailSendingErrors {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 
 		return $tab === '' || $tab === 'test';
-	}
-
-	/**
-	 * Whether we're currently viewing the Additional Connections tab on Settings.
-	 *
-	 * Settings → Connections is `page=easy-wp-smtp&tab=connections`; the AC tab is
-	 * NOT a registered WP admin page slug, so `is_admin_page('connections')` falls
-	 * back to matching the Settings page (any tab). This helper does the
-	 * tab-aware check.
-	 *
-	 * @since 2.15.0
-	 *
-	 * @return bool
-	 */
-	private function is_connections_tab() {
-
-		if ( ! easy_wp_smtp()->get_admin()->is_admin_page( 'general' ) ) {
-			return false;
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-
-		return $tab === 'connections';
 	}
 }

@@ -1,0 +1,9 @@
+<wpml-config>
+	<admin-texts>
+		<key name="easy_wp_smtp">
+			<key name="mail">
+				<key name="from_name"/>
+			</key>
+		</key>
+	</admin-texts>
+</wpml-config>

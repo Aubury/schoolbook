@@ -185,38 +185,38 @@ if ( ! class_exists( 'Woosw_Helper' ) ) {
 		}
 
 		/**
-		 * Bind an unclaimed guest wishlist key to the creator's HttpOnly token cookie.
+		 * Bind a brand-new unused guest wishlist key to the creator's HttpOnly token cookie.
+		 * Never claims a key that already exists in options or usermeta (fail closed for legacy lists).
 		 *
 		 * @param string $key Wishlist key.
 		 *
-		 * @return void
+		 * @return bool
 		 */
 		public static function claim_guest_key( $key ) {
 			if ( is_user_logged_in() ) {
-				return;
+				return false;
 			}
 
 			$key = self::sanitize_key( $key );
 
-			if ( empty( $key ) || $key === 'WOOSW' || self::get_owner_id( $key ) > 0 ) {
-				return;
-			}
-
-			$existing_hash = (string) get_option( 'woosw_token_' . $key, '' );
-
-			if ( $existing_hash !== '' ) {
-				return;
+			if ( empty( $key ) || $key === 'WOOSW' || self::exists_key( $key ) ) {
+				return false;
 			}
 
 			$token = self::get_or_create_guest_token();
 
-			if ( $token !== '' ) {
-				update_option( 'woosw_token_' . $key, self::hash_guest_token( $token ), false );
+			if ( $token === '' ) {
+				return false;
 			}
+
+			update_option( 'woosw_token_' . $key, self::hash_guest_token( $token ), false );
+
+			return true;
 		}
 
 		/**
 		 * Verify that the current guest holds the HttpOnly token associated with a guest wishlist.
+		 * Fails closed when no token hash exists so unclaimed pre-6.3.0 guest wishlists remain read-only.
 		 *
 		 * @param string $key Wishlist key.
 		 *
@@ -236,7 +236,7 @@ if ( ! class_exists( 'Woosw_Helper' ) ) {
 			$stored_hash = (string) get_option( 'woosw_token_' . $key, '' );
 
 			if ( $stored_hash === '' ) {
-				return true;
+				return false;
 			}
 
 			if ( empty( $_COOKIE['woosw_token'] ) ) {

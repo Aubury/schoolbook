@@ -5,6 +5,9 @@ namespace EasyWPSMTP\Admin\Recommendations;
 use EasyWPSMTP\Admin\Area;
 use EasyWPSMTP\Admin\PluginsInstallSkin;
 use EasyWPSMTP\Helpers\Helpers;
+use EasyWPSMTP\PartnerPlugins\Catalog;
+use EasyWPSMTP\PartnerPlugins\InstallPermission;
+use EasyWPSMTP\PartnerPlugins\PartnerPlugin;
 use Plugin_Upgrader;
 
 /**
@@ -31,6 +34,27 @@ class RecommendedPlugins {
 	 * @since 2.15.0
 	 */
 	const ADOPTED_AFTER = 7 * DAY_IN_SECONDS;
+
+	/**
+	 * Partner plugin catalog.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @var Catalog
+	 */
+	private $catalog;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param Catalog|null $catalog Partner plugin catalog.
+	 */
+	public function __construct( $catalog = null ) {
+
+		$this->catalog = $catalog ?? new Catalog();
+	}
 
 	/**
 	 * Register hooks for the recommended-plugins menu.
@@ -127,82 +151,77 @@ class RecommendedPlugins {
 	 */
 	public function get_products() {
 
-		return [
+		$products = [
 			[
 				'slug'              => 'wpconsent',
-				'name'              => 'WPConsent',
 				'label'             => esc_html__( 'Privacy Compliance', 'easy-wp-smtp' ),
 				'page_class'        => Pages\WPConsent::class,
-				'plugin'            => 'wpconsent-cookies-banner-privacy-suite/wpconsent.php',
-				'plugin_pro'        => 'wpconsent-premium/wpconsent-premium.php',
 				'activation_option' => 'wpconsent_activated',
 			],
 			[
 				'slug'              => 'activelayer',
-				'name'              => 'ActiveLayer',
 				'label'             => esc_html__( 'Spam Protection', 'easy-wp-smtp' ),
 				'page_class'        => Pages\ActiveLayer::class,
-				'plugin'            => 'activelayer-anti-spam-spam-protection-for-forms-comments/activelayer-anti-spam-spam-protection-for-forms-comments.php',
 				'activation_option' => '', // No activation-time option exposed by the plugin.
 			],
 			[
 				'slug'              => 'duplicator',
-				'name'              => 'Duplicator',
 				'label'             => esc_html__( 'Backups', 'easy-wp-smtp' ),
 				'page_class'        => Pages\Duplicator::class,
-				'plugin'            => 'duplicator/duplicator.php',
-				'plugin_pro'        => 'duplicator-pro/duplicator-pro.php',
 				'activation_option' => 'duplicator_install_info', // migration reads ['time'].
 			],
 			[
 				'slug'              => 'wpvibe',
-				'name'              => 'WPVibe',
 				'label'             => esc_html__( 'AI MCP', 'easy-wp-smtp' ),
 				'page_class'        => Pages\WPVibe::class,
-				'plugin'            => 'vibe-ai/vibe-ai.php',
 				'activation_option' => '', // No activation-time option exposed by the plugin.
 			],
 			[
 				'slug'              => 'universally',
-				'name'              => 'Universally',
 				'label'             => esc_html__( 'Translations', 'easy-wp-smtp' ),
 				'page_class'        => Pages\Universally::class,
-				'plugin'            => 'universally-language-translation-multilingual-tool/universally.php',
 				'activation_option' => '', // No activation-time option exposed by the plugin.
 			],
 			[
 				'slug'              => 'wpcode',
-				'name'              => 'WPCode',
 				'label'             => esc_html__( 'Code Snippets', 'easy-wp-smtp' ),
 				'page_class'        => Pages\WPCode::class,
-				'plugin'            => 'insert-headers-and-footers/ihaf.php',
-				'plugin_pro'        => 'wpcode-premium/wpcode.php',
 				'activation_option' => 'ihaf_activated', // migration reads ['wpcode'].
 			],
 		];
-	}
 
-	/**
-	 * Map of catalog plugin files (lite + pro) to product slug.
-	 *
-	 * @since 2.15.0
-	 *
-	 * @return array<string, string>
-	 */
-	private function get_plugin_slug_map() {
+		foreach ( $products as $index => $product ) {
+			$plugin = $this->catalog->get( $product['slug'] );
 
-		$map = [];
-
-		foreach ( $this->get_products() as $product ) {
-			if ( ! empty( $product['plugin'] ) ) {
-				$map[ $product['plugin'] ] = $product['slug'];
+			if ( $plugin === null ) {
+				continue;
 			}
-			if ( ! empty( $product['plugin_pro'] ) ) {
-				$map[ $product['plugin_pro'] ] = $product['slug'];
+
+			// `name`, `plugin` and `plugin_pro` shipped in this array before the
+			// catalog owned them, so they stay in the returned shape.
+			$products[ $index ]['name']   = $plugin->get_name();
+			$products[ $index ]['plugin'] = $plugin->get_basename();
+
+			if ( $plugin->get_basename_pro() !== '' ) {
+				$products[ $index ]['plugin_pro'] = $plugin->get_basename_pro();
 			}
 		}
 
-		return $map;
+		return $products;
+	}
+
+	/**
+	 * The plugin behind a rotation slug.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @param string $slug Rotation product slug.
+	 *
+	 * @return PartnerPlugin|null
+	 */
+	public function get_plugin( $slug ): ?PartnerPlugin {
+
+		return $this->catalog->get( $slug );
 	}
 
 	/**
@@ -215,9 +234,15 @@ class RecommendedPlugins {
 	 */
 	public function record_activation( $plugin, $network_wide ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 
-		$slug = $this->get_plugin_slug_map()[ $plugin ] ?? '';
+		$catalog_plugin = $this->catalog->get_by_basename( $plugin );
 
-		if ( $slug === '' ) {
+		if ( $catalog_plugin === null ) {
+			return;
+		}
+
+		$slug = $catalog_plugin->get_slug();
+
+		if ( ! in_array( $slug, wp_list_pluck( $this->get_products(), 'slug' ), true ) ) {
 			return;
 		}
 
@@ -321,9 +346,8 @@ class RecommendedPlugins {
 	/**
 	 * AJAX handler: install (and silently activate) a curated recommended plugin.
 	 *
-	 * Capability and nonce are already verified by {@see Area::process_ajax()};
-	 * the `install_plugins` re-check below guards against any future caller that
-	 * reaches this method through a different path.
+	 * The nonce is already verified by {@see Area::process_ajax()}; whether the
+	 * current user may install the plugin is decided by {@see InstallPermission}.
 	 *
 	 * The posted `plugin` is a download URL. It is matched verbatim against the
 	 * `url` values in {@see self::get_install_plugins()} — only a URL the list
@@ -332,7 +356,8 @@ class RecommendedPlugins {
 	 *
 	 * Response (consumed by `app.pluginInstall` in smtp-admin.js):
 	 * - success: `{ msg, is_activated, basename }`
-	 * - error:   string message surfaced via `extractAjaxError`.
+	 * - error:   string message, or `{ message, manual_url }` for a permission
+	 *            refusal, surfaced via `extractAjaxError` / `extractAjaxManualUrl`.
 	 *
 	 * @since 2.15.0
 	 */
@@ -340,19 +365,23 @@ class RecommendedPlugins {
 
 		$error = esc_html__( 'Could not install the plugin.', 'easy-wp-smtp' );
 
-		// Check for permissions.
-		if ( ! current_user_can( 'install_plugins' ) ) {
-			wp_send_json_error( $error );
-		}
-
 		if ( empty( $_POST['plugin'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			wp_send_json_error();
+			wp_send_json_error( esc_html__( 'No plugin was specified.', 'easy-wp-smtp' ) );
 		}
 
 		$plugin_url = esc_url_raw( wp_unslash( $_POST['plugin'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-		if ( ! in_array( $plugin_url, wp_list_pluck( array_values( $this->get_install_plugins() ), 'url' ), true ) ) {
-			wp_send_json_error( esc_html__( 'Could not install the plugin. Plugin is not whitelisted.', 'easy-wp-smtp' ) );
+		$plugin = $this->catalog->get_by_download_url( $plugin_url );
+
+		if ( $plugin === null || ! in_array( $plugin_url, wp_list_pluck( array_values( $this->get_install_plugins() ), 'url' ), true ) ) {
+			wp_send_json_error( esc_html__( 'This plugin is not allowed.', 'easy-wp-smtp' ) );
+		}
+
+		$permission = new InstallPermission();
+		$permitted  = $permission->check( $plugin );
+
+		if ( is_wp_error( $permitted ) ) {
+			wp_send_json_error( $permission->get_refusal_payload( $permitted ) );
 		}
 
 		// Prepare variables.
@@ -382,9 +411,6 @@ class RecommendedPlugins {
 		if ( ! WP_Filesystem( $creds ) ) {
 			wp_send_json_error( $error );
 		}
-
-		// Do not allow WordPress to search/download translations, as this will break JS output.
-		remove_action( 'upgrader_process_complete', [ 'Language_Pack_Upgrader', 'async_upgrade' ], 20 );
 
 		// Import the plugin upgrader.
 		Helpers::include_plugin_upgrader();
@@ -434,9 +460,8 @@ class RecommendedPlugins {
 	/**
 	 * AJAX handler: activate an already-installed curated recommended plugin.
 	 *
-	 * Capability and nonce are already verified by {@see Area::process_ajax()};
-	 * the `activate_plugins` re-check below guards against any future caller that
-	 * reaches this method through a different path.
+	 * The nonce is already verified by {@see Area::process_ajax()}; whether the
+	 * current user may activate the plugin is decided by {@see InstallPermission}.
 	 *
 	 * The posted `plugin` is a plugin basename. It is matched against the Lite +
 	 * Pro `path` values in {@see self::get_install_plugins()} — only a basename
@@ -450,13 +475,8 @@ class RecommendedPlugins {
 
 		$error = esc_html__( 'Could not activate the plugin. Please activate it from the Plugins page.', 'easy-wp-smtp' );
 
-		// Check for permissions.
-		if ( ! current_user_can( 'activate_plugins' ) ) {
-			wp_send_json_error( $error );
-		}
-
 		if ( empty( $_POST['plugin'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			wp_send_json_error( $error );
+			wp_send_json_error( esc_html__( 'No plugin was specified.', 'easy-wp-smtp' ) );
 		}
 
 		$plugin_slug = sanitize_text_field( wp_unslash( $_POST['plugin'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -473,8 +493,17 @@ class RecommendedPlugins {
 			}
 		}
 
-		if ( ! in_array( $plugin_slug, $whitelisted_plugins, true ) ) {
-			wp_send_json_error( esc_html__( 'Could not activate the plugin. Plugin is not whitelisted.', 'easy-wp-smtp' ) );
+		$plugin = $this->catalog->get_by_basename( $plugin_slug );
+
+		if ( $plugin === null || ! in_array( $plugin_slug, $whitelisted_plugins, true ) ) {
+			wp_send_json_error( esc_html__( 'This plugin is not allowed.', 'easy-wp-smtp' ) );
+		}
+
+		$permission = new InstallPermission();
+		$permitted  = $permission->check( $plugin );
+
+		if ( is_wp_error( $permitted ) ) {
+			wp_send_json_error( $permission->get_refusal_payload( $permitted ) );
 		}
 
 		$activate = activate_plugins( $plugin_slug );

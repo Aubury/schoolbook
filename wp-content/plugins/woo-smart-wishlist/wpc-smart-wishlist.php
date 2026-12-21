@@ -8,7 +8,7 @@ Author URI: https://wpclever.net
 Text Domain: woo-smart-wishlist
 Domain Path: /languages/
 Requires Plugins: woocommerce
-Version: 6.3.0
+Version: 6.3.1
 Requires at least: 5.9
 WC requires at least: 3.0
 WC tested up to: 11.3
@@ -18,14 +18,14 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSW_VERSION' ) && define( 'WOOSW_VERSION', '6.3.0' );
+! defined( 'WOOSW_VERSION' ) && define( 'WOOSW_VERSION', '6.3.1' );
 ! defined( 'WOOSW_FILE' ) && define( 'WOOSW_FILE', __FILE__ );
 ! defined( 'WOOSW_URI' ) && define( 'WOOSW_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSW_DIR' ) && define( 'WOOSW_DIR', plugin_dir_path( __FILE__ ) );
 ! defined( 'WOOSW_SUPPORT' ) && define( 'WOOSW_SUPPORT', 'https://wpclever.net/support/?utm_source=support&utm_medium=woosw&utm_campaign=wporg' );
 ! defined( 'WOOSW_REVIEWS' ) && define( 'WOOSW_REVIEWS', 'https://wordpress.org/support/plugin/woo-smart-wishlist/reviews/' );
 ! defined( 'WOOSW_CHANGELOG' ) && define( 'WOOSW_CHANGELOG', 'https://wordpress.org/plugins/woo-smart-wishlist/#developers' );
-! defined( 'WOOSW_DISCUSSION' ) && define( 'WOOSW_DISCUSSION', 'https://wordpress.org/support/plugin/woo-smart-wishlist' );
+! defined( 'WOOSW_DISCUSSION' ) && define( 'WOOSW_DISCUSSION', 'https://wordpress.org/support/plugin/woo-smart-wishlist/' );
 
 // WPC Core
 require_once __DIR__ . '/includes/wpc-core/wpc-core.php';
@@ -314,11 +314,12 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         $product = wc_get_product( $product_id );
 
                         if ( Woosw_Helper::can_add_product( $product ) ) {
-                            // Lazily issue woosw_key on first add-to-wishlist link click for guests without a cookie
+                            // Lazily issue woosw_key on first add-to-wishlist link click for guests without a verified cookie
                             if ( $key === 'WOOSW' && ! is_user_logged_in() ) {
                                 $key = Woosw_Helper::get_key( true );
                                 Woosw_Helper::set_cookie( 'woosw_key', $key );
                                 $_COOKIE['woosw_key'] = $key;
+                                Woosw_Helper::claim_guest_key( $key );
                                 Woosw_Helper::clear_internal_cache();
                             }
 
@@ -336,7 +337,6 @@ if ( ! function_exists( 'woosw_init' ) ) {
                                                         ]
                                                 ] + $products;
                                     update_option( 'woosw_list_' . $key, $products, false );
-                                    Woosw_Helper::claim_guest_key( $key );
                                     Woosw_Helper::clear_internal_cache( $key );
                                 }
                             }
@@ -380,12 +380,25 @@ if ( ! function_exists( 'woosw_init' ) ) {
                             wp_send_json( $return );
                         }
 
-                        // Lazily create woosw_key on first add-to-wishlist request if no guest cookie exists yet
-                        if ( $key === 'WOOSW' && empty( $req_key ) && ! is_user_logged_in() ) {
-                            $key = Woosw_Helper::get_key( true );
-                            Woosw_Helper::set_cookie( 'woosw_key', $key );
-                            $_COOKIE['woosw_key'] = $key;
-                            Woosw_Helper::clear_internal_cache();
+                        // Lazily create or bind a brand-new unused guest key on first add-to-wishlist request (never claims existing legacy lists)
+                        if ( $key === 'WOOSW' && ! is_user_logged_in() ) {
+                            if ( empty( $req_key ) ) {
+                                $new_key = Woosw_Helper::get_key( true );
+                                Woosw_Helper::set_cookie( 'woosw_key', $new_key );
+                                $_COOKIE['woosw_key'] = $new_key;
+
+                                if ( Woosw_Helper::claim_guest_key( $new_key ) ) {
+                                    Woosw_Helper::clear_internal_cache();
+                                    $key = $new_key;
+                                }
+                            } elseif ( $req_key !== 'WOOSW' && ! Woosw_Helper::exists_key( $req_key ) && isset( $_COOKIE['woosw_key'] ) ) {
+                                $cookie_key = Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_COOKIE['woosw_key'] ) ) );
+
+                                if ( ! empty( $cookie_key ) && hash_equals( $cookie_key, $req_key ) && Woosw_Helper::claim_guest_key( $req_key ) ) {
+                                    Woosw_Helper::clear_internal_cache();
+                                    $key = $req_key;
+                                }
+                            }
                         }
 
                         if ( ! Woosw_Helper::can_edit( $key ) ) {
@@ -415,7 +428,6 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                             $products = [ $product_id => $new_item ] + $products;
                             update_option( 'woosw_list_' . $key, $products, false );
-                            Woosw_Helper::claim_guest_key( $key );
                             Woosw_Helper::clear_internal_cache( $key );
                             self::update_product_count( $product_id, 'add' );
                             $return['notice'] = Woosw_Helper::localization( 'added_message', esc_html__( '{name} has been added to Wishlist.', 'woo-smart-wishlist' ) );
@@ -690,8 +702,14 @@ if ( ! function_exists( 'woosw_init' ) ) {
                         update_user_meta( $user_id, 'woosw_keys', $keys );
                         delete_option( 'woosw_name_' . $key );
                     } else {
+                        if ( get_option( 'woosw_list_' . $key ) === false ) {
+                            wp_send_json( [
+                                    'status' => 0,
+                                    'notice' => esc_html__( 'Wishlist not found.', 'woo-smart-wishlist' ),
+                            ] );
+                        }
+
                         update_option( 'woosw_name_' . $key, $name, false );
-                        Woosw_Helper::claim_guest_key( $key );
                     }
 
                     wp_send_json( [
@@ -3502,7 +3520,7 @@ if ( ! function_exists( 'woosw_init' ) ) {
 
                         $guest_key = isset( $_COOKIE['woosw_key'] ) ? Woosw_Helper::sanitize_key( sanitize_text_field( wp_unslash( $_COOKIE['woosw_key'] ) ) ) : '';
 
-                        if ( ! empty( $guest_key ) && $guest_key !== 'WOOSW' && Woosw_Helper::get_owner_id( $guest_key ) === 0 ) {
+                        if ( ! empty( $guest_key ) && $guest_key !== 'WOOSW' && Woosw_Helper::get_owner_id( $guest_key ) === 0 && Woosw_Helper::verify_guest_token( $guest_key ) ) {
                             Woosw_Helper::set_cookie( 'woosw_key_ori', $guest_key, null, true );
                         }
 

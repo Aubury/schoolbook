@@ -33,26 +33,27 @@ class Options extends OptionsAbstract {
 			$connection = easy_wp_smtp()->get_connections_manager()->get_primary_connection();
 		}
 
-		$allowed_kses_html = array(
-			'strong' => array(),
-			'p'      => array(),
-			'a'      => array(
-				'href'   => array(),
-				'rel'    => array(),
-				'target' => array(),
-			),
-		);
+		$allowed_kses_html = [
+			'strong' => [],
+			'p'      => [],
+			'a'      => [
+				'href'         => [],
+				'data-control' => [],
+				'rel'          => [],
+				'target'       => [],
+			],
+		];
 
 		$description  = sprintf(
 			wp_kses( /* translators: %s - URL to smtp.com site. */
-				__( '<p><a href="%s" target="_blank" rel="noopener noreferrer">SMTP.com</a> is a popular transactional email provider. It’s been providing reliable email services for over 2 decades, and is a trusted brand for more than 100,000 businesses. You can try it for free for up to 30 days and send up to 50,000 emails. </p>', 'easy-wp-smtp' ),
+				UI::add_link_attributes( __( '<p><a href="%s" target="_blank" rel="noopener noreferrer">SMTP.com</a> is a popular transactional email provider. It’s been providing reliable email services for over 2 decades, and is a trusted brand for more than 100,000 businesses. You can try it for free for up to 30 days and send up to 50,000 emails. </p>', 'easy-wp-smtp' ), [ '%s' => 'open_provider_site' ] ),
 				$allowed_kses_html
 			),
 			'https://easywpsmtp.com/go/smtp/'
 		);
 		$description .= sprintf(
 			wp_kses( /* translators: %s - URL to easywpsmtp.com doc page for stmp.com. */
-				__( '<p>To get started, <a href="%s" target="_blank" rel="noopener noreferrer">see our documentation for the SMTP.com mailer</a>.</p>', 'easy-wp-smtp' ),
+				UI::add_link_attributes( __( '<p>To get started, <a href="%s" target="_blank" rel="noopener noreferrer">see our documentation for the SMTP.com mailer</a>.</p>', 'easy-wp-smtp' ), [ '%s' => 'open_doc' ] ),
 				$allowed_kses_html
 			),
 			esc_url( easy_wp_smtp()->get_utm_url( 'https://easywpsmtp.com/docs/setting-up-the-smtp-com-mailer/', 'SMTP.com documentation' ) )
@@ -102,7 +103,7 @@ class Options extends OptionsAbstract {
 		?>
 
 		<!-- API Key -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" data-sub-section="api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"><?php esc_html_e( 'API Key', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -131,7 +132,7 @@ class Options extends OptionsAbstract {
 					<?php
 					printf( /* translators: %s - API key link. */
 						esc_html__( 'Follow this link to get an API Key from SMTP.com: %s.', 'easy-wp-smtp' ),
-						'<a href="https://my.smtp.com/account?tab=manage_api_keys" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="https://my.smtp.com/account?tab=manage_api_keys" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'Get API Key', 'easy-wp-smtp' ) .
 						'</a>'
 					);
@@ -141,7 +142,7 @@ class Options extends OptionsAbstract {
 		</div>
 
 		<!-- Channel/Sender -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-channel" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-channel" data-sub-section="channel" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-channel"><?php esc_html_e( 'Sender Name', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -160,7 +161,7 @@ class Options extends OptionsAbstract {
 					<?php
 					printf( /* translators: %s - Channel/Sender Name link for smtp.com documentation. */
 						esc_html__( 'Follow this link to get a Sender Name from SMTP.com: %s.', 'easy-wp-smtp' ),
-						'<a href="https://my.smtp.com/account?tab=manage_channels" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="https://my.smtp.com/account?tab=manage_channels" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'Get Sender Name', 'easy-wp-smtp' ) .
 						'</a>'
 					);

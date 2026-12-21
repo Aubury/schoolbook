@@ -3,9 +3,9 @@ Contributors: awordpresslife, razipathhan, hanif0991, muhammadshahid, fkfaisalkh
 Donate link: https://paypal.me/awplife
 Tags: weather, snow, snowfall, christmas, halloween
 Requires at least: 4.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -157,6 +157,11 @@ Post your questions on the [WordPress.org support forum](https://wordpress.org/s
 
 == Changelog ==
 
+= 1.6.2 (2026-12-16) =
+* Bug Fix: Renamed `Snowman3.png` to `snowman3.png` and normalized `snowman3` references across PHP and JS for case-sensitive filesystems, with backward compatibility for saved `Snowman3` settings.
+* Compatibility: Tested up to WordPress 7.2.
+* Documentation: Cleaned up demo and documentation links in `readme.txt`.
+
 = 1.6.1 =
 * Enhancement: Added dynamic Live Preview auto-update on dashboard settings modification.
 * Enhancement: Added live background color picker to the Live Preview card header.
@@ -211,6 +216,9 @@ Post your questions on the [WordPress.org support forum](https://wordpress.org/s
 * Tested: WordPress 6.4.2 compatibility
 
 == Upgrade Notice ==
+
+= 1.6.2 =
+Fixed Christmas Snowman 3 image filename casing for Linux/case-sensitive servers, updated WordPress 7.2 compatibility, and cleaned up documentation links.
 
 = 1.6.1 =
 Added dynamic Live Preview auto-updates, a background color picker to the preview card, version display, and various UI/contrast improvements. Recommended update.

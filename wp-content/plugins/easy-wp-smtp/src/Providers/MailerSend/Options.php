@@ -37,15 +37,22 @@ class Options extends OptionsAbstract {
 
 		$description = sprintf(
 			wp_kses(
-			/* translators: %1$s - URL to mailersend.com; %2$s - URL to MailerSend documentation on easywpsmtp.com. */
-				__( '<a href="%1$s" target="_blank" rel="noopener noreferrer">MailerSend</a> is a trusted provider of transactional email services, offering a solid set of features. Users get 12,000 free emails each month, with cost-effective options for larger volumes. Its modern API and high deliverability rates make it perfect for WordPress users.<br><br>To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">MailerSend documentation</a>.', 'easy-wp-smtp' ),
+				UI::add_link_attributes(
+					/* translators: %1$s - URL to mailersend.com; %2$s - URL to MailerSend documentation on easywpsmtp.com. */
+					__( '<a href="%1$s" target="_blank" rel="noopener noreferrer">MailerSend</a> is a trusted provider of transactional email services, offering a solid set of features. Users get 12,000 free emails each month, with cost-effective options for larger volumes. Its modern API and high deliverability rates make it perfect for WordPress users.<br><br>To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">MailerSend documentation</a>.', 'easy-wp-smtp' ),
+					[
+						'%1$s' => 'open_provider_site',
+						'%2$s' => 'open_doc',
+					]
+				),
 				[
 					'strong' => [],
 					'br'     => [],
 					'a'      => [
-						'href'   => [],
-						'rel'    => [],
-						'target' => [],
+						'href'         => [],
+						'data-control' => [],
+						'rel'          => [],
+						'target'       => [],
 					],
 				]
 			),
@@ -83,7 +90,7 @@ class Options extends OptionsAbstract {
 		?>
 
 		<!-- API Key -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row-text easy-wp-smtp-clear">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" data-sub-section="api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row-text easy-wp-smtp-clear">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"><?php esc_html_e( 'API Key', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -113,7 +120,7 @@ class Options extends OptionsAbstract {
 					printf(
 					/* translators: %s - API key link. */
 						esc_html__( 'Follow this link to get an API Key from MailerSend: %s.', 'easy-wp-smtp' ),
-						'<a href="' . esc_url( $get_api_key_url ) . '" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="' . esc_url( $get_api_key_url ) . '" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'Get API Key', 'easy-wp-smtp' ) .
 						'</a>'
 					);
@@ -123,7 +130,7 @@ class Options extends OptionsAbstract {
 		</div>
 
 		<!-- Professional Plan Features -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-has_pro_plan" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row-checkbox-toggle easy-wp-smtp-clear">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-has_pro_plan" data-sub-section="has_pro_plan" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row-checkbox-toggle easy-wp-smtp-clear">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-has_pro_plan">
 					<?php esc_html_e( 'Professional Plan', 'easy-wp-smtp' ); ?>
@@ -146,7 +153,7 @@ class Options extends OptionsAbstract {
 					printf(
 					/* translators: %s - MailerSend pricing page URL. */
 						esc_html__( 'Activate if you have a Professional or higher plan with MailerSend. This allows you to use custom headers. For more information about MailerSend plans, check their %s.', 'easy-wp-smtp' ),
-						'<a href="https://www.mailersend.com/pricing" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_site" href="https://www.mailersend.com/pricing" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'pricing page', 'easy-wp-smtp' ) .
 						'</a>'
 					);

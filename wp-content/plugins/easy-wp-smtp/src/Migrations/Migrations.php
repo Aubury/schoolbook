@@ -5,6 +5,7 @@ namespace EasyWPSMTP\Migrations;
 use EasyWPSMTP\Admin\DebugEvents\Migration as DebugEventsMigration;
 use EasyWPSMTP\Admin\Recommendations\Migration as RecommendationsMigration;
 use EasyWPSMTP\Queue\Migration as QueueMigration;
+use EasyWPSMTP\SetupChecklist\Migration as SetupChecklistMigration;
 use EasyWPSMTP\WP;
 use WP_Upgrader;
 
@@ -25,9 +26,6 @@ class Migrations {
 		// Initialize migrations during request in the admin panel only.
 		add_action( 'admin_init', [ $this, 'init_migrations_on_request' ] );
 
-		// Run deprecated options migration manually via GET param.
-		add_action( 'admin_init', [ $this, 'maybe_run_deprecated_options_migration' ] );
-
 		// Initialize migrations after plugin update.
 		add_action( 'upgrader_process_complete', [ $this, 'init_migrations_after_upgrade' ], PHP_INT_MAX, 2 );
 		add_action(
@@ -43,8 +41,8 @@ class Migrations {
 	 */
 	public function init_migrations_on_request() {
 
-		// Do not initialize migrations during AJAX and cron requests.
-		if ( WP::is_doing_ajax() || wp_doing_cron() ) {
+		// Do not initialize migrations during AJAX requests.
+		if ( WP::is_doing_ajax() ) {
 			return;
 		}
 
@@ -82,6 +80,7 @@ class Migrations {
 			DebugEventsMigration::class,
 			QueueMigration::class,
 			RecommendationsMigration::class,
+			SetupChecklistMigration::class,
 		];
 
 		/**
@@ -190,26 +189,13 @@ class Migrations {
 	/**
 	 * Run deprecated options migration manually via GET parameter.
 	 *
+	 * @deprecated 2.16.0
+	 *
 	 * @since 2.0.0
 	 */
 	public function maybe_run_deprecated_options_migration() {
 
-		if (
-			current_user_can( easy_wp_smtp()->get_capability_manage_options() ) &&
-			isset( $_GET['page'] ) && $_GET['page'] === 'easy-wp-smtp' &&
-			isset( $_GET['easy-wp-smtp-migrate-deprecated-options'] )
-		) {
-			if ( empty( get_option( 'swpsmtp_options' ) ) ) {
-				WP::add_admin_notice( esc_html__( 'Deprecated options were already removed from DB and can\'t be migrated.', 'easy-wp-smtp' ), WP::ADMIN_NOTICE_ERROR );
-
-				return;
-			}
-
-			( new DeprecatedOptionsMigration() )->migrate_to_1( true );
-
-			wp_safe_redirect( easy_wp_smtp()->get_admin()->get_admin_page_url() );
-			exit();
-		}
+		_deprecated_function( __METHOD__, '2.15.2' );
 	}
 
 	/**

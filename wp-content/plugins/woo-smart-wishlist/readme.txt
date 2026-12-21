@@ -3,7 +3,7 @@ Contributors: wpclever
 Donate link: https://wpclever.net
 Tags: woocommerce, wpc, wishlist, wait-list
 Tested up to: 7.2
-Stable tag: 6.3.0
+Stable tag: 6.3.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ For unauthenticated guests, no wishlist cookies are set while browsing until the
 You can also view and copy the ready-to-use privacy text directly under **Settings > Privacy > Policy Guide** in your WordPress dashboard.
 
 == Changelog ==
+
+= 6.3.1 =
+* Fixed: Security vulnerability reported by Priyanshu Kumar Thakur
 
 = 6.3.0 =
 * Updated: Set the wishlist cookie lazily on the first "Add to wishlist" action instead of every page load

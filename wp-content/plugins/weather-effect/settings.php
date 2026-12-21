@@ -10,16 +10,16 @@ function weather_effect() {
 
 function weather_effect_setting_page() {
 	wp_enqueue_script( 'jquery' );
-	wp_enqueue_script( 'awplife-we-snow-bootstrap-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/bootstrap.js', array( 'jquery' ), '1.6.1', true );
-	wp_enqueue_script( 'awplife-we-snow-christmas-snow-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/christmas-snow/christmas-snow.js', array( 'jquery' ), '1.6.1', true );
-	wp_enqueue_script( 'awplife-we-snow-snow-falling-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/snow-falling/snow-falling.js', array( 'jquery' ), '1.6.1', true );
-	wp_enqueue_script( 'awplife-we-snow-snowfall-master-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/snowfall-master/snowfall-master.min.js', array( 'jquery' ), '1.6.1', true );
-	wp_enqueue_script( 'awplife-we-image-preview-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/image-preview.js', array( 'jquery' ), '1.6.1', true );
+	wp_enqueue_script( 'awplife-we-snow-bootstrap-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/bootstrap.js', array( 'jquery' ), '1.6.2', true );
+	wp_enqueue_script( 'awplife-we-snow-christmas-snow-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/christmas-snow/christmas-snow.js', array( 'jquery' ), '1.6.2', true );
+	wp_enqueue_script( 'awplife-we-snow-snow-falling-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/snow-falling/snow-falling.js', array( 'jquery' ), '1.6.2', true );
+	wp_enqueue_script( 'awplife-we-snow-snowfall-master-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/snowfall-master/snowfall-master.min.js', array( 'jquery' ), '1.6.2', true );
+	wp_enqueue_script( 'awplife-we-image-preview-js', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/image-preview.js', array( 'jquery' ), '1.6.2', true );
 	wp_add_inline_script( 'awplife-we-image-preview-js', 'var AWPLIFE_WE_PLUGIN_PATH = ' . wp_json_encode( AWPLIFE_WE_PLUGIN_PATH ) . ';', 'before' );
-	wp_enqueue_script( 'awplife-we-admin-ui', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/admin-ui-enhancements.js', array( 'jquery' ), '1.6.1', true );
-	wp_enqueue_style( 'awplife-we-bootstrap-css', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/bootstrap.css', array(), '1.6.1' );
-	wp_enqueue_style( 'awplife-we-font-awesome-css', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/font-awesome.css', array(), '1.6.1' );
-	wp_enqueue_style( 'awplife-we-admin-modern', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/admin-modern.css', array( 'awplife-we-bootstrap-css' ), '1.6.1' );
+	wp_enqueue_script( 'awplife-we-admin-ui', AWPLIFE_WE_PLUGIN_PATH . 'assets/js/admin-ui-enhancements.js', array( 'jquery' ), '1.6.2', true );
+	wp_enqueue_style( 'awplife-we-bootstrap-css', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/bootstrap.css', array(), '1.6.2' );
+	wp_enqueue_style( 'awplife-we-font-awesome-css', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/font-awesome.css', array(), '1.6.2' );
+	wp_enqueue_style( 'awplife-we-admin-modern', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/admin-modern.css', array( 'awplife-we-bootstrap-css' ), '1.6.2' );
 	wp_enqueue_style( 'wp-color-picker' );
 	wp_enqueue_script( 'wp-color-picker' );
 
@@ -511,7 +511,7 @@ function weather_effect_setting_page() {
 			$gift                    = isset( $_POST['gift'] ) ? sanitize_text_field( wp_unslash( $_POST['gift'] ) ) : '';
 			$christmas_gift          = isset( $_POST['christmas_gift'] ) ? sanitize_text_field( wp_unslash( $_POST['christmas_gift'] ) ) : 'gift3';
 			$snowman                 = isset( $_POST['snowman'] ) ? sanitize_text_field( wp_unslash( $_POST['snowman'] ) ) : '';
-			$christmas_snowman       = isset( $_POST['christmas_snowman'] ) ? sanitize_text_field( wp_unslash( $_POST['christmas_snowman'] ) ) : 'Snowman3';
+			$christmas_snowman       = isset( $_POST['christmas_snowman'] ) ? sanitize_text_field( wp_unslash( $_POST['christmas_snowman'] ) ) : 'snowman3';
 			$snow_flake              = isset( $_POST['snow_flake'] ) ? sanitize_text_field( wp_unslash( $_POST['snow_flake'] ) ) : '';
 			$christmas_snow_flake    = isset( $_POST['christmas_snow_flake'] ) ? sanitize_text_field( wp_unslash( $_POST['christmas_snow_flake'] ) ) : 'flack2';
 			$christmas_min_size_leaf = isset( $_POST['christmas_min_size_leaf'] ) ? absint( $_POST['christmas_min_size_leaf'] ) : 20;
@@ -735,6 +735,6 @@ add_action( 'admin_enqueue_scripts', 'weather_effect_admin_styles' );
 function weather_effect_admin_styles() {
 	$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 	if ( 'awplife-our-themes' === $page || 'awplife-our-plugins' === $page ) {
-		wp_enqueue_style( 'awplife-we-our-plugins-style', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/our-plugins-style.css', array(), '1.6.1' );
+		wp_enqueue_style( 'awplife-we-our-plugins-style', AWPLIFE_WE_PLUGIN_PATH . 'assets/css/our-plugins-style.css', array(), '1.6.2' );
 	}
 }

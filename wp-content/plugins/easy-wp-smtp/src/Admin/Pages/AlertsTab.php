@@ -108,11 +108,11 @@ class AlertsTab extends PageAbstract {
 
 				<div id="easy-wp-smtp-setting-row-alert_event_types" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-row--has-divider">
 					<div class="easy-wp-smtp-setting-row__label">
-						<label for="easy-wp-smtp-setting-alert_event_types">
+						<label id="easy-wp-smtp-setting-alert_event_types-label">
 							<?php esc_html_e( 'Notify when', 'easy-wp-smtp' ); ?>
 						</label>
 					</div>
-					<div class="easy-wp-smtp-setting-row__field">
+					<div class="easy-wp-smtp-setting-row__field" role="group" aria-labelledby="easy-wp-smtp-setting-alert_event_types-label">
 						<div class="easy-wp-smtp-setting-row__sub-row">
 							<label class="easy-wp-smtp-toggle" for="easy-wp-smtp-setting-alert_events_email_fails">
 								<input name="easy-wp-smtp[alert_events][email_fails]" type="checkbox"

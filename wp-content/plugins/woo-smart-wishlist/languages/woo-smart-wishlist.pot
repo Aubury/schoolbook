@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPC Smart Wishlist for WooCommerce 6.3.0\n"
+"Project-Id-Version: WPC Smart Wishlist for WooCommerce 6.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-smart-wishlist\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T03:58:22+00:00\n"
+"POT-Creation-Date: 2026-12-16T03:46:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-smart-wishlist\n"
@@ -40,18 +40,18 @@ msgid "https://wpclever.net"
 msgstr ""
 
 #: includes/class-helper.php:701
-#: wpc-smart-wishlist.php:798
-#: wpc-smart-wishlist.php:2032
-#: wpc-smart-wishlist.php:2142
-#: wpc-smart-wishlist.php:2180
-#: wpc-smart-wishlist.php:2492
-#: wpc-smart-wishlist.php:2579
-#: wpc-smart-wishlist.php:3034
-#: wpc-smart-wishlist.php:3060
-#: wpc-smart-wishlist.php:3274
-#: wpc-smart-wishlist.php:3532
-#: wpc-smart-wishlist.php:3539
-#: wpc-smart-wishlist.php:3684
+#: wpc-smart-wishlist.php:816
+#: wpc-smart-wishlist.php:2050
+#: wpc-smart-wishlist.php:2160
+#: wpc-smart-wishlist.php:2198
+#: wpc-smart-wishlist.php:2510
+#: wpc-smart-wishlist.php:2597
+#: wpc-smart-wishlist.php:3052
+#: wpc-smart-wishlist.php:3078
+#: wpc-smart-wishlist.php:3292
+#: wpc-smart-wishlist.php:3550
+#: wpc-smart-wishlist.php:3557
+#: wpc-smart-wishlist.php:3702
 msgid "Wishlist"
 msgstr ""
 
@@ -77,9 +77,9 @@ msgstr ""
 
 #. translators: %s is a link to the Settings page.
 #: includes/class-statistics.php:263
-#: wpc-smart-wishlist.php:1074
-#: wpc-smart-wishlist.php:1115
-#: wpc-smart-wishlist.php:2651
+#: wpc-smart-wishlist.php:1092
+#: wpc-smart-wishlist.php:1133
+#: wpc-smart-wishlist.php:2669
 msgid "Settings"
 msgstr ""
 
@@ -116,1207 +116,1208 @@ msgid "Total Removed"
 msgstr ""
 
 #: wpc-smart-wishlist.php:370
-#: wpc-smart-wishlist.php:466
-#: wpc-smart-wishlist.php:522
-#: wpc-smart-wishlist.php:781
-#: wpc-smart-wishlist.php:2417
-#: wpc-smart-wishlist.php:2587
+#: wpc-smart-wishlist.php:478
+#: wpc-smart-wishlist.php:534
+#: wpc-smart-wishlist.php:799
+#: wpc-smart-wishlist.php:2435
+#: wpc-smart-wishlist.php:2605
 msgid "Please log in to use the Wishlist!"
 msgstr ""
 
 #: wpc-smart-wishlist.php:371
-#: wpc-smart-wishlist.php:493
-#: wpc-smart-wishlist.php:546
-#: wpc-smart-wishlist.php:572
-#: wpc-smart-wishlist.php:2384
-#: wpc-smart-wishlist.php:2905
+#: wpc-smart-wishlist.php:505
+#: wpc-smart-wishlist.php:558
+#: wpc-smart-wishlist.php:584
+#: wpc-smart-wishlist.php:2402
+#: wpc-smart-wishlist.php:2923
 msgid "There are no products on the Wishlist!"
 msgstr ""
 
 #: wpc-smart-wishlist.php:379
-#: wpc-smart-wishlist.php:393
-#: wpc-smart-wishlist.php:445
-#: wpc-smart-wishlist.php:501
-#: wpc-smart-wishlist.php:2439
+#: wpc-smart-wishlist.php:406
+#: wpc-smart-wishlist.php:457
+#: wpc-smart-wishlist.php:513
+#: wpc-smart-wishlist.php:2457
 msgid "Have an error, please try again!"
 msgstr ""
 
-#: wpc-smart-wishlist.php:421
-#: wpc-smart-wishlist.php:2329
+#: wpc-smart-wishlist.php:433
+#: wpc-smart-wishlist.php:2347
 msgid "{name} has been added to Wishlist."
 msgstr ""
 
-#: wpc-smart-wishlist.php:424
-#: wpc-smart-wishlist.php:2340
+#: wpc-smart-wishlist.php:436
+#: wpc-smart-wishlist.php:2358
 msgid "{name} is already in the Wishlist."
 msgstr ""
 
-#: wpc-smart-wishlist.php:471
-#: wpc-smart-wishlist.php:527
+#: wpc-smart-wishlist.php:483
+#: wpc-smart-wishlist.php:539
 msgid "You are not allowed to remove products from this wishlist!"
 msgstr ""
 
-#: wpc-smart-wishlist.php:485
-#: wpc-smart-wishlist.php:2351
+#: wpc-smart-wishlist.php:497
+#: wpc-smart-wishlist.php:2369
 msgid "Product has been removed from the Wishlist."
 msgstr ""
 
-#: wpc-smart-wishlist.php:498
-#: wpc-smart-wishlist.php:2406
+#: wpc-smart-wishlist.php:510
+#: wpc-smart-wishlist.php:2424
 msgid "The product does not exist on the Wishlist!"
 msgstr ""
 
-#: wpc-smart-wishlist.php:545
-#: wpc-smart-wishlist.php:2373
+#: wpc-smart-wishlist.php:557
+#: wpc-smart-wishlist.php:2391
 msgid "All products have been removed from the Wishlist!"
 msgstr ""
 
-#: wpc-smart-wishlist.php:571
-#: wpc-smart-wishlist.php:601
-#: wpc-smart-wishlist.php:626
-#: wpc-smart-wishlist.php:830
+#: wpc-smart-wishlist.php:583
+#: wpc-smart-wishlist.php:613
+#: wpc-smart-wishlist.php:638
+#: wpc-smart-wishlist.php:848
 msgid "Please log in to use Wishlist!"
 msgstr ""
 
-#: wpc-smart-wishlist.php:664
+#: wpc-smart-wishlist.php:676
 msgid "Wishlist name cannot be empty."
 msgstr ""
 
-#: wpc-smart-wishlist.php:672
+#: wpc-smart-wishlist.php:684
 msgid "You are not allowed to rename this wishlist."
 msgstr ""
 
-#: wpc-smart-wishlist.php:685
+#: wpc-smart-wishlist.php:697
+#: wpc-smart-wishlist.php:708
 msgid "Wishlist not found."
 msgstr ""
 
-#: wpc-smart-wishlist.php:700
+#: wpc-smart-wishlist.php:718
 msgid "Wishlist renamed successfully."
 msgstr ""
 
-#: wpc-smart-wishlist.php:748
-#: wpc-smart-wishlist.php:2021
-#: wpc-smart-wishlist.php:2581
+#: wpc-smart-wishlist.php:766
+#: wpc-smart-wishlist.php:2039
+#: wpc-smart-wishlist.php:2599
 msgid "Browse wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:751
-#: wpc-smart-wishlist.php:2010
-#: wpc-smart-wishlist.php:2580
+#: wpc-smart-wishlist.php:769
+#: wpc-smart-wishlist.php:2028
+#: wpc-smart-wishlist.php:2598
 msgid "Add to wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:862
+#: wpc-smart-wishlist.php:880
 msgid "This wishlist does not exist."
 msgstr ""
 
-#: wpc-smart-wishlist.php:878
-#: wpc-smart-wishlist.php:2301
-#: wpc-smart-wishlist.php:2594
+#: wpc-smart-wishlist.php:896
+#: wpc-smart-wishlist.php:2319
+#: wpc-smart-wishlist.php:2612
 msgid "Unfollow"
 msgstr ""
 
-#: wpc-smart-wishlist.php:880
-#: wpc-smart-wishlist.php:1329
-#: wpc-smart-wishlist.php:2290
-#: wpc-smart-wishlist.php:2593
+#: wpc-smart-wishlist.php:898
+#: wpc-smart-wishlist.php:1347
+#: wpc-smart-wishlist.php:2308
+#: wpc-smart-wishlist.php:2611
 msgid "Follow"
 msgstr ""
 
-#: wpc-smart-wishlist.php:887
-#: wpc-smart-wishlist.php:3182
-#: wpc-smart-wishlist.php:3196
+#: wpc-smart-wishlist.php:905
+#: wpc-smart-wishlist.php:3200
+#: wpc-smart-wishlist.php:3214
 msgid "Rename"
 msgstr ""
 
-#: wpc-smart-wishlist.php:919
-#: wpc-smart-wishlist.php:2268
-#: wpc-smart-wishlist.php:2592
-#: wpc-smart-wishlist.php:2596
-#: wpc-smart-wishlist.php:3201
+#: wpc-smart-wishlist.php:937
+#: wpc-smart-wishlist.php:2286
+#: wpc-smart-wishlist.php:2610
+#: wpc-smart-wishlist.php:2614
+#: wpc-smart-wishlist.php:3219
 msgid "Followed"
 msgstr ""
 
-#: wpc-smart-wishlist.php:940
-#: wpc-smart-wishlist.php:2312
+#: wpc-smart-wishlist.php:958
+#: wpc-smart-wishlist.php:2330
 msgid "Allow collaboration (any logged-in user with the link can add or remove items)"
 msgstr ""
 
-#: wpc-smart-wishlist.php:955
+#: wpc-smart-wishlist.php:973
 msgid "Search products to add..."
 msgstr ""
 
-#: wpc-smart-wishlist.php:973
-#: wpc-smart-wishlist.php:1892
+#: wpc-smart-wishlist.php:991
+#: wpc-smart-wishlist.php:1910
 msgid "Facebook"
 msgstr ""
 
-#: wpc-smart-wishlist.php:974
-#: wpc-smart-wishlist.php:1893
+#: wpc-smart-wishlist.php:992
+#: wpc-smart-wishlist.php:1911
 msgid "Twitter"
 msgstr ""
 
-#: wpc-smart-wishlist.php:975
-#: wpc-smart-wishlist.php:1894
+#: wpc-smart-wishlist.php:993
+#: wpc-smart-wishlist.php:1912
 msgid "Pinterest"
 msgstr ""
 
-#: wpc-smart-wishlist.php:976
-#: wpc-smart-wishlist.php:1895
+#: wpc-smart-wishlist.php:994
+#: wpc-smart-wishlist.php:1913
 msgid "Mail"
 msgstr ""
 
-#: wpc-smart-wishlist.php:989
+#: wpc-smart-wishlist.php:1007
 msgid "Share on:"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1002
+#: wpc-smart-wishlist.php:1020
 msgid "Wishlist link:"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1004
+#: wpc-smart-wishlist.php:1022
 msgid "Copy"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1039
+#: wpc-smart-wishlist.php:1057
 msgid "Wishlist Cookies & Data"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1040
+#: wpc-smart-wishlist.php:1058
 msgid "Suggested text you can include in your store privacy policy regarding the wishlist feature:"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1041
+#: wpc-smart-wishlist.php:1059
 msgid "Suggested text:"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1042
+#: wpc-smart-wishlist.php:1060
 msgid "When you add products to your wishlist on our store, we save the selected product IDs, timestamps, and optional notes so you can view or purchase those items later."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1043
+#: wpc-smart-wishlist.php:1061
 msgid "To provide this functionality, we use the following functional cookies (none of which are set for guests until you first add an item to your wishlist):"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1044
+#: wpc-smart-wishlist.php:1062
 msgid "<code>woosw_key</code> (expires after 7 days): Stores a random alphanumeric wishlist identifier so your saved items can be retrieved across visits. It does not contain personal or payment data."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1045
+#: wpc-smart-wishlist.php:1063
 msgid "<code>woosw_token</code> (expires after 7 days, HttpOnly): Verifies ownership of a guest wishlist in your browser to prevent unauthorized modifications."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1046
+#: wpc-smart-wishlist.php:1064
 msgid "<code>woosw_key_ori</code> (expires up to 7 days, HttpOnly): Temporarily remembers an existing guest wishlist identifier when you sign in so it can be restored when you sign out, and is removed upon logout."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1047
+#: wpc-smart-wishlist.php:1065
 msgid "If you are signed in to an account, your wishlist identifiers are linked to your user profile in our database."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1076
-#: wpc-smart-wishlist.php:1119
-#: wpc-smart-wishlist.php:2000
+#: wpc-smart-wishlist.php:1094
+#: wpc-smart-wishlist.php:1137
+#: wpc-smart-wishlist.php:2018
 msgid "Localization"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1078
-#: wpc-smart-wishlist.php:1123
+#: wpc-smart-wishlist.php:1096
+#: wpc-smart-wishlist.php:1141
 msgid "Statistics"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1080
-#: wpc-smart-wishlist.php:1097
-#: wpc-smart-wishlist.php:1265
-#: wpc-smart-wishlist.php:1705
-#: wpc-smart-wishlist.php:2152
+#: wpc-smart-wishlist.php:1098
+#: wpc-smart-wishlist.php:1115
+#: wpc-smart-wishlist.php:1283
+#: wpc-smart-wishlist.php:1723
+#: wpc-smart-wishlist.php:2170
 msgid "Premium"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1095
+#: wpc-smart-wishlist.php:1113
 msgid "WPC Smart Wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1101
+#: wpc-smart-wishlist.php:1119
 msgid "A powerful tool to help customers save products for buying later."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1127
-#: wpc-smart-wishlist.php:1279
-#: wpc-smart-wishlist.php:2166
-#: wpc-smart-wishlist.php:2457
-#: wpc-smart-wishlist.php:2652
+#: wpc-smart-wishlist.php:1145
+#: wpc-smart-wishlist.php:1297
+#: wpc-smart-wishlist.php:2184
+#: wpc-smart-wishlist.php:2475
+#: wpc-smart-wishlist.php:2670
 msgid "Premium Version"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1131
+#: wpc-smart-wishlist.php:1149
 msgid "Essential Kit"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1138
+#: wpc-smart-wishlist.php:1156
 msgid "Settings updated."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1182
+#: wpc-smart-wishlist.php:1200
 msgid "General"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1183
+#: wpc-smart-wishlist.php:1201
 msgid "General settings for wishlist behavior and data."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1186
+#: wpc-smart-wishlist.php:1204
 msgid "Disable for unauthenticated users"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1191
-#: wpc-smart-wishlist.php:1204
-#: wpc-smart-wishlist.php:1219
-#: wpc-smart-wishlist.php:1234
-#: wpc-smart-wishlist.php:1249
-#: wpc-smart-wishlist.php:1292
-#: wpc-smart-wishlist.php:1318
-#: wpc-smart-wishlist.php:1334
-#: wpc-smart-wishlist.php:1349
-#: wpc-smart-wishlist.php:1632
-#: wpc-smart-wishlist.php:1711
-#: wpc-smart-wishlist.php:1726
-#: wpc-smart-wishlist.php:1741
-#: wpc-smart-wishlist.php:1756
-#: wpc-smart-wishlist.php:1856
-#: wpc-smart-wishlist.php:1871
-#: wpc-smart-wishlist.php:1904
-msgid "Yes"
-msgstr ""
-
-#: wpc-smart-wishlist.php:1194
-#: wpc-smart-wishlist.php:1207
+#: wpc-smart-wishlist.php:1209
 #: wpc-smart-wishlist.php:1222
 #: wpc-smart-wishlist.php:1237
 #: wpc-smart-wishlist.php:1252
-#: wpc-smart-wishlist.php:1295
-#: wpc-smart-wishlist.php:1321
-#: wpc-smart-wishlist.php:1337
+#: wpc-smart-wishlist.php:1267
+#: wpc-smart-wishlist.php:1310
+#: wpc-smart-wishlist.php:1336
 #: wpc-smart-wishlist.php:1352
-#: wpc-smart-wishlist.php:1393
-#: wpc-smart-wishlist.php:1635
-#: wpc-smart-wishlist.php:1669
-#: wpc-smart-wishlist.php:1685
-#: wpc-smart-wishlist.php:1714
+#: wpc-smart-wishlist.php:1367
+#: wpc-smart-wishlist.php:1650
 #: wpc-smart-wishlist.php:1729
 #: wpc-smart-wishlist.php:1744
 #: wpc-smart-wishlist.php:1759
-#: wpc-smart-wishlist.php:1859
+#: wpc-smart-wishlist.php:1774
 #: wpc-smart-wishlist.php:1874
-#: wpc-smart-wishlist.php:1907
+#: wpc-smart-wishlist.php:1889
+#: wpc-smart-wishlist.php:1922
+msgid "Yes"
+msgstr ""
+
+#: wpc-smart-wishlist.php:1212
+#: wpc-smart-wishlist.php:1225
+#: wpc-smart-wishlist.php:1240
+#: wpc-smart-wishlist.php:1255
+#: wpc-smart-wishlist.php:1270
+#: wpc-smart-wishlist.php:1313
+#: wpc-smart-wishlist.php:1339
+#: wpc-smart-wishlist.php:1355
+#: wpc-smart-wishlist.php:1370
+#: wpc-smart-wishlist.php:1411
+#: wpc-smart-wishlist.php:1653
+#: wpc-smart-wishlist.php:1687
+#: wpc-smart-wishlist.php:1703
+#: wpc-smart-wishlist.php:1732
+#: wpc-smart-wishlist.php:1747
+#: wpc-smart-wishlist.php:1762
+#: wpc-smart-wishlist.php:1777
+#: wpc-smart-wishlist.php:1877
+#: wpc-smart-wishlist.php:1892
 #: wpc-smart-wishlist.php:1925
+#: wpc-smart-wishlist.php:1943
 msgid "No"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1200
+#: wpc-smart-wishlist.php:1218
 msgid "Auto remove"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1211
+#: wpc-smart-wishlist.php:1229
 msgid "Auto remove product from the wishlist after adding to the cart."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1215
+#: wpc-smart-wishlist.php:1233
 msgid "Reload the count"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1226
+#: wpc-smart-wishlist.php:1244
 msgid "Reload the count when opening the page?"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1230
+#: wpc-smart-wishlist.php:1248
 msgid "Wishlist variations"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1241
+#: wpc-smart-wishlist.php:1259
 msgid "Wishlist selected variation instead of the main variable product."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1245
+#: wpc-smart-wishlist.php:1263
 msgid "Enable statistics"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1256
+#: wpc-smart-wishlist.php:1274
 msgid "When enabled, add or delete operations will be recorded in the wpc_wishlist_stats table in your database, and you can track detailed statistics over time on the Statistics tab."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1263
-#: wpc-smart-wishlist.php:2150
+#: wpc-smart-wishlist.php:1281
+#: wpc-smart-wishlist.php:2168
 msgid "Multiple Wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1268
+#: wpc-smart-wishlist.php:1286
 msgid "Allow customers to create and manage multiple wishlists."
 msgstr ""
 
 #. translators: %s: Link to premium version
-#: wpc-smart-wishlist.php:1278
-#: wpc-smart-wishlist.php:2165
+#: wpc-smart-wishlist.php:1296
+#: wpc-smart-wishlist.php:2183
 #, php-format
 msgid "This feature is only available on the %s."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1287
+#: wpc-smart-wishlist.php:1305
 msgid "Enable"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1299
+#: wpc-smart-wishlist.php:1317
 msgid "Enable/disable multiple wishlist."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1303
+#: wpc-smart-wishlist.php:1321
 msgid "Maximum wishlists per user"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1310
+#: wpc-smart-wishlist.php:1328
 msgid "The maximum number of wishlists a user can create (does not include followed wishlists)."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1314
+#: wpc-smart-wishlist.php:1332
 msgid "Choose wishlist when adding"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1325
+#: wpc-smart-wishlist.php:1343
 msgid "Show a popup to choose which wishlist when adding a product. Only works when the user has more than one wishlist. If disabled, products will be added to the default wishlist set by the user in Manage wishlists."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1340
+#: wpc-smart-wishlist.php:1358
 msgid "Allow users to follow others' wishlists."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1344
+#: wpc-smart-wishlist.php:1362
 msgid "Collaboration"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1355
+#: wpc-smart-wishlist.php:1373
 msgid "Enable collaboration feature for wishlists."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1361
-#: wpc-smart-wishlist.php:1369
+#: wpc-smart-wishlist.php:1379
+#: wpc-smart-wishlist.php:1387
 msgid "Button"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1362
+#: wpc-smart-wishlist.php:1380
 msgid "Settings for \"Add to wishlist\" button."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1365
+#: wpc-smart-wishlist.php:1383
 msgid "Type"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1372
+#: wpc-smart-wishlist.php:1390
 msgid "Link"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1378
-#: wpc-smart-wishlist.php:1867
+#: wpc-smart-wishlist.php:1396
+#: wpc-smart-wishlist.php:1885
 msgid "Use icon"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1384
+#: wpc-smart-wishlist.php:1402
 msgid "Icon on the left"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1387
+#: wpc-smart-wishlist.php:1405
 msgid "Icon on the right"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1390
+#: wpc-smart-wishlist.php:1408
 msgid "Icon only"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1399
+#: wpc-smart-wishlist.php:1417
 msgid "Normal icon"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1411
+#: wpc-smart-wishlist.php:1429
 msgid "Added icon"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1423
+#: wpc-smart-wishlist.php:1441
 msgid "Loading icon"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1435
-#: wpc-smart-wishlist.php:1964
+#: wpc-smart-wishlist.php:1453
+#: wpc-smart-wishlist.php:1982
 msgid "Action"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1441
+#: wpc-smart-wishlist.php:1459
 msgid "Show message"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1444
-#: wpc-smart-wishlist.php:1484
-#: wpc-smart-wishlist.php:1971
+#: wpc-smart-wishlist.php:1462
+#: wpc-smart-wishlist.php:1502
+#: wpc-smart-wishlist.php:1989
 msgid "Open wishlist popup"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1447
+#: wpc-smart-wishlist.php:1465
 msgid "Add to wishlist solely"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1451
+#: wpc-smart-wishlist.php:1469
 msgid "Action triggered by clicking on the wishlist button."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1455
+#: wpc-smart-wishlist.php:1473
 msgid "Message position"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1459
+#: wpc-smart-wishlist.php:1477
 msgid "right-top"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1462
+#: wpc-smart-wishlist.php:1480
 msgid "right-bottom"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1465
+#: wpc-smart-wishlist.php:1483
 msgid "center-top"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1468
+#: wpc-smart-wishlist.php:1486
 msgid "center-bottom"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1471
+#: wpc-smart-wishlist.php:1489
 msgid "left-top"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1474
+#: wpc-smart-wishlist.php:1492
 msgid "left-bottom"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1480
+#: wpc-smart-wishlist.php:1498
 msgid "Action (added)"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1487
-#: wpc-smart-wishlist.php:1968
-#: wpc-smart-wishlist.php:2103
-#: wpc-smart-wishlist.php:2109
-#: wpc-smart-wishlist.php:3110
+#: wpc-smart-wishlist.php:1505
+#: wpc-smart-wishlist.php:1986
+#: wpc-smart-wishlist.php:2121
+#: wpc-smart-wishlist.php:2127
+#: wpc-smart-wishlist.php:3128
 msgid "Open wishlist page"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1490
+#: wpc-smart-wishlist.php:1508
 msgid "Remove from wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1494
+#: wpc-smart-wishlist.php:1512
 msgid "Action triggered by clicking on the wishlist button of a product that was added to wishlist."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1499
+#: wpc-smart-wishlist.php:1517
 msgid "Extra class (optional)"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1507
+#: wpc-smart-wishlist.php:1525
 msgid "Add extra class for action button/link, split by one space."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1512
+#: wpc-smart-wishlist.php:1530
 msgid "Position on archive page"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1517
+#: wpc-smart-wishlist.php:1535
 msgid "Above title"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1518
-#: wpc-smart-wishlist.php:1546
+#: wpc-smart-wishlist.php:1536
+#: wpc-smart-wishlist.php:1564
 msgid "Under title"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1519
-#: wpc-smart-wishlist.php:1547
+#: wpc-smart-wishlist.php:1537
+#: wpc-smart-wishlist.php:1565
 msgid "Under rating"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1520
+#: wpc-smart-wishlist.php:1538
 msgid "Under price"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1521
-#: wpc-smart-wishlist.php:1549
+#: wpc-smart-wishlist.php:1539
+#: wpc-smart-wishlist.php:1567
 msgid "Above add to cart button"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1522
-#: wpc-smart-wishlist.php:1550
+#: wpc-smart-wishlist.php:1540
+#: wpc-smart-wishlist.php:1568
 msgid "Under add to cart button"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1523
-#: wpc-smart-wishlist.php:1553
+#: wpc-smart-wishlist.php:1541
+#: wpc-smart-wishlist.php:1571
 msgid "None (hide it)"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1541
+#: wpc-smart-wishlist.php:1559
 msgid "Position on single page"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1548
+#: wpc-smart-wishlist.php:1566
 msgid "Under excerpt"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1551
+#: wpc-smart-wishlist.php:1569
 msgid "Under meta"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1552
+#: wpc-smart-wishlist.php:1570
 msgid "Under sharing"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1571
+#: wpc-smart-wishlist.php:1589
 msgid "Shortcode"
 msgstr ""
 
 #. translators: shortcode
-#: wpc-smart-wishlist.php:1574
+#: wpc-smart-wishlist.php:1592
 #, php-format
 msgid "You can add a button manually by using the shortcode %1$s, e.g. %2$s for the product whose ID is 99."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1579
+#: wpc-smart-wishlist.php:1597
 msgid "Categories"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1595
+#: wpc-smart-wishlist.php:1613
 msgid "All categories"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1602
+#: wpc-smart-wishlist.php:1620
 msgid "Only show the wishlist button for products in selected categories."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1608
+#: wpc-smart-wishlist.php:1626
 msgid "Popup"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1609
+#: wpc-smart-wishlist.php:1627
 msgid "Settings for the wishlist popup."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1612
+#: wpc-smart-wishlist.php:1630
 msgid "Position"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1616
+#: wpc-smart-wishlist.php:1634
 msgid "Center"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1619
+#: wpc-smart-wishlist.php:1637
 msgid "Right"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1622
+#: wpc-smart-wishlist.php:1640
 msgid "Left"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1628
+#: wpc-smart-wishlist.php:1646
 msgid "Use perfect-scrollbar"
 msgstr ""
 
 #. translators: link
-#: wpc-smart-wishlist.php:1639
+#: wpc-smart-wishlist.php:1657
 #, php-format
 msgid "Read more about %s"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1643
+#: wpc-smart-wishlist.php:1661
 msgid "Color"
 msgstr ""
 
 #. translators: color
-#: wpc-smart-wishlist.php:1652
+#: wpc-smart-wishlist.php:1670
 #, php-format
 msgid "Choose the color, default %s"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1656
+#: wpc-smart-wishlist.php:1674
 msgid "Link to individual product"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1660
+#: wpc-smart-wishlist.php:1678
 msgid "Yes, open in the same tab"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1663
+#: wpc-smart-wishlist.php:1681
 msgid "Yes, open in the new tab"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1666
+#: wpc-smart-wishlist.php:1684
 msgid "Yes, open quick view popup"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1681
+#: wpc-smart-wishlist.php:1699
 msgid "Show price change"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1688
+#: wpc-smart-wishlist.php:1706
 msgid "Increase only"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1691
+#: wpc-smart-wishlist.php:1709
 msgid "Decrease only"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1694
+#: wpc-smart-wishlist.php:1712
 msgid "Both increase and decrease"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1698
+#: wpc-smart-wishlist.php:1716
 msgid "Show price change since a product was added."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1703
+#: wpc-smart-wishlist.php:1721
 msgid "Use notes"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1718
+#: wpc-smart-wishlist.php:1736
 msgid "Allow the wishlist owner to add notes for each product."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1722
+#: wpc-smart-wishlist.php:1740
 msgid "Show notes publicly"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1733
+#: wpc-smart-wishlist.php:1751
 msgid "Show notes on each product for all visitors. The wishlist owner always can view/add/edit their notes."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1737
-#: wpc-smart-wishlist.php:2037
+#: wpc-smart-wishlist.php:1755
+#: wpc-smart-wishlist.php:2055
 msgid "Empty wishlist button"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1748
+#: wpc-smart-wishlist.php:1766
 msgid "Show empty wishlist button on the popup?"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1752
+#: wpc-smart-wishlist.php:1770
 msgid "Search"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1763
+#: wpc-smart-wishlist.php:1781
 msgid "Show search input on the popup to filter products by name or note."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1767
+#: wpc-smart-wishlist.php:1785
 msgid "Continue shopping link"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1775
+#: wpc-smart-wishlist.php:1793
 msgid "By default, the wishlist popup will only be closed when customers click on the \"Continue Shopping\" button."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1780
+#: wpc-smart-wishlist.php:1798
 msgid "Suggested products"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1782
+#: wpc-smart-wishlist.php:1800
 msgid "Show suggested products below products list."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1783
+#: wpc-smart-wishlist.php:1801
 msgid "Limit"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1796
+#: wpc-smart-wishlist.php:1814
 msgid "Related products"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1803
+#: wpc-smart-wishlist.php:1821
 msgid "Upsells products"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1810
+#: wpc-smart-wishlist.php:1828
 msgid "Cross-sells products"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1817
+#: wpc-smart-wishlist.php:1835
 msgid "Compare"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1835
+#: wpc-smart-wishlist.php:1853
 msgid "Page"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1836
+#: wpc-smart-wishlist.php:1854
 msgid "Settings for wishlist page."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1839
+#: wpc-smart-wishlist.php:1857
 msgid "Wishlist page"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1844
+#: wpc-smart-wishlist.php:1862
 msgid "Choose a page"
 msgstr ""
 
 #. translators: shortcode
-#: wpc-smart-wishlist.php:1848
+#: wpc-smart-wishlist.php:1866
 #, php-format
 msgid "Add shortcode %s to display the wishlist on a page."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1852
+#: wpc-smart-wishlist.php:1870
 msgid "Share buttons"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1863
+#: wpc-smart-wishlist.php:1881
 msgid "Enable share buttons on the wishlist page?"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1880
+#: wpc-smart-wishlist.php:1898
 msgid "Social links"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1900
+#: wpc-smart-wishlist.php:1918
 msgid "Copy link"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1911
+#: wpc-smart-wishlist.php:1929
 msgid "Enable copy wishlist link to share?"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1915
+#: wpc-smart-wishlist.php:1933
 msgid "Add Wishlist link to My Account"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1919
+#: wpc-smart-wishlist.php:1937
 msgid "Yes, open wishlist page"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1922
+#: wpc-smart-wishlist.php:1940
 msgid "Yes, open wishlist popup"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1933
+#: wpc-smart-wishlist.php:1951
 msgid "Menu"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1934
+#: wpc-smart-wishlist.php:1952
 msgid "Settings for the wishlist menu item."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1937
+#: wpc-smart-wishlist.php:1955
 msgid "Menu(s)"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1956
+#: wpc-smart-wishlist.php:1974
 msgid "Haven't any menu yet. Please go to Appearance > Menus to create one."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1960
+#: wpc-smart-wishlist.php:1978
 msgid "Choose the menu(s) you want to add the \"wishlist menu\" at the end."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1975
+#: wpc-smart-wishlist.php:1993
 msgid "Action when clicking on the \"wishlist menu\"."
 msgstr ""
 
-#: wpc-smart-wishlist.php:1982
-#: wpc-smart-wishlist.php:2446
+#: wpc-smart-wishlist.php:2000
+#: wpc-smart-wishlist.php:2464
 msgid "Save Changes"
 msgstr ""
 
-#: wpc-smart-wishlist.php:1992
-#: wpc-smart-wishlist.php:2451
+#: wpc-smart-wishlist.php:2010
+#: wpc-smart-wishlist.php:2469
 msgid "Import / Export"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2001
+#: wpc-smart-wishlist.php:2019
 msgid "Leave blank to use the default text and its equivalent translation in multiple languages."
 msgstr ""
 
-#: wpc-smart-wishlist.php:2004
+#: wpc-smart-wishlist.php:2022
 msgid "Button text"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2015
+#: wpc-smart-wishlist.php:2033
 msgid "Button text (added)"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2026
+#: wpc-smart-wishlist.php:2044
 msgid "Wishlist popup heading"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2043
-#: wpc-smart-wishlist.php:3081
+#: wpc-smart-wishlist.php:2061
+#: wpc-smart-wishlist.php:3099
 msgid "remove all"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2048
+#: wpc-smart-wishlist.php:2066
 msgid "Search placeholder"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2054
-#: wpc-smart-wishlist.php:2586
-#: wpc-smart-wishlist.php:3095
+#: wpc-smart-wishlist.php:2072
+#: wpc-smart-wishlist.php:2604
+#: wpc-smart-wishlist.php:3113
 msgid "Search by name or note..."
 msgstr ""
 
-#: wpc-smart-wishlist.php:2059
-#: wpc-smart-wishlist.php:2065
-#: wpc-smart-wishlist.php:2831
+#: wpc-smart-wishlist.php:2077
+#: wpc-smart-wishlist.php:2083
+#: wpc-smart-wishlist.php:2849
 msgid "Add note"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2070
+#: wpc-smart-wishlist.php:2088
 msgid "Save note"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2076
+#: wpc-smart-wishlist.php:2094
 msgid "Save"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2081
+#: wpc-smart-wishlist.php:2099
 msgid "Price increase"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2087
-#: wpc-smart-wishlist.php:2786
-#: wpc-smart-wishlist.php:2809
+#: wpc-smart-wishlist.php:2105
+#: wpc-smart-wishlist.php:2804
+#: wpc-smart-wishlist.php:2827
 msgid "Increase {percentage} since added"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2092
+#: wpc-smart-wishlist.php:2110
 msgid "Price decrease"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2098
-#: wpc-smart-wishlist.php:2798
+#: wpc-smart-wishlist.php:2116
+#: wpc-smart-wishlist.php:2816
 msgid "Decrease {percentage} since added"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2114
-#: wpc-smart-wishlist.php:2120
-#: wpc-smart-wishlist.php:3115
+#: wpc-smart-wishlist.php:2132
+#: wpc-smart-wishlist.php:2138
+#: wpc-smart-wishlist.php:3133
 msgid "Continue shopping"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2125
+#: wpc-smart-wishlist.php:2143
 msgid "Suggested"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2131
-#: wpc-smart-wishlist.php:2918
+#: wpc-smart-wishlist.php:2149
+#: wpc-smart-wishlist.php:2936
 msgid "You may be interested in&hellip;"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2136
+#: wpc-smart-wishlist.php:2154
 msgid "Menu item label"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2155
+#: wpc-smart-wishlist.php:2173
 msgid "Localization settings for multiple wishlist feature."
 msgstr ""
 
-#: wpc-smart-wishlist.php:2174
+#: wpc-smart-wishlist.php:2192
 msgid "Primary wishlist name"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2185
-#: wpc-smart-wishlist.php:2191
-#: wpc-smart-wishlist.php:3087
-#: wpc-smart-wishlist.php:3131
+#: wpc-smart-wishlist.php:2203
+#: wpc-smart-wishlist.php:2209
+#: wpc-smart-wishlist.php:3105
+#: wpc-smart-wishlist.php:3149
 msgid "Manage wishlists"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2196
+#: wpc-smart-wishlist.php:2214
 msgid "Set default"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2202
-#: wpc-smart-wishlist.php:3214
+#: wpc-smart-wishlist.php:2220
+#: wpc-smart-wishlist.php:3232
 msgid "set default"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2207
-#: wpc-smart-wishlist.php:2598
-#: wpc-smart-wishlist.php:3212
+#: wpc-smart-wishlist.php:2225
+#: wpc-smart-wishlist.php:2616
+#: wpc-smart-wishlist.php:3230
 msgid "Default"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2213
+#: wpc-smart-wishlist.php:2231
 msgid "default"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2218
+#: wpc-smart-wishlist.php:2236
 msgid "Delete"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2224
-#: wpc-smart-wishlist.php:3222
+#: wpc-smart-wishlist.php:2242
+#: wpc-smart-wishlist.php:3240
 msgid "delete"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2229
+#: wpc-smart-wishlist.php:2247
 msgid "Wishlist name placeholder"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2235
-#: wpc-smart-wishlist.php:3235
+#: wpc-smart-wishlist.php:2253
+#: wpc-smart-wishlist.php:3253
 msgid "New Wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2240
+#: wpc-smart-wishlist.php:2258
 msgid "Add new wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2246
+#: wpc-smart-wishlist.php:2264
 msgid "Add New Wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2251
+#: wpc-smart-wishlist.php:2269
 msgid "Badge: Primary"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2257
-#: wpc-smart-wishlist.php:2595
-#: wpc-smart-wishlist.php:3184
+#: wpc-smart-wishlist.php:2275
+#: wpc-smart-wishlist.php:2613
+#: wpc-smart-wishlist.php:3202
 msgid "Primary"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2262
+#: wpc-smart-wishlist.php:2280
 msgid "Badge: Followed"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2273
+#: wpc-smart-wishlist.php:2291
 msgid "Badge: Collabable"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2279
-#: wpc-smart-wishlist.php:2597
-#: wpc-smart-wishlist.php:3203
+#: wpc-smart-wishlist.php:2297
+#: wpc-smart-wishlist.php:2615
+#: wpc-smart-wishlist.php:3221
 msgid "Collabable"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2284
+#: wpc-smart-wishlist.php:2302
 msgid "Follow text"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2295
+#: wpc-smart-wishlist.php:2313
 msgid "Unfollow text"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2306
+#: wpc-smart-wishlist.php:2324
 msgid "Collab label"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2319
+#: wpc-smart-wishlist.php:2337
 msgid "Message"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2320
+#: wpc-smart-wishlist.php:2338
 msgid "Localization settings for popup notifications and messages."
 msgstr ""
 
-#: wpc-smart-wishlist.php:2323
+#: wpc-smart-wishlist.php:2341
 msgid "Added to the wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2334
+#: wpc-smart-wishlist.php:2352
 msgid "Already in the wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2345
+#: wpc-smart-wishlist.php:2363
 msgid "Removed from wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2356
+#: wpc-smart-wishlist.php:2374
 msgid "Empty wishlist confirm"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2362
-#: wpc-smart-wishlist.php:2395
-#: wpc-smart-wishlist.php:2576
-#: wpc-smart-wishlist.php:2577
+#: wpc-smart-wishlist.php:2380
+#: wpc-smart-wishlist.php:2413
+#: wpc-smart-wishlist.php:2594
+#: wpc-smart-wishlist.php:2595
 msgid "This action cannot be undone. Are you sure?"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2367
+#: wpc-smart-wishlist.php:2385
 msgid "Empty wishlist notice"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2378
+#: wpc-smart-wishlist.php:2396
 msgid "Empty wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2389
+#: wpc-smart-wishlist.php:2407
 msgid "Delete wishlist confirm"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2400
+#: wpc-smart-wishlist.php:2418
 msgid "Product does not exist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2411
+#: wpc-smart-wishlist.php:2429
 msgid "Need to login"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2422
+#: wpc-smart-wishlist.php:2440
 msgid "Copied wishlist link"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2428
-#: wpc-smart-wishlist.php:2578
+#: wpc-smart-wishlist.php:2446
+#: wpc-smart-wishlist.php:2596
 msgid "Copied the wishlist link:"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2433
+#: wpc-smart-wishlist.php:2451
 msgid "Have an error"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2459
+#: wpc-smart-wishlist.php:2477
 msgid "Get the Premium Version just $29!"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2464
+#: wpc-smart-wishlist.php:2482
 msgid "Extra features for Premium Version:"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2468
+#: wpc-smart-wishlist.php:2486
 msgid "Enable multiple wishlist per user."
 msgstr ""
 
-#: wpc-smart-wishlist.php:2470
+#: wpc-smart-wishlist.php:2488
 msgid "Enable notes for each product."
 msgstr ""
 
-#: wpc-smart-wishlist.php:2472
+#: wpc-smart-wishlist.php:2490
 msgid "Get lifetime update & premium support."
 msgstr ""
 
-#: wpc-smart-wishlist.php:2590
+#: wpc-smart-wishlist.php:2608
 msgid "Choose a wishlist"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2668
+#: wpc-smart-wishlist.php:2686
 msgid "Community support"
 msgstr ""
 
-#: wpc-smart-wishlist.php:2840
+#: wpc-smart-wishlist.php:2858
 msgid "✓"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3222
+#: wpc-smart-wishlist.php:3240
 msgid "unfollow"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3237
+#: wpc-smart-wishlist.php:3255
 msgid "Add"
 msgstr ""
 
 #. translators: count
-#: wpc-smart-wishlist.php:3317
-#: wpc-smart-wishlist.php:3320
-#: wpc-smart-wishlist.php:3413
-#: wpc-smart-wishlist.php:3416
-#: wpc-smart-wishlist.php:3446
+#: wpc-smart-wishlist.php:3335
+#: wpc-smart-wishlist.php:3338
+#: wpc-smart-wishlist.php:3431
+#: wpc-smart-wishlist.php:3434
+#: wpc-smart-wishlist.php:3464
 #, php-format
 msgid "%s product"
 msgid_plural "%s products"
 msgstr[0] ""
 msgstr[1] ""
 
-#: wpc-smart-wishlist.php:3319
-#: wpc-smart-wishlist.php:3415
+#: wpc-smart-wishlist.php:3337
+#: wpc-smart-wishlist.php:3433
 msgid "Guest"
 msgstr ""
 
 #. translators: product id
-#: wpc-smart-wishlist.php:3332
-#: wpc-smart-wishlist.php:3339
-#: wpc-smart-wishlist.php:3373
-#: wpc-smart-wishlist.php:3377
+#: wpc-smart-wishlist.php:3350
+#: wpc-smart-wishlist.php:3357
+#: wpc-smart-wishlist.php:3391
+#: wpc-smart-wishlist.php:3395
 #, php-format
 msgid "Product ID: %s"
 msgstr ""
 
 #. translators: product id
-#: wpc-smart-wishlist.php:3332
+#: wpc-smart-wishlist.php:3350
 msgid "See in wishlist"
 msgstr ""
 
 #. translators: product id
-#: wpc-smart-wishlist.php:3340
-#: wpc-smart-wishlist.php:3378
+#: wpc-smart-wishlist.php:3358
+#: wpc-smart-wishlist.php:3396
 msgid "This product is not available!"
 msgstr ""
 
 #. translators: wishlist key
-#: wpc-smart-wishlist.php:3349
+#: wpc-smart-wishlist.php:3367
 #, php-format
 msgid "Wishlist #%s"
 msgstr ""
 
 #. translators: wishlist key
-#: wpc-smart-wishlist.php:3350
+#: wpc-smart-wishlist.php:3368
 msgid "This wishlist have no product!"
 msgstr ""
 
 #. translators: count
-#: wpc-smart-wishlist.php:3373
+#: wpc-smart-wishlist.php:3391
 #, php-format
 msgid "%s wishlist"
 msgid_plural "%s wishlists"
 msgstr[0] ""
 msgstr[1] ""
 
-#: wpc-smart-wishlist.php:3571
+#: wpc-smart-wishlist.php:3589
 msgid "Before container"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3572
+#: wpc-smart-wishlist.php:3590
 msgid "After container"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3573
+#: wpc-smart-wishlist.php:3591
 msgid "Before product list"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3574
+#: wpc-smart-wishlist.php:3592
 msgid "After product list"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3575
+#: wpc-smart-wishlist.php:3593
 msgid "Before product"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3576
+#: wpc-smart-wishlist.php:3594
 msgid "After product"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3577
+#: wpc-smart-wishlist.php:3595
 msgid "Before product image"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3578
+#: wpc-smart-wishlist.php:3596
 msgid "After product image"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3579
+#: wpc-smart-wishlist.php:3597
 msgid "Before product info"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3580
+#: wpc-smart-wishlist.php:3598
 msgid "After product info"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3581
+#: wpc-smart-wishlist.php:3599
 msgid "Before product buttons"
 msgstr ""
 
-#: wpc-smart-wishlist.php:3582
+#: wpc-smart-wishlist.php:3600
 msgid "After product buttons"
 msgstr ""

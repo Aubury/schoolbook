@@ -34,17 +34,18 @@ class Options extends OptionsAbstract {
 
 		$description = sprintf(
 			wp_kses( /* translators: %1$s - URL to ElasticEmail.com site. */
-				__( '<a href="%1$s" target="_blank" rel="noopener noreferrer">Elastic Email</a> is a cloud-based platform designed for email marketing, offering features for campaign management, email automation, transactional messages, and detailed analytics, suitable for businesses of any size.<br><br>New users can take advantage of Elastic Email\'s free plan, which lets you send emails to your account from a verified email address without needing a credit card. You can upgrade to a paid plan when you\'re ready to expand your capabilities.', 'easy-wp-smtp' ) .
+				UI::add_link_attributes( __( '<a href="%1$s" target="_blank" rel="noopener noreferrer">Elastic Email</a> is a cloud-based platform designed for email marketing, offering features for campaign management, email automation, transactional messages, and detailed analytics, suitable for businesses of any size.<br><br>New users can take advantage of Elastic Email\'s free plan, which lets you send emails to your account from a verified email address without needing a credit card. You can upgrade to a paid plan when you\'re ready to expand your capabilities.', 'easy-wp-smtp' ), [ '%1$s' => 'open_provider_site' ] ) .
 				'<br><br>' .
 				/* translators: %2$s - URL to easywpsmtp.com doc. */
-				__( 'To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">Elastic Email documentation</a>.', 'easy-wp-smtp' ),
+				UI::add_link_attributes( __( 'To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">Elastic Email documentation</a>.', 'easy-wp-smtp' ), [ '%2$s' => 'open_doc' ] ),
 				[
 					'strong' => true,
 					'br'     => true,
 					'a'      => [
-						'href'   => true,
-						'rel'    => true,
-						'target' => true,
+						'href'         => true,
+						'data-control' => true,
+						'rel'          => true,
+						'target'       => true,
 					],
 				]
 			),
@@ -87,7 +88,7 @@ class Options extends OptionsAbstract {
 		?>
 
 		<!-- API Key -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" data-sub-section="api_key"
 		     class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"><?php esc_html_e( 'API Key', 'easy-wp-smtp' ); ?></label>
@@ -118,7 +119,7 @@ class Options extends OptionsAbstract {
 					<?php
 					printf( /* translators: %s - link to get an API Key. */
 						esc_html__( 'Follow this link to get an API Key from Elastic Email: %s.', 'easy-wp-smtp' ),
-						'<a href="https://app.elasticemail.com/api/settings/manage-api" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="https://app.elasticemail.com/api/settings/manage-api" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'Get API Key', 'easy-wp-smtp' ) .
 						'</a>'
 					);

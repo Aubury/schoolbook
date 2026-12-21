@@ -59,7 +59,8 @@ if (!class_exists('MRKV_LIQPAY_ORDERS'))
 		{
             $payment_method = $order->get_payment_method();
 
-            if('morkva-liqpay' == $payment_method)
+            # Only the money that is still on hold: for a charged payment the same LiqPay request is a full refund
+            if('morkva-liqpay' == $payment_method && $order->get_meta('mrkv_liqpay_accuiring_action') == 'hold' && !$order->get_meta('mrkv_liqpay_hold_final_date') && $order->get_meta('mrkv_liqpay_payment_status') != 'success')
             {
 				$wc_gateways      = WC()->payment_gateways();
 	    		$payment_gateways = $wc_gateways->get_available_payment_gateways();
@@ -389,8 +390,9 @@ if (!class_exists('MRKV_LIQPAY_ORDERS'))
 		        if ($order_status == 'on-hold') 
 		        {
 		        	# Get token by mono gateway
+		        	# All registered methods, not only the available ones: the order stays even if its method is turned off
 		    		$wc_gateways      = new WC_Payment_Gateways();
-		    		$payment_gateways = $wc_gateways->get_available_payment_gateways();
+		    		$payment_gateways = $wc_gateways->payment_gateways();
 		    		$liqpay_payment_gateway = $payment_gateways['morkva-liqpay'];
 
 		    		# Include Api morkva liqpay
@@ -438,9 +440,19 @@ if (!class_exists('MRKV_LIQPAY_ORDERS'))
 	            $order_status = $order->get_status();
 		        if ($order_status == 'on-hold') 
 		        {
+		        	# The amount field of the hold block: LiqPay charges it and releases the rest
+		        	$amount = isset($_POST['finalization_amount']) ? str_replace(',', '.', preg_replace('/\s+/u', '', sanitize_text_field(wp_unslash($_POST['finalization_amount'])))) : (string) $order->get_total();
+
+		        	if((float) $amount <= 0 || ($amount !== (string) $order->get_total() && !preg_match('/^\d+(\.\d{1,2})?$/', $amount)))
+		        	{
+		        		$order->add_order_note('Error: ' . __('Enter amount', 'mrkv-liqpay-extended') . ' (' . esc_html($amount) . ')');
+		        		return;
+		        	}
+
 		        	# Get token by mono gateway
+		        	# All registered methods, not only the available ones: the order stays even if its method is turned off
 		    		$wc_gateways      = new WC_Payment_Gateways();
-		    		$payment_gateways = $wc_gateways->get_available_payment_gateways();
+		    		$payment_gateways = $wc_gateways->payment_gateways();
 		    		$liqpay_payment_gateway = $payment_gateways['morkva-liqpay'];
 		    		$mrkv_liqpay_token = $liqpay_payment_gateway->get_keys_access();
 
@@ -448,7 +460,7 @@ if (!class_exists('MRKV_LIQPAY_ORDERS'))
         			require_once(__DIR__ . '/classes/MorkvaLiqPay.php');
         			$mrkv_liqpay_payment = new MorkvaLiqPay($mrkv_liqpay_token['public_key'], $mrkv_liqpay_token['private_key']);
 
-        			$result = $mrkv_liqpay_payment->mrkv_liqpay_hold_final($order_id, $order->get_total());
+        			$result = $mrkv_liqpay_payment->mrkv_liqpay_hold_final($order_id, (float) $amount);
 
         			if(isset($result['error']))
         			{
@@ -456,7 +468,8 @@ if (!class_exists('MRKV_LIQPAY_ORDERS'))
         			}
         			else
         			{
-        				$order->add_order_note(__('Hold finalized', 'mrkv-liqpay-extended'));
+        				$order->update_meta_data('mrkv_liqpay_hold_final_date', current_time('mysql'));
+        				$order->add_order_note(__('Hold finalized', 'mrkv-liqpay-extended') . ': ' . $amount . ' ' . $order->get_currency());
 		            	$order->payment_complete();
 		            	$order->save();
         			}

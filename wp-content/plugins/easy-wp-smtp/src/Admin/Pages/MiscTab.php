@@ -2,8 +2,9 @@
 
 namespace EasyWPSMTP\Admin\Pages;
 
-use EasyWPSMTP\Admin\Area;
+use EasyWPSMTP\Abilities\AbstractWriteAbility;
 use EasyWPSMTP\Admin\PageAbstract;
+use EasyWPSMTP\Helpers\UI;
 use EasyWPSMTP\OptimizedEmailSending;
 use EasyWPSMTP\Options;
 use EasyWPSMTP\Reports\Emails\Summary as SummaryReportEmail;
@@ -134,7 +135,7 @@ class MiscTab extends PageAbstract {
 					</div>
 
 					<!-- Do not send -->
-					<div id="easy-wp-smtp-setting-row-do_not_send" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
+					<div id="easy-wp-smtp-setting-row-do_not_send" data-section="do_not_send" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
 						<div class="easy-wp-smtp-setting-row__label">
 							<label for="easy-wp-smtp-setting-do_not_send">
 								<?php esc_html_e( 'Do Not Send', 'easy-wp-smtp' ); ?>
@@ -377,7 +378,8 @@ class MiscTab extends PageAbstract {
 					</div>
 
 					<!-- Summary Report Email -->
-					<div id="easy-wp-smtp-setting-row-summary-report-email" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
+					<?php $is_summary_report_email_setting_available = $this->is_summary_report_email_setting_available(); ?>
+					<div id="easy-wp-smtp-setting-row-summary-report-email" data-section="summary_report_email" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
 						<div class="easy-wp-smtp-setting-row__label">
 							<label for="easy-wp-smtp-setting-summary-report-email">
 								<?php esc_html_e( 'Disable Email Summaries', 'easy-wp-smtp' ); ?>
@@ -388,7 +390,7 @@ class MiscTab extends PageAbstract {
 								<input name="easy-wp-smtp[general][<?php echo esc_attr( SummaryReportEmail::SETTINGS_SLUG ); ?>]"
 								       type="checkbox" id="easy-wp-smtp-setting-summary-report-email" value="true"
 									<?php checked( true, SummaryReportEmail::is_disabled() ); ?>
-									<?php disabled( $options->is_const_defined( 'general', SummaryReportEmail::SETTINGS_SLUG ) || ( easy_wp_smtp()->is_pro() && empty( Options::init()->get( 'logs', 'enabled' ) ) ) ); ?>
+									<?php disabled( $options->is_const_defined( 'general', SummaryReportEmail::SETTINGS_SLUG ) || ! $is_summary_report_email_setting_available ); ?>
 								/>
 								<span class="easy-wp-smtp-toggle__switch"></span>
 								<span class="easy-wp-smtp-toggle__label easy-wp-smtp-toggle__label--checked"><?php esc_html_e( 'On', 'easy-wp-smtp' ); ?></span>
@@ -400,28 +402,26 @@ class MiscTab extends PageAbstract {
 							</p>
 							<p class="desc">
 								<?php
-								if ( easy_wp_smtp()->is_pro() && empty( Options::init()->get( 'logs', 'enabled' ) ) ) {
+								if ( ! $is_summary_report_email_setting_available ) {
 									echo wp_kses(
-										sprintf( /* translators: %s - Email Log settings url. */
-											__( 'Please enable <a href="%s">Email Logging</a> first, before this setting can be configured.', 'easy-wp-smtp' ),
-											esc_url( easy_wp_smtp()->get_admin()->get_admin_page_url( Area::SLUG . '&tab=logs' ) )
-										),
+										$this->get_summary_report_email_setting_requirement_notice(),
 										[
 											'a' => [
 												'href' => [],
+												'data-control' => [],
 											],
 										]
 									);
 								} else {
 									printf(
-										'<a href="%1$s" target="_blank">%2$s</a>',
+										'<a data-control="preview_summary_email" href="%1$s" target="_blank">%2$s</a>',
 										esc_url( SummaryReportEmail::get_preview_link() ),
 										esc_html__( 'View Email Summary Example', 'easy-wp-smtp' )
 									);
 								}
 
 								if ( $options->is_const_defined( 'general', SummaryReportEmail::SETTINGS_SLUG ) ) {
-									echo '<br>' . $options->get_const_set_message( 'EASY_WP_SMTP_SUMMARY_REPORT_EMAIL_DISABLED' ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+									echo '<br>' . wp_kses_post( $options->get_const_set_message( 'EASY_WP_SMTP_SUMMARY_REPORT_EMAIL_DISABLED' ) );
 								}
 								?>
 							</p>
@@ -429,7 +429,7 @@ class MiscTab extends PageAbstract {
 					</div>
 
 					<!-- Optimize email sending -->
-					<div id="easy-wp-smtp-setting-row-optimize-email-sending" class="easy-wp-smtp-row  easy-wp-smtp-setting-row easy-wp-smtp-row--has-divider">
+					<div id="easy-wp-smtp-setting-row-optimize-email-sending" data-section="optimize_email_sending" class="easy-wp-smtp-row  easy-wp-smtp-setting-row easy-wp-smtp-row--has-divider">
 						<div class="easy-wp-smtp-setting-row__label">
 							<label for="easy-wp-smtp-setting-optimize-email-sending">
 								<?php esc_html_e( 'Optimize Email Sending', 'easy-wp-smtp' ); ?>
@@ -452,10 +452,11 @@ class MiscTab extends PageAbstract {
 								<?php
 								printf(
 									wp_kses( /* translators: %1$s - Documentation URL. */
-										__( 'Send emails asynchronously, which will make pages with email requests load faster, but may delay email delivery by a minute or two. <a href="%1$s" target="_blank" rel="noopener noreferrer">Learn More</a>', 'easy-wp-smtp' ),
+										UI::add_link_attributes( __( 'Send emails asynchronously, which will make pages with email requests load faster, but may delay email delivery by a minute or two. <a href="%1$s" target="_blank" rel="noopener noreferrer">Learn More</a>', 'easy-wp-smtp' ), [ '%1$s' => 'open_doc' ] ),
 										[
 											'a' => [
 												'href'   => [],
+												'data-control' => [],
 												'rel'    => [],
 												'target' => [],
 											],
@@ -482,6 +483,38 @@ class MiscTab extends PageAbstract {
 
 					<!-- Rate limit -->
 					<?php $this->display_rate_limit_settings(); ?>
+
+					<?php if ( function_exists( 'wp_register_ability' ) ) : ?>
+						<!-- MCP write access -->
+						<div id="easy-wp-smtp-setting-row-ai_mcp_write_enabled" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
+							<div class="easy-wp-smtp-setting-row__label">
+								<label for="easy-wp-smtp-setting-ai_mcp_write_enabled">
+									<?php esc_html_e( 'Allow MCP Write Access', 'easy-wp-smtp' ); ?>
+								</label>
+							</div>
+							<div class="easy-wp-smtp-setting-row__field">
+								<label class="easy-wp-smtp-toggle" for="easy-wp-smtp-setting-ai_mcp_write_enabled">
+									<input name="easy-wp-smtp[general][ai_mcp_write_enabled]" type="checkbox"
+									       value="true"
+									       id="easy-wp-smtp-setting-ai_mcp_write_enabled"
+										<?php checked( true, AbstractWriteAbility::is_write_enabled() ); ?>
+										<?php disabled( $options->is_const_defined( 'general', 'ai_mcp_write_enabled' ) ); ?>/>
+									<span class="easy-wp-smtp-toggle__switch"></span>
+									<span class="easy-wp-smtp-toggle__label easy-wp-smtp-toggle__label--checked"><?php esc_html_e( 'On', 'easy-wp-smtp' ); ?></span>
+									<span class="easy-wp-smtp-toggle__label easy-wp-smtp-toggle__label--unchecked"><?php esc_html_e( 'Off', 'easy-wp-smtp' ); ?></span>
+								</label>
+
+								<p class="desc">
+									<?php echo esc_html( AiMcpTab::get_write_access_description() ); ?>
+								</p>
+								<?php if ( $options->is_const_defined( 'general', 'ai_mcp_write_enabled' ) ) : ?>
+									<p class="desc">
+										<?php echo wp_kses_post( $options->get_const_set_message( 'EASY_WP_SMTP_AI_MCP_WRITE_ENABLED' ) ); ?>
+									</p>
+								<?php endif; ?>
+							</div>
+						</div>
+					<?php endif; ?>
 
 					<!-- Uninstall -->
 					<div id="easy-wp-smtp-setting-row-uninstall" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
@@ -514,6 +547,30 @@ class MiscTab extends PageAbstract {
 		</form>
 
 		<?php
+	}
+
+	/**
+	 * Whether the Email Summaries setting can be configured.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return bool
+	 */
+	protected function is_summary_report_email_setting_available() {
+
+		return true;
+	}
+
+	/**
+	 * Get the notice explaining what the Email Summaries setting requires before it can be configured.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return string
+	 */
+	protected function get_summary_report_email_setting_requirement_notice() {
+
+		return '';
 	}
 
 	/**
@@ -592,7 +649,7 @@ class MiscTab extends PageAbstract {
 	 *
 	 * @param array $data Tab data specific for the plugin ($_POST).
 	 */
-	public function process_post( $data ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.TooHigh
+	public function process_post( $data ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.TooHigh, Generic.Metrics.CyclomaticComplexity.MaxExceeded
 
 		$options = Options::init();
 
@@ -614,6 +671,10 @@ class MiscTab extends PageAbstract {
 			if ( empty( $data['general'][ $option_key ] ) ) {
 				$data['general'][ $option_key ] = false;
 			}
+		}
+
+		if ( function_exists( 'wp_register_ability' ) && empty( $data['general']['ai_mcp_write_enabled'] ) && ! $options->is_const_defined( 'general', 'ai_mcp_write_enabled' ) ) {
+			$data['general']['ai_mcp_write_enabled'] = false;
 		}
 
 		$data['general']['am_notifications_hidden']      = empty( $data['general']['am_notifications_hidden'] );

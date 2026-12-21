@@ -31,15 +31,16 @@ class Options extends OptionsAbstract {
 
 		$description = sprintf(
 			wp_kses( /* translators: %1$s - URL to postmarkapp.com site, %2$s - URL to easywpsmtp.com doc. */
-				__( '<p><a href="%1$s" target="_blank" rel="noopener noreferrer">Postmark</a> is a transactional email service with great deliverability and budget-friendly pricing. You can start out with their free trial option, which allows you to send up to 100 emails per month through their secure API.', 'easy-wp-smtp' ) .
-				'</p><p>To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">Postmark documentation</a>.</p>',
+				UI::add_link_attributes( __( '<p><a href="%1$s" target="_blank" rel="noopener noreferrer">Postmark</a> is a transactional email service with great deliverability and budget-friendly pricing. You can start out with their free trial option, which allows you to send up to 100 emails per month through their secure API.', 'easy-wp-smtp' ), [ '%1$s' => 'open_provider_site' ] ) .
+				'</p><p>To get started, read our <a data-control="open_doc" href="%2$s" target="_blank" rel="noopener noreferrer">Postmark documentation</a>.</p>',
 				[
 					'strong' => true,
 					'p'      => true,
 					'a'      => [
-						'href'   => true,
-						'rel'    => true,
-						'target' => true,
+						'href'         => true,
+						'data-control' => true,
+						'rel'          => true,
+						'target'       => true,
 					],
 				]
 			),
@@ -83,7 +84,7 @@ class Options extends OptionsAbstract {
 		?>
 
 		<!-- Server API Token -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-server_api_token" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-server_api_token" data-sub-section="server_api_token" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-server_api_token"><?php esc_html_e( 'Server API Token', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -111,7 +112,7 @@ class Options extends OptionsAbstract {
 					<?php
 					printf( /* translators: %s - Server API Token link. */
 						esc_html__( 'Follow this link to get a Server API Token from Postmark: %s.', 'easy-wp-smtp' ),
-						'<a href="https://account.postmarkapp.com/api_tokens" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="https://account.postmarkapp.com/api_tokens" target="_blank" rel="noopener noreferrer">' .
 							esc_html__( 'Get Server API Token', 'easy-wp-smtp' ) .
 						'</a>'
 					);
@@ -121,7 +122,7 @@ class Options extends OptionsAbstract {
 		</div>
 
 		<!-- Message Stream ID -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-message_stream" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-message_stream" data-sub-section="message_stream" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-message_stream"><?php esc_html_e( 'Message Stream ID', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -140,13 +141,14 @@ class Options extends OptionsAbstract {
 					printf(
 						wp_kses(
 						/* translators: %s - URL to Postmark documentation on easywpsmtp.com. */
-							__( 'Message Stream ID is <strong>optional</strong>. By default <strong>outbound</strong> (Default Transactional Stream) will be used. More information can be found in our <a href="%s" target="_blank" rel="noopener noreferrer">Postmark documentation</a>.', 'easy-wp-smtp' ),
+							UI::add_link_attributes( __( 'Message Stream ID is <strong>optional</strong>. By default <strong>outbound</strong> (Default Transactional Stream) will be used. More information can be found in our <a href="%s" target="_blank" rel="noopener noreferrer">Postmark documentation</a>.', 'easy-wp-smtp' ), [ '%s' => 'open_doc' ] ),
 							[
 								'strong' => [],
 								'a'      => [
-									'href'   => [],
-									'rel'    => [],
-									'target' => [],
+									'href'         => [],
+									'data-control' => [],
+									'rel'          => [],
+									'target'       => [],
 								],
 							]
 						),

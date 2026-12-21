@@ -48,7 +48,8 @@ EasyWPSMTP.Admin.AiMcp = EasyWPSMTP.Admin.AiMcp || ( function( document, window,
 
 			$( document )
 				.on( 'click', '.easy-wp-smtp-ai-mcp-wpvibe-button[data-action="install"]', app.onInstallClick )
-				.on( 'click', '.easy-wp-smtp-ai-mcp-wpvibe-button[data-action="activate"]', app.onActivateClick );
+				.on( 'click', '.easy-wp-smtp-ai-mcp-wpvibe-button[data-action="activate"]', app.onActivateClick )
+				.on( 'change', '.js-easy-wp-smtp-ai-mcp-write-toggle', app.onWriteToggleChange );
 		},
 
 		/**
@@ -71,6 +72,42 @@ EasyWPSMTP.Admin.AiMcp = EasyWPSMTP.Admin.AiMcp || ( function( document, window,
 		},
 
 		/**
+		 * Write access toggle: save the new state, reverting the toggle if the save fails.
+		 *
+		 * @since 2.16.0
+		 *
+		 * @param {object} event The change event.
+		 */
+		onWriteToggleChange: function( event ) {
+
+			var $toggle   = $( event.currentTarget );
+			var isEnabled = $toggle.is( ':checked' );
+			var settings  = EasyWPSMTP.Admin.Settings;
+
+			$toggle.prop( 'disabled', true );
+
+			app.post( { task: 'ai_mcp_write_toggle', enabled: isEnabled ? 1 : 0 } )
+				.done( function( response ) {
+
+					if ( response && response.success ) {
+						return;
+					}
+
+					$toggle.prop( 'checked', ! isEnabled );
+					settings.pluginInstall.showErrorModal( settings.extractAjaxError( response, window.easy_wp_smtp.ai_mcp_write_save_error ) );
+				} )
+				.fail( function( xhr ) {
+
+					$toggle.prop( 'checked', ! isEnabled );
+					settings.pluginInstall.showErrorModal( settings.extractAjaxError( xhr ? xhr.responseJSON : null, window.easy_wp_smtp.ai_mcp_write_save_error ) );
+				} )
+				.always( function() {
+
+					$toggle.prop( 'disabled', false );
+				} );
+		},
+
+		/**
 		 * Install button: install & activate WPVibe, then reload.
 		 *
 		 * @since 2.15.0
@@ -81,7 +118,7 @@ EasyWPSMTP.Admin.AiMcp = EasyWPSMTP.Admin.AiMcp || ( function( document, window,
 
 			event.preventDefault();
 
-			app.runInstallerTask( $( event.currentTarget ), 'about_plugin_install' );
+			app.runInstallerTask( $( event.currentTarget ), 'about_plugin_install', 'ai_mcp' );
 		},
 
 		/**
@@ -95,7 +132,7 @@ EasyWPSMTP.Admin.AiMcp = EasyWPSMTP.Admin.AiMcp || ( function( document, window,
 
 			event.preventDefault();
 
-			app.runInstallerTask( $( event.currentTarget ), 'about_plugin_activate' );
+			app.runInstallerTask( $( event.currentTarget ), 'about_plugin_activate', 'ai_mcp' );
 		},
 
 		/**
@@ -108,13 +145,17 @@ EasyWPSMTP.Admin.AiMcp = EasyWPSMTP.Admin.AiMcp || ( function( document, window,
 		 *
 		 * @param {object} $button Button element that was clicked.
 		 * @param {string} task    AJAX task — install or activate.
+		 * @param {string} source  Originating screen sent with the request.
 		 */
-		runInstallerTask: function( $button, task ) {
+		runInstallerTask: function( $button, task, source ) {
 
-			app.clearError( $button );
+			if ( EasyWPSMTP.Admin.Settings.pluginInstall.takeManualRoute( $button ) ) {
+				return;
+			}
+
 			app.setLoading( $button );
 
-			app.post( { task: task, plugin: $button.data( 'plugin' ) } )
+			app.post( { task: task, plugin: $button.data( 'plugin' ), source: source } )
 				.done( function( response ) {
 
 					if ( response && response.success ) {
@@ -129,11 +170,11 @@ EasyWPSMTP.Admin.AiMcp = EasyWPSMTP.Admin.AiMcp || ( function( document, window,
 						return;
 					}
 
-					app.showError( $button );
+					app.showError( $button, response, task );
 				} )
-				.fail( function() {
+				.fail( function( xhr ) {
 
-					app.showError( $button );
+					app.showError( $button, xhr ? xhr.responseJSON : null, task );
 				} );
 		},
 
@@ -152,42 +193,29 @@ EasyWPSMTP.Admin.AiMcp = EasyWPSMTP.Admin.AiMcp || ( function( document, window,
 		},
 
 		/**
-		 * Restore the button to its initial state and show the inline error.
+		 * Restore the button to its initial state and explain what went wrong.
 		 *
 		 * @since 2.15.0
 		 *
-		 * @param {object} $button Button element.
+		 * @param {object}      $button  Button element.
+		 * @param {object|null} response AJAX error payload, when available.
+		 * @param {string}      task     AJAX task that failed.
 		 */
-		showError: function( $button ) {
+		showError: function( $button, response, task ) {
 
 			$button
 				.removeClass( 'easy-wp-smtp-btn--loading' )
 				.prop( 'disabled', false );
 
-			var $row = $button.closest( '.easy-wp-smtp-ai-mcp-cta-row' );
-			var $error = $row.siblings( '.easy-wp-smtp-ai-mcp-install-error' );
+			var settings  = EasyWPSMTP.Admin.Settings;
+			var manualUrl = settings.extractAjaxManualUrl( response );
 
-			if ( ! $error.length ) {
-				$error = $( '<p class="easy-wp-smtp-ai-mcp-install-error" role="alert"></p>' );
-				$row.after( $error );
-			}
+			settings.pluginInstall.offerManualRoute( $button, manualUrl );
 
-			$error.text( window.easy_wp_smtp_ai_mcp.error_text );
-		},
-
-		/**
-		 * Remove a previously shown inline error before a new attempt.
-		 *
-		 * @since 2.15.0
-		 *
-		 * @param {object} $button Button element.
-		 */
-		clearError: function( $button ) {
-
-			$button
-				.closest( '.easy-wp-smtp-ai-mcp-cta-row' )
-				.siblings( '.easy-wp-smtp-ai-mcp-install-error' )
-				.remove();
+			settings.pluginInstall.showErrorModal(
+				settings.extractAjaxError( response, settings.pluginInstall.fallbackError( task === 'about_plugin_activate' ) ),
+				manualUrl
+			);
 		},
 	};
 

@@ -35,17 +35,18 @@ class Options extends OptionsAbstract {
 
 		$description = sprintf(
 			wp_kses( /* translators: %1$s - URL to Mandrill website. */
-				__( '<a href="%1$s" target="_blank" rel="noopener noreferrer">Mandrill</a> is MailChimp’s transactional email API, designed to deliver transactional emails with reliability, scalability, and security. To use the service for sending emails, a paid monthly subscription is required.', 'easy-wp-smtp' ) .
+				UI::add_link_attributes( __( '<a href="%1$s" target="_blank" rel="noopener noreferrer">Mandrill</a> is MailChimp’s transactional email API, designed to deliver transactional emails with reliability, scalability, and security. To use the service for sending emails, a paid monthly subscription is required.', 'easy-wp-smtp' ), [ '%1$s' => 'open_provider_site' ] ) .
 				'<br><br>' .
 				/* translators: %2$s - URL to easywpsmtp.com doc. */
-				__( 'To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">Mandrill documentation</a>.', 'easy-wp-smtp' ),
+				UI::add_link_attributes( __( 'To get started, read our <a href="%2$s" target="_blank" rel="noopener noreferrer">Mandrill documentation</a>.', 'easy-wp-smtp' ), [ '%2$s' => 'open_doc' ] ),
 				[
 					'strong' => true,
 					'br'     => true,
 					'a'      => [
-						'href'   => true,
-						'rel'    => true,
-						'target' => true,
+						'href'         => true,
+						'data-control' => true,
+						'rel'          => true,
+						'target'       => true,
 					],
 				]
 			),
@@ -79,12 +80,11 @@ class Options extends OptionsAbstract {
 	 */
 	public function display_options() {
 
-		// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound, WordPress.Security.NonceVerification.Recommended
 		$get_api_key_url = 'https://mandrillapp.com/settings/index/';
 		?>
 
 		<!-- API Key -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row-text easy-wp-smtp-clear">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-api_key" data-sub-section="api_key" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row-text easy-wp-smtp-clear">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-api_key"><?php esc_html_e( 'API Key', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -114,7 +114,7 @@ class Options extends OptionsAbstract {
 					printf(
 					/* translators: %s - API key link. */
 						esc_html__( 'Follow this link to get an API Key from Mandrill: %s.', 'easy-wp-smtp' ),
-						'<a href="' . esc_url( $get_api_key_url ) . '" target="_blank" rel="noopener noreferrer">' .
+						'<a data-control="open_provider_dashboard" href="' . esc_url( $get_api_key_url ) . '" target="_blank" rel="noopener noreferrer">' .
 						esc_html__( 'Get API Key', 'easy-wp-smtp' ) .
 						'</a>'
 					);

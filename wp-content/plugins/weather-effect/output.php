@@ -70,6 +70,9 @@ $christmas_bell          = isset( $weather_effect_settings['christmas_bell'] ) ?
 $christmas_candy         = isset( $weather_effect_settings['christmas_candy'] ) ? $weather_effect_settings['christmas_candy'] : '';
 $christmas_gift          = isset( $weather_effect_settings['christmas_gift'] ) ? $weather_effect_settings['christmas_gift'] : '';
 $christmas_snowman       = isset( $weather_effect_settings['christmas_snowman'] ) ? $weather_effect_settings['christmas_snowman'] : '';
+if ( 'Snowman3' === $christmas_snowman ) {
+	$christmas_snowman = 'snowman3';
+}
 $christmas_snow_flake    = isset( $weather_effect_settings['christmas_snow_flake'] ) ? $weather_effect_settings['christmas_snow_flake'] : '';
 $master_round            = isset( $weather_effect_settings['master_round'] ) ? $weather_effect_settings['master_round'] : '';
 $round_type              = isset( $weather_effect_settings['round_type'] ) ? $weather_effect_settings['round_type'] : '';

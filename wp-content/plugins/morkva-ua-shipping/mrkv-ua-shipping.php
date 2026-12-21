@@ -3,12 +3,12 @@
  * Plugin Name: morkva UA Shipping – Nova Poshta, Ukrposhta, Rozetka, Nova Global
  * Plugin URI: https://morkva.co.ua/product-category/plugins/
  * Description: Nova Poshta, Ukrposhta, Rozetka Delivery and Nova Global for WooCommerce: branches, parcel lockers, address and international delivery, shipping labels (TTN) right from orders.
- * Version: 1.16.4
+ * Version: 1.17.2
  * Author: morkva
  * Text Domain: mrkv-ua-shipping
  * Domain Path: /i18n/
- * Tested up to: 7.1
  * Requires at least: 5.0
+ * Requires PHP: 7.4
  * WC requires at least: 3.8
  * WC tested up to: 11.3
  * License: GPLv2

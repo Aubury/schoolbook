@@ -172,7 +172,7 @@
                     }
                     if ($('#snowman').is(':checked')) {
                         var val = $('#christmas_snowman').val();
-                        if (val === 'snowman3') val = 'Snowman3'; // Fix casing
+                        if (val === 'Snowman3') val = 'snowman3';
                         selectedImages.push('christmas/' + val + '.png');
                     }
                     if ($('#snow_flake').is(':checked')) {

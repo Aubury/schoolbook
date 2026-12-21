@@ -85,7 +85,7 @@ class Mailer extends MailerAbstract {
 	 */
 	public function set_from( $email, $name = '' ) {
 
-		if ( ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) {
+		if ( ! WP::is_email( $email ) ) {
 			return;
 		}
 
@@ -139,7 +139,7 @@ class Mailer extends MailerAbstract {
 				$address = isset( $email[0] ) ? $email[0] : false;
 				$name    = isset( $email[1] ) ? $email[1] : false;
 
-				if ( ! filter_var( $address, FILTER_VALIDATE_EMAIL ) ) {
+				if ( ! WP::is_email( $address ) ) {
 					continue;
 				}
 
@@ -341,7 +341,7 @@ class Mailer extends MailerAbstract {
 			$address = isset( $emails[0] ) ? $emails[0] : false;
 			$name    = isset( $emails[1] ) ? $emails[1] : false;
 
-			if ( ! filter_var( $address, FILTER_VALIDATE_EMAIL ) ) {
+			if ( ! WP::is_email( $address ) ) {
 				continue;
 			}
 
@@ -473,10 +473,10 @@ class Mailer extends MailerAbstract {
 
 		$options = $this->connection_options->get_group( $this->mailer );
 
-		$text[] = '<strong>' . esc_html__( 'Api Key:', 'easy-wp-smtp' ) . '</strong> ' .
-							( ! empty( $options['api_key'] ) ? 'Yes' : 'No' );
+		$text[] = '<strong>' . esc_html__( 'API Key:', 'easy-wp-smtp' ) . '</strong> ' .
+							( ! empty( $options['api_key'] ) ? esc_html__( 'Yes', 'easy-wp-smtp' ) : esc_html__( 'No', 'easy-wp-smtp' ) );
 		$text[] = '<strong>' . esc_html__( 'Channel:', 'easy-wp-smtp' ) . '</strong> ' .
-							( ! empty( $options['channel'] ) ? 'Yes' : 'No' );
+							( ! empty( $options['channel'] ) ? esc_html__( 'Yes', 'easy-wp-smtp' ) : esc_html__( 'No', 'easy-wp-smtp' ) );
 
 		return implode( '<br>', $text );
 	}

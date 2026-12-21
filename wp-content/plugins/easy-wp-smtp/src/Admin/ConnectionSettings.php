@@ -4,8 +4,11 @@ namespace EasyWPSMTP\Admin;
 
 use EasyWPSMTP\ConnectionInterface;
 use EasyWPSMTP\EmailSendingDebug;
+use EasyWPSMTP\Helpers\EmailAddress;
 use EasyWPSMTP\Helpers\UI;
 use EasyWPSMTP\Options;
+use EasyWPSMTP\Providers\OptionsAbstract;
+use EasyWPSMTP\WP;
 
 /**
  * Class ConnectionSettings.
@@ -13,6 +16,20 @@ use EasyWPSMTP\Options;
  * @since 2.0.0
  */
 class ConnectionSettings {
+
+	/**
+	 * Mailers that set the From Email themselves, so its fields are disabled.
+	 *
+	 * @since 2.16.0
+	 */
+	private const LOCKED_FROM_EMAIL_MAILERS = [ 'zoho' ];
+
+	/**
+	 * Mailers that set the From Name themselves, so its fields are disabled.
+	 *
+	 * @since 2.16.0
+	 */
+	private const LOCKED_FROM_NAME_MAILERS = [ 'outlook' ];
 
 	/**
 	 * The Connection object.
@@ -55,8 +72,8 @@ class ConnectionSettings {
 		$connection_options = $this->connection->get_options();
 
 		$hide_from_email   = false;
-		$disabled_email    = in_array( $mailer, [ 'zoho' ], true ) ? 'disabled' : '';
-		$disabled_name     = in_array( $mailer, [ 'outlook' ], true ) ? 'disabled' : '';
+		$disabled_email    = in_array( $mailer, self::LOCKED_FROM_EMAIL_MAILERS, true ) ? 'disabled' : '';
+		$disabled_name     = in_array( $mailer, self::LOCKED_FROM_NAME_MAILERS, true ) ? 'disabled' : '';
 		$disabled_reply_to = in_array( $mailer, [ 'zoho' ], true ) ? 'disabled' : '';
 
 		if ( empty( $mailer ) || ! in_array( $mailer, Options::$mailers, true ) ) {
@@ -73,6 +90,9 @@ class ConnectionSettings {
 		}
 
 		$mailer_supported_settings = easy_wp_smtp()->get_providers()->get_options( $mailer )->get_supports();
+
+		// An additional connection's role comes from the form around it.
+		$connection_attribute = $this->connection->is_primary() ? ' data-prop-connection="primary"' : '';
 		?>
 		<div class="easy-wp-smtp-meta-box">
 			<div class="easy-wp-smtp-meta-box__header">
@@ -82,7 +102,7 @@ class ConnectionSettings {
 			</div>
 			<div class="easy-wp-smtp-meta-box__content">
 				<!-- Mailer -->
-				<div id="easy-wp-smtp-setting-row-mailer" class="easy-wp-smtp-row">
+				<div id="easy-wp-smtp-setting-row-mailer" data-section="mailer_selection"<?php echo $connection_attribute; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed string. ?> class="easy-wp-smtp-row">
 					<div class="easy-wp-smtp-row__desc">
 						<p>
 							<?php esc_html_e( 'Choose a mailer or use an SMTP server.', 'easy-wp-smtp' ); ?>
@@ -91,10 +111,11 @@ class ConnectionSettings {
 								<?php
 								printf(
 									wp_kses( /* translators: %s - URL to Setup Wizard. */
-										__( 'If you’d like a guided setup, run through our <a href="%s">Setup Wizard</a>.', 'easy-wp-smtp' ),
+										UI::add_link_attributes( __( 'If you’d like a guided setup, run through our <a href="%s">Setup Wizard</a>.', 'easy-wp-smtp' ), [ '%s' => 'launch_setup_wizard' ] ),
 										[
 											'a' => [
 												'href'   => [],
+												'data-control' => [],
 												'rel'    => [],
 												'target' => [],
 											],
@@ -110,10 +131,11 @@ class ConnectionSettings {
 							<?php
 							printf(
 								wp_kses( /* translators: %s - URL to suggest a mailer form. */
-									__( 'Don\'t see what you\'re looking for? <a href="%s" target="_blank" rel="noopener noreferrer">Suggest a mailer</a>.', 'easy-wp-smtp' ),
+									UI::add_link_attributes( __( 'Don\'t see what you\'re looking for? <a href="%s" target="_blank" rel="noopener noreferrer">Suggest a mailer</a>.', 'easy-wp-smtp' ), [ '%s' => 'suggest_mailer' ] ),
 									[
 										'a' => [
 											'href'   => [],
+											'data-control' => [],
 											'rel'    => [],
 											'target' => [],
 										],
@@ -124,7 +146,7 @@ class ConnectionSettings {
 							?>
 						</p>
 					</div>
-					<div class="easy-wp-smtp-mailers-picker">
+					<div class="easy-wp-smtp-mailers-picker" role="radiogroup" aria-label="<?php esc_attr_e( 'Mailer', 'easy-wp-smtp' ); ?>">
 						<?php foreach ( easy_wp_smtp()->get_providers()->get_options_all( $this->connection ) as $provider ) : ?>
 
 							<div class="easy-wp-smtp-mailers-picker__item">
@@ -161,10 +183,11 @@ class ConnectionSettings {
 					</div>
 				</div>
 
-				<!-- Mailer Options -->
+				<!-- Mailer Options. The anchor is where a page reloaded from a mailer's settings scrolls back to. -->
+				<span id="easy-wp-smtp-mailer-options"></span>
 				<?php foreach ( easy_wp_smtp()->get_providers()->get_options_all( $this->connection ) as $provider ) : ?>
 					<?php $provider_desc = $provider->get_description(); ?>
-					<div class="easy-wp-smtp-mailer-options easy-wp-smtp-mailer-options--<?php echo $mailer === $provider->get_slug() ? 'active' : 'hidden'; ?>" data-mailer="<?php echo esc_attr( $provider->get_slug() ); ?>">
+					<div class="easy-wp-smtp-mailer-options easy-wp-smtp-mailer-options--<?php echo $mailer === $provider->get_slug() ? 'active' : 'hidden'; ?>" data-mailer="<?php echo esc_attr( $provider->get_slug() ); ?>" data-section="mailer_settings"<?php echo $connection_attribute; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed string. ?> data-prop-mailer="<?php echo esc_attr( $provider->get_slug() ); ?>">
 
 						<?php if ( ! $provider->is_disabled() ) : ?>
 							<!-- Mailer Title/Notice/Description -->
@@ -182,7 +205,7 @@ class ConnectionSettings {
 									     data-notice="educational"
 									     data-mailer="<?php echo esc_attr( $provider->get_slug() ); ?>"
 									     style="margin: 25px 0 25px 0;">
-										<a href="#" title="<?php esc_attr_e( 'Dismiss this notice', 'easy-wp-smtp' ); ?>"
+										<a href="#" data-control="dismiss_educational_notice" title="<?php esc_attr_e( 'Dismiss this notice', 'easy-wp-smtp' ); ?>"
 										   class="easy-wp-smtp-notice__dismiss js-easy-wp-smtp-mailer-notice-dismiss">
 											<svg fill="none" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
 												<path d="m8 0.25c-4.2812 0-7.75 3.4688-7.75 7.75 0 4.2812 3.4688 7.75 7.75 7.75 4.2812 0 7.75-3.4688 7.75-7.75 0-4.2812-3.4688-7.75-7.75-7.75zm0 14c-3.4688 0-6.25-2.7812-6.25-6.25 0-3.4375 2.7812-6.25 6.25-6.25 3.4375 0 6.25 2.8125 6.25 6.25 0 3.4688-2.8125 6.25-6.25 6.25zm3.1562-8.1875c0.1563-0.125 0.1563-0.375 0-0.53125l-0.6874-0.6875c-0.1563-0.15625-0.4063-0.15625-0.5313 0l-1.9375 1.9375-1.9688-1.9375c-0.125-0.15625-0.375-0.15625-0.53125 0l-0.6875 0.6875c-0.15625 0.15625-0.15625 0.40625 0 0.53125l1.9375 1.9375-1.9375 1.9688c-0.15625 0.12505-0.15625 0.37505 0 0.53125l0.6875 0.6875c0.15625 0.1563 0.40625 0.1563 0.53125 0l1.9688-1.9375 1.9375 1.9375c0.125 0.1563 0.375 0.1563 0.5313 0l0.6874-0.6875c0.1563-0.1562 0.1563-0.4062 0-0.53125l-1.9374-1.9688 1.9374-1.9375z" fill="currentColor"/>
@@ -194,14 +217,25 @@ class ConnectionSettings {
 								<?php endif; ?>
 
 								<?php if ( ! empty( $provider_desc ) ) : ?>
-									<div class="easy-wp-smtp-row__desc">
+									<div class="easy-wp-smtp-row__desc" data-sub-section="description">
 										<?php echo wp_kses_post( $provider_desc ); ?>
 									</div>
 								<?php endif; ?>
 							</div>
 						<?php endif; ?>
 
-						<?php $provider->display_options(); ?>
+						<?php
+						/**
+						 * Fires before a mailer's own settings, inside its options block.
+						 *
+						 * @since 2.16.0
+						 *
+						 * @param OptionsAbstract $provider The mailer's options object.
+						 */
+						do_action( 'easy_wp_smtp_admin_connection_settings_display_mailer_options_before', $provider ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
+
+						$provider->display_options();
+						?>
 					</div>
 				<?php endforeach; ?>
 			</div>
@@ -216,16 +250,17 @@ class ConnectionSettings {
 			<div class="easy-wp-smtp-meta-box__content">
 
 				<!-- From Email -->
-				<div id="easy-wp-smtp-setting-row-from_email" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text" <?php echo $hide_from_email ? ' style="display: none;"' : ''; ?>>
+				<div id="easy-wp-smtp-setting-row-from_email"<?php echo $connection_attribute; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed string. ?> class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text" <?php echo $hide_from_email ? ' style="display: none;"' : ''; ?>>
 					<div class="easy-wp-smtp-setting-row__label">
 						<label for="easy-wp-smtp-setting-from_email"><?php esc_html_e( 'From Email Address', 'easy-wp-smtp' ); ?></label>
 					</div>
 					<div class="easy-wp-smtp-setting-row__field">
 						<div class="easy-wp-smtp-setting-row__sub-row js-easy-wp-smtp-setting-from_email" style="display: <?php echo empty( $mailer_supported_settings['from_email'] ) ? 'none' : 'block'; ?>;">
-							<input name="easy-wp-smtp[mail][from_email]" type="email"
-							       value="<?php echo esc_attr( $connection_options->get( 'mail', 'from_email' ) ); ?>"
-							       id="easy-wp-smtp-setting-from_email" spellcheck="false"
-							       placeholder="<?php echo esc_attr( easy_wp_smtp()->get_processor()->get_default_email() ); ?>"
+							<input name="easy-wp-smtp[mail][from_email]" type="text" inputmode="email"
+								pattern="[^@\s]+@[^@\s]+" title="<?php esc_attr_e( 'Enter an email address, for example info@example.com', 'easy-wp-smtp' ); ?>"
+								value="<?php echo esc_attr( EmailAddress::punydecode_email( $connection_options->get( 'mail', 'from_email' ) ) ); ?>"
+								id="easy-wp-smtp-setting-from_email" spellcheck="false"
+								placeholder="<?php echo esc_attr( easy_wp_smtp()->get_processor()->get_default_email() ); ?>"
 								<?php disabled( $connection_options->is_const_defined( 'mail', 'from_email' ) || ! empty( $disabled_email ) ); ?>
 							/>
 							<p class="desc">
@@ -277,7 +312,7 @@ class ConnectionSettings {
 				?>
 
 				<!-- From Name -->
-				<div id="easy-wp-smtp-setting-row-from_name" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+				<div id="easy-wp-smtp-setting-row-from_name"<?php echo $connection_attribute; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed string. ?> class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 					<div class="easy-wp-smtp-setting-row__label">
 						<label for="easy-wp-smtp-setting-from_name"><?php esc_html_e( 'From Name', 'easy-wp-smtp' ); ?></label>
 					</div>
@@ -425,7 +460,7 @@ class ConnectionSettings {
 					</div>
 
 					<!-- Return Path -->
-					<div class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text<?php echo ! $connection_options->get( 'mail', 'advanced' ) ? ' easy-wp-smtp-hidden' : ''; ?> js-easy-wp-smtp-setting-return-path" style="display: <?php echo empty( $mailer_supported_settings['return_path'] ) ? 'none' : 'flex'; ?>;">
+					<div class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text<?php echo ! $connection_options->get( 'mail', 'advanced' ) ? ' easy-wp-smtp-hidden' : ''; ?> js-easy-wp-smtp-setting-return-path"<?php echo $connection_attribute; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed string. ?> style="display: <?php echo empty( $mailer_supported_settings['return_path'] ) ? 'none' : 'flex'; ?>;">
 						<div class="easy-wp-smtp-setting-row__label">
 							<label for="easy-wp-smtp-setting-return_path">
 								<?php esc_html_e( 'Return Path', 'easy-wp-smtp' ); ?>
@@ -466,11 +501,15 @@ class ConnectionSettings {
 	 */
 	public function process( $data, $old_data ) { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded, Generic.Metrics.CyclomaticComplexity.TooHigh
 
+		// The form was rendered for the saved mailer, which decides the fields it disabled.
+		$rendered_mailer = $old_data['mail']['mailer'] ?? '';
+
 		// When checkbox is unchecked - it's not submitted at all, so we need to define its default false value.
-		if ( ! isset( $data['mail']['from_email_force'] ) ) {
+		// A disabled one is not submitted either, and keeps its saved value.
+		if ( ! isset( $data['mail']['from_email_force'] ) && ! in_array( $rendered_mailer, self::LOCKED_FROM_EMAIL_MAILERS, true ) ) {
 			$data['mail']['from_email_force'] = false;
 		}
-		if ( ! isset( $data['mail']['from_name_force'] ) ) {
+		if ( ! isset( $data['mail']['from_name_force'] ) && ! in_array( $rendered_mailer, self::LOCKED_FROM_NAME_MAILERS, true ) ) {
 			$data['mail']['from_name_force'] = false;
 		}
 		if ( ! isset( $data['mail']['return_path'] ) ) {
@@ -555,7 +594,7 @@ class ConnectionSettings {
 
 				if (
 					! empty( $user_info['email'] ) &&
-					is_email( $user_info['email'] ) !== false &&
+					WP::is_email( $user_info['email'] ) &&
 					(
 						empty( $data['mail']['from_email'] ) ||
 						$data['mail']['from_email'] !== $user_info['email']

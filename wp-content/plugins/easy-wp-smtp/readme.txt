@@ -2,9 +2,9 @@
 Contributors: sendlayer, smub, capuderg
 Tags: email, smtp, email logs, gmail, outlook
 Requires at least: 5.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.15.1
+Stable tag: 2.16.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,14 +24,18 @@ You can resolve your email deliverability issues by configuring one of these SMT
 
 * SendLayer (recommended)
 * Amazon SES <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=amazon-ses-readme" rel="friend">[Pro]</a>
+* Elastic Email
 * Gmail / Google Mail / Google Workspace <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=gmail-readme" rel="friend">[Pro]</a>
 * Mailgun
 * Mailjet
+* MailerSend
+* Mandrill
 * Microsoft 365 / Outlook <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=outlook-readme" rel="friend">[Pro]</a>
 * SendGrid
 * Brevo (formerly Sendinblue)
 * SMTP.com
 * Postmark
+* Resend
 * SparkPost
 * SMTP2GO
 * Zoho Mail <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=zoho-readme" rel="friend">[Pro]</a>
@@ -56,7 +60,7 @@ Whether you connect a custom SMTP server, use Gmail SMTP, Outlook SMTP, or a tra
 * **Backup Connection** - if your primary connection fails to send an email, your backup connection will make sure your email will still get delivered. <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=backup-connection-readme" rel="friend">[Pro]</a>
 * **Smart Conditional Routing** - set up rules to route different types of emails through various mailers, based on many supported filters. <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=smart-routing-readme" rel="friend">[Pro]</a>
 * **Rate Limiting** - control the frequency of emails sent from your WordPress site within a given time to stay aligned with your SMTP provider's limitations. <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=rate-limiting-readme" rel="friend">[Pro]</a>
-* **Optimized Email Sending** - send emails in background to avoid site slowdowns and bottlenecks. <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=optimized-email-sending" rel="friend">[Pro]</a>
+* **Optimized Email Sending** - send emails in background to avoid site slowdowns and bottlenecks.
 * Generate email and **delivery reports** in your WordPress dashboard - see how many emails were sent, opened and clicked, with the Email Reports feature. <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=email-reports-readme" rel="friend">[Pro]</a>
 * The **Dashboard Widget** shows you sent, delivered, failed, opened and clicked stats at a glance. <a href="https://easywpsmtp.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteplugin&utm_content=dashboard-widget-readme" rel="friend">[Pro]</a>
 * You can use Gmail, Outlook, Yahoo, Hotmail, Zoho, or any other SMTP server.
@@ -179,6 +183,12 @@ Debug Events is a feature that will log all your failed email sending attempts a
 
 You can enable the Debug Email Sending option and all email sending attempts will be logged (not just the failing ones), so you can debug any delivery issues.
 
+### Optimized Email Sending
+
+Is email sending affecting your site's speed? Easy WP SMTP can queue your emails to enhance performance.
+
+With optimized sending, emails are sent in the background when server resources are available, helping to avoid site slowdowns and bottlenecks.
+
 ### Easy WP SMTP Pro
 
 Easy WP SMTP Pro provides awesome features that will improve your email deliverability (Amazon SES, Gmail / Google and Microsoft 365 / Outlook mailers) and help you monitor all your WordPress emails (Email Logs, Email Reports, enhanced Dashboard Widget, enhanced Weekly Email Summary, and more).
@@ -232,12 +242,6 @@ This approach lets you combine transactional and marketing providers for enhance
 Control the frequency of emails sent from your WordPress site within a given time to stay aligned with your SMTP provider's limitations.
 
 Easy WP SMTP lets you set limits on how many emails can be sent each minute, hour, day, week, or month and automatically manages the email queue to keep you within the allowed rate.
-
-#### Optimized Email Sending
-
-Is email sending affecting your site's speed? Easy WP SMTP can queue your emails to enhance performance.
-
-With optimized sending, emails are sent in the background when server resources are available, helping to avoid site slowdowns and bottlenecks.
 
 #### Email Reports
 
@@ -300,6 +304,45 @@ Please open a new <a href="https://wordpress.org/support/plugin/easy-wp-smtp/">s
 
 And we will try to help out as soon as possible.
 
+== External services ==
+
+Easy WP SMTP connects to the external services listed below. Each entry explains what is sent and when. Unless an entry says otherwise, requests to Easy WP SMTP services identify only the plugin version (for example `EasyWPSMTP/2.15.1`). If you turn on usage tracking, they also include your WordPress version, site URL and license type.
+
+= Email sending providers =
+
+Your emails are sent through the mailer you choose in Easy WP SMTP > Settings. When WordPress sends an email, the message (recipients, subject, content, headers and attachments) and the credentials you entered are sent to that provider. Connecting an account (for example SendLayer Quick Connect) and checking your mailer settings in the Setup Wizard also contact the provider you selected. No provider is contacted until you select and configure it.
+
+Depending on the email provider you connect, the email data is sent using their SMTP servers subject to their respective Terms of Service and Privacy Policy which you can review individually by looking at respective integration provider you choose to connect with.
+
+= Easy WP SMTP API (easywpsmtpapi.com) =
+
+* Error documentation: when an email fails to send, and you open an Easy WP SMTP admin page, a public list of help articles for known sending errors is downloaded, so the error notice can link to the right article. The request doesn't include your mailer, site URL or any other details about your site. Results are cached for one week.
+* Announcements Feed: plugin release announcements for your license type are downloaded via our announcement feed. This request doesn't include your site URL or any other details about your site. You can also turn it off with the "Announcements" setting in Easy WP SMTP > Settings > Misc.
+
+Terms: [https://easywpsmtp.com/terms/](https://easywpsmtp.com/terms/)
+Privacy policy: [https://easywpsmtp.com/privacy-policy/](https://easywpsmtp.com/privacy-policy/)
+
+= Easy WP SMTP Connect (connect.easywpsmtp.com) =
+
+* Domain check: your From email address, mailer and sending domain are sent to check your domain's DNS records. This runs when you send a test email and at the end of the Setup Wizard. Tools > Site Health shows the result of your last check.
+
+Terms: [https://easywpsmtp.com/terms/](https://easywpsmtp.com/terms/)
+Privacy policy: [https://easywpsmtp.com/privacy-policy/](https://easywpsmtp.com/privacy-policy/)
+
+= Easy WP SMTP usage tracking (easywpsmtpusage.com) =
+
+Only when you turn on "Allow Usage Tracking" in Easy WP SMTP > Settings > Misc, which is off by default. If enabled, the plugin sends us relevant product usage diagnostics to help us improve the plugin and our service.
+
+Terms: [https://easywpsmtp.com/terms/](https://easywpsmtp.com/terms/)
+Privacy policy: [https://easywpsmtp.com/privacy-policy/](https://easywpsmtp.com/privacy-policy/)
+
+= Email Detective by SendLayer (detective.sendlayer.com) =
+
+When you run a deliverability test on the Email Detective page, your site sends a test email through your mailer to an address the service provides, and the result of that send (success, or the error message) is reported back. To perform this test, your site URL, mailer, plugin version and license type are sent to this service. If you ask for the report by email, the email address you enter is sent too.
+
+Terms: [https://sendlayer.com/terms-of-service/](https://sendlayer.com/terms-of-service/)
+Privacy policy: [https://sendlayer.com/privacy-policy/](https://sendlayer.com/privacy-policy/)
+
 == Screenshots ==
 
 1. Easy WP SMTP Settings - with "Other SMTP" mailer selected
@@ -314,6 +357,36 @@ And we will try to help out as soon as possible.
 10. Setup Wizard - Step 2
 
 == Changelog ==
+
+= 2.16.0 - 2026-12-17 =
+* Added: AI assistants connected through the WordPress Abilities API can now send test emails and change settings.
+* Added: New Dashboard page, now the default screen for Easy WP SMTP, with email statistics, a setup overview, connection status, and recommended next steps.
+* Added: Setup Checklist: a new page that guides you through connecting a mailer, sending a test email, and the rest of your email setup, with progress tracked automatically.
+* Added: Email Detective: a new tab on the Tools page that sends a test email through your primary connection and emails you a free deliverability report covering authentication, blocklists, and spam filter scoring.
+* Added: New Site Health check that warns when the Easy WP SMTP uploads directory is not writable.
+* Added: Support for email addresses with internationalized domain names (IDN), such as info@münchen.de.
+* Changed: Updated Action Scheduler library to 4.2.0.
+* Changed: Improved translations across the admin area and the emails the plugin sends.
+* Changed: Improved input sanitization and output escaping across admin screens.
+* Changed: Improved site performance by no longer checking the plugin's background tasks on every front-end page load.
+* Changed: The Dashboard Widget no longer runs an extra database query on every admin dashboard load.
+* Changed: Improved screen reader accessibility on the plugin admin pages and in the Setup Wizard.
+* Fixed: With the SMTP2GO, Mailgun, Elastic Email and Resend mailers, a sender, recipient or Reply-To name containing a double quote, comma or dot could produce a malformed address.
+* Fixed: With Optimize Email Sending enabled, a queued email could get stuck and never be sent when background tasks were briefly unavailable.
+* Fixed: With Optimize Email Sending enabled, the Brevo mailer sent queued emails without their attachments.
+* Fixed: The From Name could not be translated with WPML, so emails in other languages kept the default-language From Name.
+* Fixed: The plugin could not be activated on some sites and failed with a fatal error when its stored activation dates were saved in an unexpected format.
+* Fixed: Queued emails stopped being sent, with no notice, when Action Scheduler reported its setup as incomplete, for example after another plugin was deactivated.
+* Fixed: A fatal error could occur when another plugin replaced the WordPress mailer, and emails could bypass Easy WP SMTP in that case. The Email Test page now reports such a conflict.
+* Fixed: A fatal error could occur when two background task runners cleaned up the same finished email task at the same time.
+* Fixed: The Email Test page showed no error when a test email failed before Easy WP SMTP could send it.
+* Fixed: When the domain check service was temporarily unavailable, the Email Test page showed a false deliverability warning with an empty error box and logged PHP warnings.
+* Fixed: On servers with OpenSSL 1.1, the SMTP connection check showed "unexpected response" instead of pointing to an encryption or certificate problem.
+* Fixed: Database updates after a plugin update did not run on sites where another plugin marks every request as a cron request.
+* Fixed: Some valid email addresses, such as long auto-generated ones, were rejected or skipped when sending emails.
+* Fixed: Clicking SendLayer Quick Connect right after selecting the SendLayer mailer showed a "Leave site?" browser prompt.
+* Fixed: On Windows servers with an `open_basedir` restriction, the Upgrade to Pro menu item caused PHP warnings.
+* Fixed: PHP 8.5 and 8.6 showed deprecation notices from the email queue.
 
 = 2.15.1 - 2026-08-12 =
 * Changed: Updated the order of mailers in the plugin settings and the Setup Wizard.

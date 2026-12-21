@@ -153,17 +153,21 @@ if (!class_exists('MRKV_UA_SHIPPING_NOVA_POSHTA_INTERNATIONAL'))
                 return;
             }
             
-            if($this->get_option('enable_cost') && $this->get_option('enable_cost') == 'yes' && $this->get_option('enable_fix_cost') != 'yes')
+            # Why Nova Post gave no price: code and text, for the shop's email
+            $needs_quote = 'yes' === $this->get_option( 'enable_cost' ) && 'yes' !== $this->get_option( 'enable_fix_cost' );
+            $calc_error = array();
+
+            if ( $needs_quote )
             {
                 $country = '';
                 $recipient_division_id = '';
+                $post_data = array();
 
                 // phpcs:ignore WordPress.Security.NonceVerification.Missing
                 if(isset( $_POST['post_data'] ))
                 {
                     // phpcs:ignore WordPress.Security.NonceVerification.Missing
                     $raw_post_data = sanitize_text_field( wp_unslash( $_POST['post_data'] ) );
-                    $post_data = array();
                     parse_str( $raw_post_data, $post_data );
                     
                     if(isset($post_data['billing_country']) && $post_data['billing_country'])
@@ -177,7 +181,7 @@ if (!class_exists('MRKV_UA_SHIPPING_NOVA_POSHTA_INTERNATIONAL'))
                 }
 
                 // phpcs:ignore WordPress.Security.NonceVerification.Missing
-                if(!$recipient_division_id && isset($_POST[$this->id . '_warehouse_ref']))
+                if ( ! isset( $post_data[ $this->id . '_warehouse_ref' ] ) && isset( $_POST[ $this->id . '_warehouse_ref' ] ) )
                 {
                     // phpcs:ignore WordPress.Security.NonceVerification.Missing
                     $recipient_division_id = sanitize_text_field( wp_unslash($_POST[$this->id . '_warehouse_ref']));
@@ -190,21 +194,12 @@ if (!class_exists('MRKV_UA_SHIPPING_NOVA_POSHTA_INTERNATIONAL'))
                     $country = sanitize_text_field( wp_unslash($_POST['billing_country']));
                 }
 
-                $cart_hash = md5(json_encode([
-                    'country'     => $country,
-                    'recipient_division_id'     => $recipient_division_id,
-                    'contents' => WC()->cart->get_cart_for_session(),
-                    'weight'   => WC()->cart->cart_contents_weight,
-                    'instance' => $this->instance_id
-                ]));
-
-                $cache_key = $this->id . '_cache_' . $cart_hash;
-                $cached_rate = WC()->session->get($cache_key);
-
-                if (null !== $cached_rate && false !== $cached_rate) {
-                    $rate['cost'] = $cached_rate;
-                    $this->add_rate($rate);
-                    return; 
+                if ( ! empty( $package['destination']['country'] ) ) {
+                    $country = sanitize_text_field( $package['destination']['country'] );
+                }
+                $destination_key = $this->id . '_warehouse_ref';
+                if ( ! isset( $post_data[ $destination_key ] ) && ! isset( $_POST[ $destination_key ] ) && ! empty( $package['destination'][ $destination_key ] ) ) {
+                    $recipient_division_id = sanitize_text_field( $package['destination'][ $destination_key ] );
                 }
 
                 $settings_method = get_option('nova-poshta_m_ua_settings');
@@ -282,40 +277,11 @@ if (!class_exists('MRKV_UA_SHIPPING_NOVA_POSHTA_INTERNATIONAL'))
 
                     $api_internal = new MRKV_UA_SHIPPING_API_NOVA_POST($settings_method);
 
-                    $data = $api_internal->send_post_request($mrkv_ua_shipping_args, 'shipments/calculations', 'POST');
-
-                    if(isset($data['services'][0]['price']))
-                    {
-                        $cost_time = $data['services'][0]['price'];
-                        $cost_currncy = $data['services'][0]['currencyCode'];
-                        $wp_timezone = wp_timezone();
-                        $dt = new DateTime( 'now', $wp_timezone );
-                        $dt->setTime( 0, 0, 0, 0 );
-                        $dt->setTimezone( new DateTimeZone( 'UTC' ) );
-
-                        $exchange_args = [
-                            'amount' => $cost_time,
-                            'countryCode' => 'UA',
-                            'currencyCode' => $cost_currncy,
-                            'date' => $dt->format( 'Y-m-d\T00:00:00.000000\Z' )
-                        ];
-
-                        $data = $api_internal->send_post_request($exchange_args, 'exchange-rates/conversion', 'POST');
-
-                        $target_currency = get_woocommerce_currency();
-                        $amount = 0;
-
-                        if (isset($data['convertedCurrencies']) && is_array($data['convertedCurrencies'])) 
-                        {
-                            foreach ($data['convertedCurrencies'] as $currency) {
-                                if ($currency['currencyCode'] === $target_currency) {
-                                    $amount = $currency['amount'];
-                                    break;
-                                }
-                            }
-                        }
-
-                        $rate['cost'] = $amount;
+                    $quote = $api_internal->international_quote( $mrkv_ua_shipping_args );
+                    if ( isset( $quote['error'] ) ) {
+                        $calc_error = $quote['error'];
+                    } else {
+                        $rate['cost'] = $quote['cost'];
                     }
                 }
             }
@@ -325,12 +291,15 @@ if (!class_exists('MRKV_UA_SHIPPING_NOVA_POSHTA_INTERNATIONAL'))
                 $rate['cost'] = $this->get_option('fix_cost_total');
             }
 
+            $free_by_total = false;
+
             if($this->get_option('enable_minimum_cost') && $this->get_option('enable_minimum_cost') == 'yes')
             {
                 $woo_cart_total = WC()->cart->get_subtotal();
 
                 if($woo_cart_total >= $this->get_option('minimum_cost_total'))
                 {
+                    $free_by_total = true;
                     $rate['cost'] = 0.00;
 
                     if($this->get_option('free_shipping_text'))
@@ -340,8 +309,41 @@ if (!class_exists('MRKV_UA_SHIPPING_NOVA_POSHTA_INTERNATIONAL'))
                 }
             }
 
+            # The buyer got no price (not free by the cart total): tell the shop
+            if ( $needs_quote && ! $free_by_total && ! $rate['cost'] ) {
+                if ( $calc_error ) {
+                    $this->report_error( $package, $country, $calc_error['code'], $calc_error['message'] );
+                }
+                $division = $calc_error ? $recipient_division_id : ( $package['mrkv_rejected_division'] ?? '' );
+                $rate = MRKV_UA_SHIPPING_METHODS::pending_nova_rate( $rate, $division, $country );
+            }
+
             # Set rate
             $this->add_rate($rate);
+        }
+
+        /**
+         * The method could not calculate the cost: keep the reason for the shop's email (MRKV_UA_SHIPPING_METHODS_NOTIFICATION)
+         * @param array  $package Package of the cart
+         * @param string $country Destination country
+         * @param string $code    "http", "currency" or empty
+         * @param string $message Error text as Nova Post gave it
+         * */
+        private function report_error( $package, $country, $code, $message )
+        {
+            if ( ! class_exists( 'MRKV_UA_SHIPPING_METHODS_NOTIFICATION' ) ) {
+                return;
+            }
+
+            MRKV_UA_SHIPPING_METHODS_NOTIFICATION::add_international_error( array(
+                'carrier'  => 'nova-poshta',
+                'method'   => $this->title,
+                'method_id' => $this->id . '_' . $this->instance_id,
+                'country'  => $country,
+                'code'     => $code,
+                'message'  => $message,
+                'products' => MRKV_UA_SHIPPING_METHODS_NOTIFICATION::products_of_package( $package ),
+            ) );
         }
 
         /**

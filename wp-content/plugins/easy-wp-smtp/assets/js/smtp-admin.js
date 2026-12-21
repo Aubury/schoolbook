@@ -59,7 +59,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			}
 
 			app.bindActions();
-			var removableQueryParams = [ 'sendlayer_quick_connect_result', 'sendlayer_quick_connect_disconnect_result' ];
+			var removableQueryParams = [ 'sendlayer_quick_connect_result', 'sendlayer_quick_connect_disconnect_result', 'easy_wp_smtp_upgraded', 'success' ];
 
 			if ( ! $( '.easy-wp-smtp-tab-tools-debug-events' ).length ) {
 				removableQueryParams.push( 'debug_event_id' );
@@ -68,6 +68,8 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			app.cleanQueryParams( removableQueryParams );
 
 			app.setJQueryConfirmDefaults();
+
+			app.upgradeModal.init();
 
 			// Clear Debug Log handler.
 			$( '#easy-wp-smtp-clean-debug-log' ).click( function( e ) {
@@ -292,6 +294,8 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 				target.select();
 				document.execCommand( 'Copy' );
 
+				wp.a11y.speak( easy_wp_smtp.a11y.url_copied );
+
 				var $copyIcon = $( this ).find( 'svg:first-child' ),
 					$checkIcon = $( this ).find( 'svg:last-child' );
 
@@ -360,12 +364,12 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 
 					if ( isHidden ) {
 						$panel.prop( 'hidden', false ).hide().slideDown( 200 );
-						$btn.text( hideLabel );
+						$btn.text( hideLabel ).attr( 'aria-expanded', 'true' );
 					} else {
 						$panel.slideUp( 200, function() {
 							$panel.prop( 'hidden', true );
 						} );
-						$btn.text( showLabel );
+						$btn.text( showLabel ).attr( 'aria-expanded', 'false' );
 					}
 				}
 			);
@@ -379,8 +383,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 
 					var $btn     = $( this );
 					var $panel   = $btn.closest( '.esmtp-email-sending-errors-banner__error-log' );
-					var $default = $btn.find( '.esmtp-email-sending-errors-error-log__copy-icon-default' );
-					var $done    = $btn.find( '.esmtp-email-sending-errors-error-log__copy-icon-done' );
+					var $glyph   = $btn.find( '.esmtp-email-sending-errors-error-log__copy-glyph' );
 					var $tooltip = $panel.find( '.esmtp-email-sending-errors-error-log__copy-tooltip' );
 
 					if ( ! $panel.length ) {
@@ -392,15 +395,21 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 					$content.find( 'br' ).replaceWith( '\n' );
 					var text = $content.text().trim();
 
+					// The glyph's icon class is swapped rather than a second span revealed:
+					// the Iconify utility's own `display` sits in a layer, and a layered
+					// `!important` outranks an unlayered one, so `hidden` cannot hide it.
+					// Tailwind scans this file, so both classes stay whole literals.
+					var copyClass = 'esmtp:icon-[fa6-regular--copy]';
+					var doneClass = 'esmtp:icon-[fa6-solid--check] esmtp:text-success';
+
 					var afterCopy = function() {
-						$default.prop( 'hidden', true );
-						$done.prop( 'hidden', false );
+						$glyph.removeClass( copyClass ).addClass( doneClass );
 						$tooltip.prop( 'hidden', false );
+						wp.a11y.speak( $tooltip.text() );
 
 						setTimeout(
 							function() {
-								$default.prop( 'hidden', false );
-								$done.prop( 'hidden', true );
+								$glyph.removeClass( doneClass ).addClass( copyClass );
 								$tooltip.prop( 'hidden', true );
 							},
 							2000
@@ -535,6 +544,10 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 
 			var $btn = $( this );
 
+			if ( app.pluginInstall.takeManualRoute( $btn ) ) {
+				return;
+			}
+
 			// After install+activate the same button doubles as a Setup Now CTA:
 			// clicking navigates to the plugin's settings page (status-active +
 			// data-settings-url). Keeps a single element and one event hook.
@@ -571,6 +584,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			app.pluginInstall.installPlugin( {
 				plugin: $btn.attr( 'data-plugin' ),
 				task:   task,
+				source: 'test_email_banner',
 				onSuccess: function( res ) {
 
 					if ( task === 'about_plugin_install' && res.data && res.data.basename ) {
@@ -603,6 +617,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 						$btn
 							.removeClass( 'easy-wp-smtp-btn--loading status-download' )
 							.addClass( 'status-inactive' )
+							.attr( 'data-control', 'activate_partner_plugin' )
 							.prop( 'disabled', false )
 							.text( strings.activate );
 
@@ -622,6 +637,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 
 					if ( settingsUrl ) {
 						$btn
+							.attr( 'data-control', 'set_up_partner_plugin' )
 							.prop( 'disabled', false )
 							.text( strings.setup_now );
 
@@ -634,11 +650,14 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 						.prop( 'disabled', true )
 						.text( strings.installed );
 				},
-				onError: function( message ) {
+				onError: function( message, res ) {
+					var manualUrl = app.extractAjaxManualUrl( res );
+
 					$btn.removeClass( 'easy-wp-smtp-btn--loading' );
 					$btn.prop( 'disabled', false );
 					$btn.html( originalLabel );
-					app.pluginInstall.showErrorModal( message );
+					app.pluginInstall.offerManualRoute( $btn, manualUrl );
+					app.pluginInstall.showErrorModal( message, manualUrl );
 				},
 			} );
 		},
@@ -658,6 +677,10 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			e.preventDefault();
 
 			var $link = $( this );
+
+			if ( app.pluginInstall.takeManualRoute( $link ) ) {
+				return;
+			}
 
 			if ( $link.hasClass( 'easy-wp-smtp-link-loading' ) || $link.hasClass( 'status-active' ) ) {
 				return;
@@ -684,6 +707,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			app.pluginInstall.installPlugin( {
 				plugin: $link.attr( 'data-plugin' ),
 				task:   task,
+				source: 'test_email_pro_tip',
 				onSuccess: function( res ) {
 
 					if ( task === 'about_plugin_install' && res.data && res.data.basename ) {
@@ -700,6 +724,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 						$link
 							.removeClass( 'easy-wp-smtp-link-loading status-download' )
 							.addClass( 'status-inactive' )
+							.attr( 'data-control', 'activate_partner_plugin' )
 							.css( 'pointer-events', '' )
 							.text( activateLabel );
 
@@ -716,65 +741,334 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 					$strip.find( '.esmtp-test-email-pro-tip-strip__initial' ).attr( 'hidden', true );
 					$strip.find( '.esmtp-test-email-pro-tip-strip__success' ).removeAttr( 'hidden' );
 				},
-				onError: function( message ) {
+				onError: function( message, res ) {
+					var manualUrl = app.extractAjaxManualUrl( res );
+
 					$loader.remove();
 					$link.removeClass( 'easy-wp-smtp-link-loading' );
 					$link.css( 'pointer-events', '' );
 					$link.html( originalLabel );
-					app.pluginInstall.showErrorModal( message );
+					app.pluginInstall.offerManualRoute( $link, manualUrl );
+					app.pluginInstall.showErrorModal( message, manualUrl );
 				},
 			} );
 		},
 
 		education: {
-			upgradeModal: function( title, content, upgradeUrlUtmContent ) {
-
-				$.alert( {
-					backgroundDismiss: true,
-					escapeKey: true,
-					animationBounce: 1,
-					type: 'blue',
-					closeIcon: true,
-					title: title,
-					icon: '"></i>' + easy_wp_smtp.education.upgrade_icon_lock + '<i class="',
-					content: content,
-					boxWidth: '550px',
-					onOpenBefore: function() {
-						this.$btnc.after( '<div class="easy-wp-smtp-already-purchased">' + easy_wp_smtp.education.upgrade_doc + '</div>' );
-						this.$body.addClass( 'easy-wp-smtp-upgrade-mailer-education-modal' );
-					},
-					buttons: {
-						confirm: {
-							text: easy_wp_smtp.education.upgrade_button,
-							btnClass: 'easy-wp-smtp-btn easy-wp-smtp-btn--green',
-							keys: [ 'enter' ],
-							action: function() {
-								var appendChar = /(\?)/.test( easy_wp_smtp.education.upgrade_url ) ? '&' : '?',
-									upgradeURL = easy_wp_smtp.education.upgrade_url + appendChar + 'utm_content=' + encodeURIComponent( upgradeUrlUtmContent );
-
-								window.open( upgradeURL, '_blank' );
-							}
-						}
-					}
-				} );
-			},
 
 			upgradeMailer: function( $input ) {
 
-				this.upgradeModal(
+				app.upgradeModal.open(
 					easy_wp_smtp.education.upgrade_title.replace( /%name%/g, $input.data( 'title' ) ),
-					easy_wp_smtp.education.upgrade_content.replace( /%name%/g, $input.data( 'title' ) ) + easy_wp_smtp.education.upgrade_bonus,
+					easy_wp_smtp.education.upgrade_content.replace( /%name%/g, $input.data( 'title' ) ),
 					$input.val()
 				);
 			},
 
 			rateLimitUpgrade: function() {
 
-				this.upgradeModal(
+				app.upgradeModal.open(
 					easy_wp_smtp.education.rate_limit.upgrade_title,
-					easy_wp_smtp.education.rate_limit.upgrade_content + easy_wp_smtp.education.upgrade_bonus,
+					easy_wp_smtp.education.rate_limit.upgrade_content,
 					'rate-limit-setting'
 				);
+			},
+		},
+
+		/**
+		 * The upgrade modal card: an upsell that switches in place to a license-key screen
+		 * and hands the key to the upgrade service.
+		 *
+		 * @since 2.16.0
+		 */
+		upgradeModal: {
+
+			/**
+			 * Bind the settings page's license key form and welcome anyone whose upgrade
+			 * just finished.
+			 *
+			 * @since 2.16.0
+			 */
+			init: function() {
+
+				app.upgradeModal.bindSettingsLicenseKeyForm();
+
+				if ( easy_wp_smtp.upgrade_success_modal.is_upgraded ) {
+					app.upgradeModal.openSuccessModal();
+				}
+			},
+
+			/**
+			 * Clone the modal markup and open it as a jQuery-confirm dialog.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {string} title      Feature heading, %name% already resolved by the caller.
+			 * @param {string} content    Feature body copy, %name% already resolved by the caller.
+			 * @param {string} utmContent utm_content value for the Upgrade to Pro link.
+			 */
+			open: function( title, content, utmContent ) {
+
+				var $modal = $( '.esmtp-upgrade-modal-source .esmtp-upgrade-modal' ).clone();
+
+				// The modal is only rendered for users who may install plugins, so there
+				// is nothing to open for anyone else.
+				if ( ! $modal.length ) {
+					return;
+				}
+
+				// The source markup keeps the static id, so a second open would leave two
+				// elements sharing it and break aria-describedby resolution.
+				$modal.find( '.js-easy-wp-smtp-upgrade-modal-error' ).attr( 'id', 'easy-wp-smtp-upgrade-modal-license-key-error-' + $.now() );
+
+				// Scoped to the upsell screen: the license screen carries a heading and
+				// body of its own under the same classes, and those are fixed copy.
+				// .html(), not .text(): these are plugin-authored strings, already
+				// esc_html__()/wp_kses()'d in PHP, and some carry markup like <br>.
+				var $upsellScreen = $modal.find( '[data-screen="default"]' );
+
+				$upsellScreen.find( '.esmtp-license-key-card__title' ).html( title );
+				$upsellScreen.find( '.esmtp-license-key-card__body' ).html( content );
+
+				app.upgradeModal.bindModalActions( $modal, utmContent );
+
+				$.alert( {
+					title: false,
+					closeIcon: true,
+					buttons: false,
+					backgroundDismiss: true,
+					escapeKey: true,
+					boxWidth: '550px',
+					content: $modal,
+					onOpenBefore: function() {
+						this.$body.addClass( 'easy-wp-smtp-license-key-card-dialog' );
+					}
+				} );
+			},
+
+			/**
+			 * Show one of the card's screens and hide the other.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {jQuery} $modal The modal currently shown in the dialog.
+			 * @param {string} screen Either default or already-purchased.
+			 */
+			setScreen: function( $modal, screen ) {
+
+				var $screens = $modal.find( '[data-screen]' );
+
+				$screens.prop( 'hidden', true );
+				$screens.filter( '[data-screen="' + screen + '"]' ).prop( 'hidden', false );
+			},
+
+			/**
+			 * Name the feature that opened the modal in the purchase link's utm_content.
+			 * It is rendered server-side, where which feature is being upsold is not yet
+			 * known, so every mailer would otherwise report the same source.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {jQuery} $modal     The modal currently shown in the dialog.
+			 * @param {string} utmContent utm_content value identifying the feature.
+			 */
+			tagPurchaseLink: function( $modal, utmContent ) {
+
+				var $purchase = $modal.find( '.js-easy-wp-smtp-upgrade-modal-purchase' );
+
+				if ( ! $purchase.length ) {
+					return;
+				}
+
+				var url = new URL( $purchase.attr( 'href' ) );
+
+				url.searchParams.set( 'utm_content', 'Upgrade Modal - Purchase Here - ' + utmContent );
+
+				$purchase.attr( 'href', url.toString() );
+			},
+
+			/**
+			 * Show or clear the message rejecting the license key.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {jQuery} $modal  The modal currently shown in the dialog.
+			 * @param {string} message The message, or an empty string to clear it.
+			 */
+			setLicenseKeyError: function( $modal, message ) {
+
+				var $error      = $modal.find( '.js-easy-wp-smtp-upgrade-modal-error' ),
+					$licenseKey = $modal.find( '.js-easy-wp-smtp-upgrade-modal-license' );
+
+				// The CSS hides the region while it is :empty, so writing the text is also
+				// what reveals it; a role="alert" written to while hidden is not announced.
+				$error.text( message );
+
+				if ( message ) {
+					$licenseKey.attr( 'aria-invalid', 'true' ).attr( 'aria-describedby', $error.attr( 'id' ) );
+					return;
+				}
+
+				$licenseKey.removeAttr( 'aria-invalid' ).removeAttr( 'aria-describedby' );
+			},
+
+			/**
+			 * Bind the modal's own triggers.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {jQuery} $modal     The modal currently shown in the dialog.
+			 * @param {string} utmContent utm_content value for the Upgrade to Pro link.
+			 */
+			bindModalActions: function( $modal, utmContent ) {
+
+				$modal.find( '.js-easy-wp-smtp-upgrade-modal-upgrade' ).on( 'click', function() {
+
+					var appendChar = /(\?)/.test( easy_wp_smtp.education.upgrade_url ) ? '&' : '?',
+						upgradeURL = easy_wp_smtp.education.upgrade_url + appendChar + 'utm_content=' + encodeURIComponent( utmContent );
+
+					window.open( upgradeURL, '_blank' );
+				} );
+
+				app.upgradeModal.tagPurchaseLink( $modal, utmContent );
+
+				$modal.find( '.js-easy-wp-smtp-upgrade-modal-already-purchased' ).on( 'click', function() {
+
+					app.upgradeModal.setScreen( $modal, 'already-purchased' );
+					$modal.find( '.js-easy-wp-smtp-upgrade-modal-license' ).trigger( 'focus' );
+				} );
+
+				$modal.find( '.js-easy-wp-smtp-upgrade-modal-connect' ).on( 'click', function() {
+
+					app.upgradeModal.submitModalLicenseKey( $modal );
+				} );
+
+				// There is no <form> here - one would submit the surrounding settings
+				// page - so Enter on the license field needs its own submit binding.
+				$modal.find( '.js-easy-wp-smtp-upgrade-modal-license' ).on( 'keydown', function( e ) {
+
+					if ( e.key === 'Enter' ) {
+						e.preventDefault();
+						app.upgradeModal.submitModalLicenseKey( $modal );
+					}
+				} );
+			},
+
+			/**
+			 * Post a license key to the upgrade endpoint and follow where it points.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {string}   licenseKey        The key to validate and upgrade with.
+			 * @param {Function} onFailureCallback Receives the message to show the reader.
+			 */
+			requestUpgradeUrl: function( licenseKey, onFailureCallback ) {
+
+				$.post( easy_wp_smtp.ajax_url, {
+					action:   'easy_wp_smtp_connect_url',
+					nonce:    easy_wp_smtp.nonce,
+					key:      licenseKey,
+					redirect: window.location.href,
+				} )
+					.done( function( response ) {
+
+						if ( response.success ) {
+							window.location.href = response.data.url;
+							return;
+						}
+
+						onFailureCallback( app.extractAjaxError( response, easy_wp_smtp.generic_error ) );
+					} )
+					.fail( function() {
+
+						onFailureCallback( easy_wp_smtp.server_error );
+					} );
+			},
+
+			/**
+			 * Submit the license key typed into the modal, reporting failures inline.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {jQuery} $modal The modal currently shown in the dialog.
+			 */
+			submitModalLicenseKey: function( $modal ) {
+
+				var $submitButton = $modal.find( '.js-easy-wp-smtp-upgrade-modal-connect' );
+
+				// The loading class hides pointer events but not the Enter key binding on
+				// the license field, so a second Enter would otherwise re-submit.
+				if ( $submitButton.hasClass( 'easy-wp-smtp-btn--loading' ) ) {
+					return;
+				}
+
+				app.upgradeModal.setLicenseKeyError( $modal, '' );
+				$submitButton.addClass( 'easy-wp-smtp-btn--loading' );
+
+				app.upgradeModal.requestUpgradeUrl(
+					$modal.find( '.js-easy-wp-smtp-upgrade-modal-license' ).val(),
+					function( message ) {
+
+						app.upgradeModal.setLicenseKeyError( $modal, message );
+						$submitButton.removeClass( 'easy-wp-smtp-btn--loading' );
+					}
+				);
+			},
+
+			/**
+			 * Submit the license key typed on the settings page, reporting failures in a
+			 * dialog. The settings page has no modal of its own to write an error into.
+			 *
+			 * @since 2.16.0
+			 */
+			bindSettingsLicenseKeyForm: function() {
+
+				$( document ).on( 'click', '#easy-wp-smtp-setting-upgrade-license-button', function() {
+
+					var $submitButton = $( this );
+
+					// The loading class hides pointer events but not keyboard activation,
+					// so a focused button would still re-submit on a second Enter.
+					if ( $submitButton.hasClass( 'easy-wp-smtp-btn--loading' ) ) {
+						return;
+					}
+
+					$submitButton.addClass( 'easy-wp-smtp-btn--loading' );
+
+					app.upgradeModal.requestUpgradeUrl(
+						$( '#easy-wp-smtp-setting-upgrade-license-key' ).val(),
+						function( message ) {
+
+							$submitButton.removeClass( 'easy-wp-smtp-btn--loading' );
+							app.pluginInstall.showErrorModal( message );
+						}
+					);
+				} );
+			},
+
+			/**
+			 * Welcome a reader whose upgrade has just finished.
+			 *
+			 * @since 2.16.0
+			 */
+			openSuccessModal: function() {
+
+				var strings = easy_wp_smtp.upgrade_success_modal;
+
+				$.alert( {
+					title: strings.title,
+					content: strings.content,
+					icon: app.getModalIcon( 'check-circle-green' ),
+					type: 'green',
+					boxWidth: '450px',
+					buttons: {
+						confirm: {
+							text: strings.button,
+							btnClass: 'btn-confirm',
+							keys: [ 'enter' ]
+						}
+					}
+				} );
 			},
 		},
 
@@ -801,7 +1095,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 					if ( errorCode ) {
 						content += '<div class="easy-wp-smtp-error-code-box">' +
 							'<code>' + $( '<span>' ).text( errorCode ).html() + '</code>' +
-							'<button type="button" class="easy-wp-smtp-error-code-box__copy" title="Copy">' +
+							'<button type="button" class="easy-wp-smtp-error-code-box__copy" title="' + easy_wp_smtp.copy_text + '">' +
 								'<svg class="easy-wp-smtp-error-code-box__icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M433.941 65.941l-51.882-51.882A48 48 0 0 0 348.118 0H176c-26.51 0-48 21.49-48 48v48H48c-26.51 0-48 21.49-48 48v320c0 26.51 21.49 48 48 48h224c26.51 0 48-21.49 48-48v-48h80c26.51 0 48-21.49 48-48V99.882a48 48 0 0 0-14.059-33.941zM266 464H54a6 6 0 0 1-6-6V150a6 6 0 0 1 6-6h74v224c0 26.51 21.49 48 48 48h96v42a6 6 0 0 1-6 6zm128-96H182a6 6 0 0 1-6-6V54a6 6 0 0 1 6-6h106v88c0 13.255 10.745 24 24 24h88v202a6 6 0 0 1-6 6zm6-256h-64V48h9.632c1.591 0 3.117.632 4.243 1.757l48.368 48.368a6 6 0 0 1 1.757 4.243V112z"/></svg>' +
 								'<svg class="easy-wp-smtp-error-code-box__icon-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="display:none;"><path fill="#0f8a56" d="M256 512c141.4 0 256-114.6 256-256S397.4 0 256 0S0 114.6 0 256S114.6 512 256 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></svg>' +
 							'</button>' +
@@ -831,7 +1125,9 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 								var code   = $btn.siblings( 'code' ).text();
 
 								if ( navigator.clipboard ) {
-									navigator.clipboard.writeText( code );
+									void navigator.clipboard.writeText( code ).then( function() {
+										wp.a11y.speak( easy_wp_smtp.a11y.error_code_copied );
+									} );
 								}
 
 								$btn.find( '.easy-wp-smtp-error-code-box__icon-copy' ).hide();
@@ -868,9 +1164,12 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 						connect_args: connectArgs || {},
 					}, function( response ) {
 						if ( response.success && response.data.redirect_url ) {
+
+							// The return trip saves the SendLayer mailer itself, so an unsaved mailer switch is not lost.
+							app.pluginSettingsChanged = false;
 							window.location.href = response.data.redirect_url;
 						} else {
-							var message   = response.data && response.data.message ? response.data.message : easy_wp_smtp.sendlayer.error_text;
+							var message   = response.data && response.data.message ? response.data.message : easy_wp_smtp.generic_error;
 							var errorCode = response.data && response.data.error_code ? response.data.error_code : '';
 							self.showConnectError( message, errorCode );
 							if ( onDone ) {
@@ -878,7 +1177,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 							}
 						}
 					} ).fail( function() {
-						self.showConnectError( easy_wp_smtp.sendlayer.server_error, 'plugin.init_connect.ajax_failed' );
+						self.showConnectError( easy_wp_smtp.server_error, 'plugin.init_connect.ajax_failed' );
 						if ( onDone ) {
 							onDone();
 						}
@@ -912,7 +1211,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 
 						var $link = $( this );
 						var originalText = $link.text();
-						$link.text( easy_wp_smtp.sendlayer.connecting_text );
+						$link.text( easy_wp_smtp.connecting );
 
 						self.doConnect( { utm_content: 'Plugin Settings - Quick Connect Change Domain' }, function() {
 							$link.text( originalText );
@@ -938,8 +1237,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 						} );
 					} );
 
-					// SendLayer Quick Connect button — supports per-button data-mode
-					// (e.g. backup-mailer mode from the test email success banner).
+					// SendLayer Quick Connect button, forwarding an optional per-button data-mode.
 					$( document ).on( 'click', '.js-easy-wp-smtp-sendlayer-quick-connect-btn', function( e ) {
 						e.preventDefault();
 
@@ -1040,6 +1338,20 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 		pluginInstall: {
 
 			/**
+			 * The message to show when a failed request carried none of its own.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {boolean} isActivate Whether the request was an activation.
+			 *
+			 * @returns {string} The localized fallback message.
+			 */
+			fallbackError: function( isActivate ) {
+
+				return isActivate ? easy_wp_smtp.plugin_install.error_activate : easy_wp_smtp.plugin_install.error;
+			},
+
+			/**
 			 * POST to the shared About-tab plugin install/activate AJAX
 			 * endpoint and dispatch to caller-supplied success/error
 			 * callbacks.
@@ -1049,26 +1361,72 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			 * @param {object}   options          Options.
 			 * @param {string}   options.plugin   data-plugin value to send.
 			 * @param {string}   options.task     'about_plugin_install' or 'about_plugin_activate'.
+			 * @param {string}   options.source   Screen slug that triggered the install.
 			 * @param {Function} options.onSuccess Receives the parsed response.
 			 * @param {Function} options.onError   Receives (message, rawResponse|null).
 			 */
 			installPlugin: function( options ) {
+
+				var fallback = app.pluginInstall.fallbackError( options.task === 'about_plugin_activate' );
 
 				$.post( easy_wp_smtp.ajax_url, {
 					action: 'easy_wp_smtp_ajax',
 					task:   options.task,
 					nonce:  easy_wp_smtp.nonce,
 					plugin: options.plugin,
+					source: options.source || 'unknown',
 				} ).done( function( res ) {
 					if ( res && res.success ) {
 						options.onSuccess( res );
 						return;
 					}
-					options.onError( app.extractAjaxError( res, easy_wp_smtp.plugin_install.error ), res );
+					options.onError( app.extractAjaxError( res, fallback ), res );
 				} ).fail( function( xhr ) {
 					var res = xhr && xhr.responseJSON ? xhr.responseJSON : null;
-					options.onError( app.extractAjaxError( res, easy_wp_smtp.plugin_install.error ), res );
+					options.onError( app.extractAjaxError( res, fallback ), res );
 				} );
+			},
+
+			/**
+			 * Point a refused CTA at the plugin's own page, so a second click leaves
+			 * wp-admin instead of repeating a request the user may not make.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {object} $cta      The CTA that was refused.
+			 * @param {string} manualUrl The plugin's own page, when the refusal offered one.
+			 */
+			offerManualRoute: function( $cta, manualUrl ) {
+
+				if ( ! manualUrl ) {
+					return;
+				}
+
+				$cta
+					.attr( 'data-manual-url', manualUrl )
+					.text( easy_wp_smtp.plugin_install.manual_btn );
+			},
+
+			/**
+			 * Follow a CTA already pointed at the plugin's own page.
+			 *
+			 * @since 2.16.0
+			 *
+			 * @param {object} $cta The clicked CTA.
+			 *
+			 * @returns {boolean} Whether the click was handled here.
+			 */
+			takeManualRoute: function( $cta ) {
+
+				var manualUrl = $cta.attr( 'data-manual-url' );
+
+				if ( ! manualUrl ) {
+					return false;
+				}
+
+				window.open( manualUrl, '_blank', 'noopener,noreferrer' );
+
+				return true;
 			},
 
 			/**
@@ -1077,11 +1435,23 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			 *
 			 * @since 2.15.0
 			 *
-			 * @param {string} message The localized error message body.
+			 * @param {string} message   The localized error message body.
+			 * @param {string} manualUrl Optional plugin page to offer as the manual route.
 			 */
-			showErrorModal: function( message ) {
+			showErrorModal: function( message, manualUrl ) {
 
 				var strings = easy_wp_smtp.plugin_install;
+				var content = $( '<div />' ).append( $( '<p />' ).text( message ) );
+
+				if ( manualUrl ) {
+					content.append(
+						$( '<p />' ).append(
+							$( '<a target="_blank" rel="noopener noreferrer" />' )
+								.attr( 'href', manualUrl )
+								.text( strings.manual_link )
+						)
+					);
+				}
 
 				$.confirm( {
 					backgroundDismiss: false,
@@ -1090,7 +1460,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 					closeIcon:         true,
 					type:              'red',
 					title:             strings.error_title,
-					content:           message,
+					content:           content,
 					buttons: {
 						confirm: {
 							text:     strings.btn_ok,
@@ -1119,11 +1489,27 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 		 */
 		extractAjaxError: function( response, defaultMessage ) {
 
-			if ( response && typeof response.data === 'string' && response.data.length ) {
-				return response.data;
+			var data = response ? response.data : null;
+
+			if ( typeof data === 'string' && data.length ) {
+				return data;
 			}
 
-			return defaultMessage;
+			return ( data && data.message ) || defaultMessage;
+		},
+
+		/**
+		 * Extract the manual-install URL a refused request offers.
+		 *
+		 * @since 2.16.0
+		 *
+		 * @param {object|null} response Parsed AJAX response, or null on network failure.
+		 *
+		 * @returns {string} The plugin's own page, or an empty string when none was sent.
+		 */
+		extractAjaxManualUrl: function( response ) {
+
+			return ( response && response.data && response.data.manual_url ) || '';
 		},
 
 		/**
@@ -1192,7 +1578,7 @@ EasyWPSMTP.Admin.Settings = EasyWPSMTP.Admin.Settings || ( function( document, w
 			} );
 
 			// Set settings changed attribute, if any input was changed.
-			$( ':input:not( #easy-wp-smtp-setting-license-key, .easy-wp-smtp-not-form-input, #easy-wp-smtp-setting-outlook-one_click_setup_enabled )', $settingPages ).on( 'change', function() {
+			$( ':input:not( .js-easy-wp-smtp-license-key, .easy-wp-smtp-not-form-input, #easy-wp-smtp-setting-outlook-one_click_setup_enabled )', $settingPages ).on( 'change', function() {
 				app.pluginSettingsChanged = true;
 			} );
 

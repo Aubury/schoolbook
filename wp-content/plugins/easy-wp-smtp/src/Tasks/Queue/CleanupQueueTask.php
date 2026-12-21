@@ -33,14 +33,22 @@ class CleanupQueueTask extends Task {
 	}
 
 	/**
+	 * Register the task's callbacks.
+	 *
+	 * @since 2.16.0
+	 */
+	public function hooks() { // phpcs:ignore WPForms.PHP.HooksMethod.InvalidPlaceForAddingHooks
+
+		// Register the action handler.
+		add_action( self::ACTION, [ $this, 'process' ] );
+	}
+
+	/**
 	 * Initialize the task.
 	 *
 	 * @since 2.6.0
 	 */
-	public function init() { // phpcs:ignore WPForms.PHP.HooksMethod.InvalidPlaceForAddingHooks
-
-		// Register the action handler.
-		add_action( self::ACTION, [ $this, 'process' ] );
+	public function init() {
 
 		// Exit if this task the queue is disabled, or it's already scheduled.
 		if (

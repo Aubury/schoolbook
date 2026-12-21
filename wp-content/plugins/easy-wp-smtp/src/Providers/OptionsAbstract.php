@@ -288,7 +288,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 		?>
 
 		<!-- SMTP Host -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-host" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-host" data-sub-section="host" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-host"><?php esc_html_e( 'SMTP Host', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -305,7 +305,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 		</div>
 
 		<!-- SMTP Encryption -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-encryption" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-encryption" data-sub-section="encryption" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label><?php esc_html_e( 'Type of Encryption', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -349,7 +349,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 		</div>
 
 		<!-- SMTP Port -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-port" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-port" data-sub-section="port" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-port"><?php esc_html_e( 'SMTP Port', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -366,7 +366,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 		</div>
 
 		<!-- PHPMailer SMTPAutoTLS -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-autotls" class="easy-wp-smtp-row easy-wp-smtp-setting-row <?php echo $this->connection_options->is_const_defined( $this->get_slug(), 'encryption' ) || 'tls' === $this->connection_options->get( $this->get_slug(), 'encryption' ) ? 'easy-wp-smtp-hidden' : ''; ?>">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-autotls" data-sub-section="autotls" class="easy-wp-smtp-row easy-wp-smtp-setting-row <?php echo $this->connection_options->is_const_defined( $this->get_slug(), 'encryption' ) || $this->connection_options->get( $this->get_slug(), 'encryption' ) === 'tls' ? 'easy-wp-smtp-hidden' : ''; ?>">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-autotls"><?php esc_html_e( 'Auto TLS', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -388,7 +388,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 		</div>
 
 		<!-- SMTP Authentication -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-auth" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-auth" data-sub-section="auth" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-auth"><?php esc_html_e( 'SMTP Authentication', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -410,7 +410,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 		</div>
 
 		<!-- SMTP Username -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-user" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text<?php echo ! $this->connection_options->get( $this->get_slug(), 'auth' ) ? ' easy-wp-smtp-hidden' : ''; ?>">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-user" data-sub-section="user" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text<?php echo ! $this->connection_options->get( $this->get_slug(), 'auth' ) ? ' easy-wp-smtp-hidden' : ''; ?>">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-user"><?php esc_html_e( 'SMTP Username', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -427,7 +427,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 		</div>
 
 		<!-- SMTP Password -->
-		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-pass" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text<?php echo ! $this->connection_options->get( $this->get_slug(), 'auth' ) ? ' easy-wp-smtp-hidden' : ''; ?>">
+		<div id="easy-wp-smtp-setting-row-<?php echo esc_attr( $this->get_slug() ); ?>-pass" data-sub-section="pass" class="easy-wp-smtp-row easy-wp-smtp-setting-row easy-wp-smtp-setting-row--text<?php echo ! $this->connection_options->get( $this->get_slug(), 'auth' ) ? ' easy-wp-smtp-hidden' : ''; ?>">
 			<div class="easy-wp-smtp-setting-row__label">
 				<label for="easy-wp-smtp-setting-<?php echo esc_attr( $this->get_slug() ); ?>-pass"><?php esc_html_e( 'SMTP Password', 'easy-wp-smtp' ); ?></label>
 			</div>
@@ -562,16 +562,17 @@ abstract class OptionsAbstract implements OptionsInterface {
 	protected function display_ssl_warning() {
 		?>
 
-		<blockquote>
+		<blockquote data-sub-section="description">
 			<p>
 				<?php
 				printf(
 					wp_kses( /* translators: %s - Provider name */
-						__( '%s requires an SSL certificate, and so is not currently compatible with your site. Please contact your host to request a SSL certificate, or check out <a href="https://www.wpbeginner.com/wp-tutorials/how-to-add-ssl-and-https-in-wordpress/" target="_blank">WPBeginner\'s tutorial on how to set up SSL</a>.', 'easy-wp-smtp' ),
+						UI::add_link_attributes( __( '%s requires an SSL certificate, and so is not currently compatible with your site. Please contact your host to request a SSL certificate, or check out <a href="https://www.wpbeginner.com/wp-tutorials/how-to-add-ssl-and-https-in-wordpress/" target="_blank">WPBeginner\'s tutorial on how to set up SSL</a>.', 'easy-wp-smtp' ), [ 'https://www.wpbeginner.com/wp-tutorials/how-to-add-ssl-and-https-in-wordpress/' => 'open_doc' ] ),
 						[
 							'a' => [
-								'href'   => [],
-								'target' => [],
+								'href'         => [],
+								'data-control' => [],
+								'target'       => [],
 							],
 						]
 					),
@@ -596,7 +597,7 @@ abstract class OptionsAbstract implements OptionsInterface {
 	 */
 	protected function display_const_set_message( $constant ) {
 
-		printf( '<p class="desc">%s</p>', $this->options->get_const_set_message( $constant ) ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		printf( '<p class="desc">%s</p>', wp_kses_post( $this->options->get_const_set_message( $constant ) ) );
 	}
 
 	/**

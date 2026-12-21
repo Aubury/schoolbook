@@ -1,58 +1,62 @@
 <?php
 /* THIS IS A GENERATED FILE. DO NOT EDIT DIRECTLY. */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 $generated_i18n_strings = array(
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:106
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:107
 	__( 'Error Message:', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/mixins/connect-error-modal.js:32
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:123
+	// Reference: src/modules/setup-wizard/wizard.js:49
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:124
 	__( 'OK', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:128
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:129
 	__( 'Heads up!', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:129
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:130
 	__( 'Please fill out all the required fields to continue.', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:31
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:32
 	__( 'Settings Updated', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:61
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:62
 	__( 'Could Not Save Changes', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:85
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:86
 	__( 'Return to Mailer Settings', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:90
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:91
 	__( 'Whoops, we found an issue!', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/setup-wizard-helper-plugin.js:91
+	// Reference: src/plugins/setup-wizard-helper-plugin.js:92
 	__( 'It looks like something went wrong...', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/compatibility-plugin.js:14
+	// Reference: src/plugins/compatibility-plugin.js:15
 	__( 'Yikes! WordPress Update Required', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/compatibility-plugin.js:16
+	// Reference: src/plugins/compatibility-plugin.js:17
 	/* Translators: Current WordPress version. */
 	__( 'Easy WP SMTP has detected that your site is running an outdated version of WordPress (%s). Easy WP SMTP requires at least WordPress version 5.2.', 'easy-wp-smtp' ),
 
-	// Reference: src/plugins/compatibility-plugin.js:26
+	// Reference: src/plugins/compatibility-plugin.js:27
 	__( 'Return to Plugin Settings', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/store/actions.js:102
+	// Reference: src/modules/settings/store/actions.js:103
 	__( 'It looks like we can\'t load oAuth redirect.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/store/actions.js:11
+	// Reference: src/modules/settings/store/actions.js:12
 	__( 'It looks like we can\'t load existing settings.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/store/actions.js:123
+	// Reference: src/modules/settings/store/actions.js:124
 	__( 'It looks like we can\'t remove oAuth connection.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/store/actions.js:31
+	// Reference: src/modules/settings/store/actions.js:32
 	__( 'It looks like we can\'t retrieve the Amazon SES Identities.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/settings/api/index.js:84
-	// Reference: src/modules/settings/store/actions.js:40
+	// Reference: src/modules/settings/store/actions.js:41
 	__( 'It looks like we can\'t register the Amazon SES Identity.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/api/index.js:16
@@ -147,10 +151,10 @@ $generated_i18n_strings = array(
 	/* Translators: Link to the SMTP Mailer docs page. */
 	__( 'Select the mailer you would like to use to send emails. Need more information on our mailers? See our %1$scomplete mailer guide%2$s for additional details.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/WizardStepConfigureEmailLogs.vue:15
+	// Reference: src/modules/setup-wizard/components/steps/WizardStepConfigureMailer.vue:15
 	__( 'Save and Continue', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/WizardStepConfigureEmailLogs.vue:16
+	// Reference: src/modules/setup-wizard/components/steps/WizardStepConfigureMailer.vue:16
 	__( 'Previous Step', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/WizardStepChooseMailer.vue:17
@@ -179,41 +183,36 @@ $generated_i18n_strings = array(
 	/* Translators: Link to the Postmark Message Stream ID settings. */
 	__( 'Message Stream ID is <strong>optional</strong>. By default <strong>outbound</strong> (Default Transactional Stream) will be used. More information can be found in our %1$sPostmark documentation%2$s.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:21
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:16
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:19
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:18
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:15
 	__( 'From Name', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:22
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:17
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:20
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:19
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:16
 	__( 'Force From Name', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:23
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:18
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:21
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:20
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:17
 	__( 'From Email', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:24
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:22
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:22
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:21
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:18
 	__( 'Force From Email', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:19
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:23
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:22
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:19
 	__( 'If enabled, the From Name setting above will be used for all emails, ignoring values set by other plugins.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:24
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:23
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:20
 	__( 'If enabled, the From Email setting above will be used for all emails, ignoring values set by other plugins.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:27
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:20
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:25
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:24
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:21
 	__( 'The name that emails are sent from.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:28
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:21
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:26
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:25
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:22
 	__( 'The email address that emails are sent from.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Postmark.vue:27
@@ -223,10 +222,10 @@ $generated_i18n_strings = array(
 	__( 'Close and exit the Setup Wizard', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/MailerSend.vue:13
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Mailjet.vue:13
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SMTP2GO.vue:12
 	__( 'API Key', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Sendgrid.vue:14
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Sendinblue.vue:14
 	__( 'Sending Domain', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Sendgrid.vue:16
@@ -379,7 +378,7 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:17
 	__( 'Secret Access Key', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:18
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SparkPost.vue:15
 	__( 'Region', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:19
@@ -388,11 +387,10 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:20
 	__( 'Please select the Amazon SES API region which is the closest to where your website is hosted. This can help to decrease network latency between your site and Amazon SES, which will speed up email sending.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:25
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Smtp.vue:32
 	__( 'If enabled, your specified From Name will be used for all outgoing emails, regardless of values set by other plugins.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:26
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:23
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Smtp.vue:33
 	__( 'If enabled, your specified From Email Address will be used for all outgoing emails, regardless of values set by other plugins.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:29
@@ -401,10 +399,10 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:30
 	__( 'Amazon SES requires an SSL certificate, and so is not currently compatible with your site. Please contact your host to request a SSL certificate, or check out ', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:31
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:25
 	__( 'WPBeginner\'s tutorial on how to set up SSL', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:32
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:26
 	__( 'If you\'d prefer not to set up SSL, or need an SMTP solution in the meantime, please go back and select a different mailer option.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:17
@@ -416,7 +414,7 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Zoho.vue:20
 	__( 'Redirect URI', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:15
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Zoho.vue:21
 	__( 'Authorization', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:21
@@ -435,7 +433,7 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Sendlayer.vue:40
 	__( 'Read how to set up SendLayer', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:117
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:138
 	__( 'Verification Error!', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:24
@@ -444,22 +442,22 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:33
 	__( 'Gmail mailer requires a valid Easy WP SMTP Pro license. Please activate your license key.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:34
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:41
 	__( 'Paste your license key here', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:35
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:42
 	__( 'License key input', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:36
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:43
 	__( 'Verify License Key', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:37
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:44
 	__( 'The License Key format is incorrect. Please enter a valid key and try again.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:107
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:128
 	__( 'Successful Verification!', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:108
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:129
 	__( 'Now you can continue mailer configuration.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/SmtpCom.vue:14
@@ -670,7 +668,7 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/SendlayerQuickConnectCard.vue:21
 	__( 'Recommended', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsInputLongCheckbox.vue:20
+	// Reference: src/modules/settings/components/input/SettingsInputNumber.vue:64
 	// Reference: src/modules/settings/components/input/SettingsInputText.vue:69
 	__( 'This setting is already configured with the Easy WP SMTP constant. To change it, please edit or remove the <code></code> constant in your <code>wp-config.php</code> file.', 'easy-wp-smtp' ),
 
@@ -739,31 +737,31 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/settings/components/input/SettingsAmazonSESIdentities.vue:60
 	__( 'Verify Email Address', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:111
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:112
 	__( 'There was an error while processing the authentication request. The state key is invalid. Please try again.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:117
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:118
 	__( 'There was an error while processing the authentication request.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:121
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:122
 	__( 'There was an error while processing the authentication request. Please recheck your Client ID and Client Secret and try again.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:128
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:129
 	__( 'There was an error while processing the authentication request. The nonce is invalid. Please try again.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:132
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:133
 	__( 'There was an error while processing the authentication request. The authorization code is missing. Please try again.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:135
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:136
 	__( 'You have successfully connected your site with your Gmail account. This site will now send emails via your Gmail account.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:138
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:139
 	__( 'You have successfully linked the current site with your Microsoft API project. Now you can start sending emails through Outlook.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Sendlayer.vue:17
 	__( 'Successful Authorization', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:150
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:151
 	__( 'Authorization Error!', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:22
@@ -773,21 +771,22 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:23
 	__( 'Sign in with Google', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:25
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:26
+	/* Translators: Mailer name. */
 	__( 'Before continuing, you\'ll need to allow this plugin to send emails using your %s account.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:26
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:27
 	__( 'Remove OAuth Connection', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:28
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:29
 	/* Translators: link to the Google documentation page. */
 	__( 'If you want to use a different From Email address you can setup a Google email alias. %1$sFollow these instructions%2$s, then input the alias address in the From Email section below.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:30
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:31
 	/* Translators: name of the oAuth provider (Google, Microsoft, ...). */
 	__( 'Removing this OAuth connection will give you the ability to redo the OAuth connection or connect to different %s account.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:31
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:32
 	__( 'Connected as', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/settings/components/input/SettingsInputNumber.vue:38
@@ -836,26 +835,27 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Zoho.vue:26
 	__( 'Read how to set up Zoho Mail', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:114
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:115
 	__( 'There was an error while processing the authentication request. Please try again.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:124
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:125
 	__( 'There was an error while processing the authentication request. Please recheck your Region, Client ID and Client Secret and try again.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:144
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:145
 	__( 'You have successfully linked the current site with your Zoho Mail API project. Now you can start sending emails through Zoho Mail.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Mailjet.vue:15
-	/* Translators: Link to the SMTP2GO API settings. */
+	/* Translators: Link to the Mailjet API settings. */
 	__( 'Follow this link to get the API key from Mailjet: %1$sAPI Key Management%2$s.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Mailjet.vue:16
 	__( 'Secret Key', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Mailjet.vue:17
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Mailjet.vue:18
+	/* Translators: Link to the Mailjet API settings. */
 	__( 'Follow this link to get the Secret key from Mailjet: %1$sAPI Key Management%2$s.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Mailjet.vue:26
+	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Mailjet.vue:27
 	__( 'Read how to set up Mailjet', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/setup-wizard/components/steps/WizardStepChooseMailer.vue:18
@@ -883,7 +883,7 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Outlook.vue:40
 	__( 'One-Click Setup for Microsoft Outlook requires an active license. Verify your license to proceed with this One-Click Setup, please.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:141
+	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:142
 	__( 'You have successfully connected your site with your Outlook account. Now you can start sending emails through Outlook.', 'easy-wp-smtp' ),
 
 	// Reference: src/modules/settings/components/input/SettingsOAuthConnection.vue:24
@@ -1006,8 +1006,35 @@ $generated_i18n_strings = array(
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Sendlayer.vue:18
 	__( 'Your site was successfully connected to SendLayer. This site will now send emails via your SendLayer account.', 'easy-wp-smtp' ),
 
-	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/AmazonSES.vue:39
 	// Reference: src/modules/setup-wizard/components/steps/configure-mailer/Gmail.vue:38
-	__( 'Dismiss this notice', 'easy-wp-smtp' )
+	__( 'Dismiss this notice', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/setup-wizard/wizard.js:50
+	__( 'Cancel', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/setup-wizard/wizard.js:51
+	__( 'Close this dialog', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/settings/components/input/SettingsInputSelect.vue:39
+	// Reference: src/modules/settings/components/input/SettingsInputSwitch.vue:39
+	// Reference: src/modules/settings/components/input/SettingsInputText.vue:70
+	/* Translators: Constant name. */
+	__( 'This setting is already configured with the Easy WP SMTP constant. To change it, please edit or remove the <code>%s</code> constant in your <code>wp-config.php</code> file.', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/setup-wizard/components/steps/WizardStepChooseMailer.vue:208
+	/* Translators: Mailer name. */
+	__( '%s is a PRO Feature', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/setup-wizard/mixins/connect-error-modal.js:18
+	__( 'Copy', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/setup-wizard/components/steps/WizardStepLicense.vue:101
+	__( 'Easy WP SMTP Pro is installed', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/setup-wizard/components/steps/WizardStepLicense.vue:105
+	__( 'Activate Easy WP SMTP Pro', 'easy-wp-smtp' ),
+
+	// Reference: src/modules/setup-wizard/mixins/connect-error-modal.js:44
+	__( 'The error code has been copied to your clipboard.', 'easy-wp-smtp' )
 );
 /* THIS IS THE END OF THE GENERATED FILE */

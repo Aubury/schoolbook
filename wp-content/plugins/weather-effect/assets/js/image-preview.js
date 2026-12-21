@@ -71,10 +71,9 @@ jQuery(document).ready(function ($) {
                     $select.wrap('<span class="wep-select-preview-wrap" style="display: inline-flex; align-items: center; gap: 10px;"></span>');
                 }
 
-                // snowman3 in free version is named Snowman3.png on disk
                 var displayedSrc = imageUrl;
-                if (currentValue === 'snowman3') {
-                    displayedSrc = getImageUrl(config.folder, 'Snowman3');
+                if (currentValue === 'Snowman3') {
+                    displayedSrc = getImageUrl(config.folder, 'snowman3');
                 }
 
                 var $preview = $('<img>', {
@@ -92,8 +91,8 @@ jQuery(document).ready(function ($) {
             $select.on('change', function () {
                 var newValue = $(this).val();
                 var correctedValue = newValue;
-                if (newValue === 'snowman3') {
-                    correctedValue = 'Snowman3';
+                if (newValue === 'Snowman3') {
+                    correctedValue = 'snowman3';
                 }
                 var newImageUrl = getImageUrl(config.folder, correctedValue);
                 $('#' + previewId).attr('src', newImageUrl);

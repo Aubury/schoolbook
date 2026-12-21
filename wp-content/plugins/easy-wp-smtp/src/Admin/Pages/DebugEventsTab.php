@@ -8,6 +8,7 @@ use EasyWPSMTP\Admin\DebugEvents\Migration;
 use EasyWPSMTP\Admin\DebugEvents\Table;
 use EasyWPSMTP\Admin\PageAbstract;
 use EasyWPSMTP\Admin\ParentPageAbstract;
+use EasyWPSMTP\Helpers\UI;
 use EasyWPSMTP\Options;
 use EasyWPSMTP\WP;
 
@@ -179,11 +180,7 @@ class DebugEventsTab extends PageAbstract {
 	 */
 	public function display() {
 
-		$can_manage_settings = (
-			! is_multisite() ||
-			( ! is_network_admin() && ! WP::use_global_plugin_settings() ) ||
-			( is_network_admin() && current_user_can( 'manage_network_options' ) && WP::use_global_plugin_settings() )
-		);
+		$can_manage_settings = $this->can_manage_settings();
 		?>
 		<?php if ( $can_manage_settings ) : ?>
 			<form method="POST" action="<?php echo esc_url( $this->get_link() ); ?>">
@@ -238,11 +235,11 @@ class DebugEventsTab extends PageAbstract {
 					<!-- Debug Events -->
 					<div id="easy-wp-smtp-setting-row-debug_event_types" class="easy-wp-smtp-row easy-wp-smtp-setting-row">
 						<div class="easy-wp-smtp-setting-row__label">
-							<label for="easy-wp-smtp-setting-debug_event_types">
+							<label id="easy-wp-smtp-setting-debug_event_types-label">
 								<?php esc_html_e( 'Event Types', 'easy-wp-smtp' ); ?>
 							</label>
 						</div>
-						<div class="easy-wp-smtp-setting-row__field">
+						<div class="easy-wp-smtp-setting-row__field" role="group" aria-labelledby="easy-wp-smtp-setting-debug_event_types-label">
 							<div class="easy-wp-smtp-setting-row__sub-row">
 								<label class="easy-wp-smtp-toggle" for="easy-wp-smtp-setting-debug_events_email_errors">
 									<input name="easy-wp-smtp[debug_events][email_errors]" type="checkbox"
@@ -293,8 +290,7 @@ class DebugEventsTab extends PageAbstract {
 								esc_html_e( 'Debug events that fall outside the chosen period will be permanently deleted from the database.', 'easy-wp-smtp' );
 
 								if ( $this->options->is_const_defined( 'debug_events', 'retention_period' ) ) {
-									//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-									echo '<br>' . $this->options->get_const_set_message( 'EASY_WP_SMTP_DEBUG_EVENTS_RETENTION_PERIOD' );
+									echo '<br>' . wp_kses_post( $this->options->get_const_set_message( 'EASY_WP_SMTP_DEBUG_EVENTS_RETENTION_PERIOD' ) );
 								}
 								?>
 							</p>
@@ -378,6 +374,18 @@ class DebugEventsTab extends PageAbstract {
 	}
 
 	/**
+	 * Whether the current user can change the debug events settings on this screen.
+	 *
+	 * @since 2.16.0
+	 *
+	 * @return bool
+	 */
+	protected function can_manage_settings() {
+
+		return true;
+	}
+
+	/**
 	 * Process tab form submission ($_POST ).
 	 *
 	 * @since 2.0.0
@@ -386,11 +394,6 @@ class DebugEventsTab extends PageAbstract {
 	 */
 	public function process_post( $data ) {
 
-		// Intentional literal: this is the defensive floor for the only globally-writing path through the parent-page dispatcher.
-		if ( WP::use_global_plugin_settings() && ! current_user_can( 'manage_network_options' ) ) {
-			wp_die( esc_html__( 'You don\'t have the capability to perform this action.', 'easy-wp-smtp' ) );
-		}
-
 		// Unchecked checkboxes doesn't exist in $_POST, so we need to ensure we actually have them in data to save.
 		if ( empty( $data['debug_events']['email_debug'] ) ) {
 			$data['debug_events']['email_debug'] = false;
@@ -398,6 +401,16 @@ class DebugEventsTab extends PageAbstract {
 
 		// All the sanitization is done there.
 		$this->options->set( $data, false, false );
+
+		/**
+		 * Fires after the Debug Events settings are saved.
+		 *
+		 * @since 2.16.0
+		 *
+		 * @param array  $data Post data specific for the plugin.
+		 * @param string $slug Tab slug.
+		 */
+		do_action( 'easy_wp_smtp_admin_pages_debug_events_tab_process_post_after', $data, $this->get_slug() ); // phpcs:ignore WPForms.PHP.ValidateHooks.InvalidHookName
 
 		WP::add_admin_notice(
 			esc_html__( 'Settings were successfully saved.', 'easy-wp-smtp' ),
@@ -516,23 +529,31 @@ class DebugEventsTab extends PageAbstract {
 		);
 		?>
 
-		<div class="notice-inline notice-error" style="margin-top: 32px;">
+		<div class="notice-inline notice-error" style="margin-top: 32px;" data-section="missing_tables_notice">
 			<h3><?php esc_html_e( 'Debug Events are Not Installed Correctly', 'easy-wp-smtp' ); ?></h3>
 
 			<p>
 				<?php
 				if ( ! empty( $error_message ) ) {
 					echo wp_kses(
-						sprintf( /* translators: %1$s - create missing tables link; %2$s - contact support link. */
-							__( 'Easy WP SMTP is using custom database tables for some of its features. In order to work properly, the custom tables should be created, and it seems they are missing. Please try to <a href="%1$s">create the missing DB tables by clicking on this link</a>. If this issue persists, please <a href="%2$s" target="_blank" rel="noopener noreferrer">contact our support</a> and provide the error message below:', 'easy-wp-smtp' ),
+						sprintf(
+							UI::add_link_attributes(
+								/* translators: %1$s - create missing tables link; %2$s - contact support link. */
+								__( 'Easy WP SMTP is using custom database tables for some of its features. In order to work properly, the custom tables should be created, and it seems they are missing. Please try to <a href="%1$s">create the missing DB tables by clicking on this link</a>. If this issue persists, please <a href="%2$s" target="_blank" rel="noopener noreferrer">contact our support</a> and provide the error message below:', 'easy-wp-smtp' ),
+								[
+									'%1$s' => 'create_missing_tables',
+									'%2$s' => 'contact_support',
+								]
+							),
 							esc_url( $create_missing_tables_url ),
 							esc_url( $contact_support_url )
 						),
 						[
 							'a' => [
-								'href'   => [],
-								'target' => [],
-								'rel'    => [],
+								'href'         => [],
+								'target'       => [],
+								'rel'          => [],
+								'data-control' => [],
 							],
 						]
 					);
@@ -540,16 +561,24 @@ class DebugEventsTab extends PageAbstract {
 					echo '<code>' . esc_html( $error_message ) . '</code>';
 				} else {
 					echo wp_kses(
-						sprintf( /* translators: %1$s - create missing tables link; %2$s - contact support link. */
-							__( 'Easy WP SMTP is using custom database tables for some of its features. In order to work properly, the custom tables should be created, and it seems they are missing. Please try to <a href="%1$s">create the missing DB tables by clicking on this link</a>. If this issue persists, please <a href="%2$s" target="_blank" rel="noopener noreferrer">contact our support</a>.', 'easy-wp-smtp' ),
+						sprintf(
+							UI::add_link_attributes(
+								/* translators: %1$s - create missing tables link; %2$s - contact support link. */
+								__( 'Easy WP SMTP is using custom database tables for some of its features. In order to work properly, the custom tables should be created, and it seems they are missing. Please try to <a href="%1$s">create the missing DB tables by clicking on this link</a>. If this issue persists, please <a href="%2$s" target="_blank" rel="noopener noreferrer">contact our support</a>.', 'easy-wp-smtp' ),
+								[
+									'%1$s' => 'create_missing_tables',
+									'%2$s' => 'contact_support',
+								]
+							),
 							esc_url( $create_missing_tables_url ),
 							esc_url( $contact_support_url )
 						),
 						[
 							'a' => [
-								'href'   => [],
-								'target' => [],
-								'rel'    => [],
+								'href'         => [],
+								'target'       => [],
+								'rel'          => [],
+								'data-control' => [],
 							],
 						]
 					);
@@ -575,7 +604,7 @@ class DebugEventsTab extends PageAbstract {
 					'_wpnonce',
 					'easy-wp-smtp-debug-events-nonce',
 				],
-				$_SERVER['REQUEST_URI'] // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+				esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) )
 			);
 		}
 	}
