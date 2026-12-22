@@ -309,6 +309,8 @@ input[type="radio"] {
 }
 
 .form-register-wrap {
+  align-items: flex-start;
+
   @include down(#{$bp-sm}) {
     gap: 20px;
   }
@@ -1077,22 +1079,51 @@ input[type="radio"] {
 .account-modal__check {
   position: relative;
   display: flex;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  text-align: left;
+  width: 100%;
+  min-width: 100% !important;
+  flex: 0 0 auto;
+
+  label {
+    display: flex;           /* Перебиваем bootstrap display: inline-block */
+    align-items: flex-start;
+    width: 100%;
+    margin-bottom: 0;        /* Убираем стандартный отступ label из Bootstrap */
+    line-height: 1.2;
+  }
 
   input {
-    position: unset !important;
-    appearance: none;
-    flex: none;
+    &#account-register-privacy {
+      margin: 0;
+      position: unset !important;
+      appearance: none;
+      flex: none;
+    }
+
+    &#account-remember-reg {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+      pointer-events: none;
+    }
   }
 
   span {
     display: flex;
-    align-items: center;
+    justify-content: flex-start;
+    align-items: flex-start;
     gap: 10px;
     color: var(--gray-dark);
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 120%; /* 16.8px */
+    width: 100%;
+    flex: 0 0 auto;
 
     &::before {
       position: relative !important;
@@ -1121,6 +1152,7 @@ input[type="radio"] {
   &[name='register'] {
     width: 207px;
     height: 68px;
+    align-self: center;
 
     @include down(#{$bp-sm}) {
       width: 182px;

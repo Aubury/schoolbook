@@ -1885,7 +1885,7 @@ function set_global_posts_per_page( $query ) {
  */
 function any_web_theme_account_url(): string {
     if ( any_web_theme_has_woocommerce() && function_exists('wc_get_page_permalink') ) {
-        $url = wc_get_page_permalink('myaccount');
+        $url =wc_get_account_endpoint_url( 'orders' );
         if ( $url ) return $url;
     }
     return home_url('/'); // fallback (или wp_login_url())
@@ -1917,6 +1917,9 @@ function schoolbook_disable_local_ssl_verify($verify, $url = '') {
 
 add_filter( 'woocommerce_account_menu_items', function ( $items ) {
     unset( $items['downloads'] );
+    unset( $items['dashboard'] );
+    unset( $items['edit-address'] );
+    unset( $items['wishlist'] );
 
     return $items;
 }, 99 );

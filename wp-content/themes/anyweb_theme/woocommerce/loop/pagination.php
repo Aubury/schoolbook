@@ -34,6 +34,11 @@ $base = isset( $base )
     );
 $format  = isset( $format ) ? $format : '';
 
+$is_orders = ! empty( $is_orders );
+
+if ( $is_orders && 2 === (int) $current ) {
+    $previous_page_url = $first_page_url;
+}
 
 $previous_page_url = str_replace(
     '%#%',
@@ -47,14 +52,24 @@ $next_page_url = str_replace(
     $base
 );
 
+$is_orders = ! empty( $is_orders );
+
+if ( $is_orders && 2 === (int) $current ) {
+    $previous_page_url = $orders_url;
+}
+
 
 if ( $total > 1 ) : ?>
-    <nav class="woocommerce-pagination">
+    <nav class="woocommerce-pagination"<?php if ( $is_orders ) echo ' data-orders-pagination'; ?>>
 
         <?php  $current === $total ? $disabled = 'disabled' : $disabled = ''; ?>
 
             <button
-                    id="load-more"
+                    id="<?php echo $is_orders ? 'orders-load-more' : 'load-more'; ?>"
+                    data-next-page="<?php echo esc_url(
+                        $is_orders ? $next_page_url : get_pagenum_link( $current + 1 )
+                    ); ?>"
+                   <?php if ( $is_orders ) disabled( (int) $current >= (int) $total ); ?>
                     class="catalog-load-more <?php echo $disabled ?>"
                     type="button"
                     data-current-page="<?php echo esc_attr( $current ); ?>"
@@ -62,7 +77,7 @@ if ( $total > 1 ) : ?>
                     data-next-page="<?php echo esc_url( get_pagenum_link( $current + 1 ) ); ?>"
                     data-page-base="<?php echo esc_attr( $base ); ?>"
             >
-                <span>Завантажити ще</span>
+                <span><?php echo $is_orders ? 'Показати ще' : 'Завантажити ще'; ?></span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="11" height="8" viewBox="0 0 11 8" fill="none">
                     <path d="M1 1L5.5 6L10 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
@@ -119,6 +134,14 @@ if ( $total > 1 ) : ?>
                 if ( ! $page_links ) {
                     continue;
                 }
+
+                if ( $is_orders && $current > 1 ) {
+                    $page_links[0] = sprintf(
+                        '<a class="page-numbers" href="%s">1</a>',
+                        esc_url( $orders_url )
+                    );
+                }
+
                 ?>
                 <ul class="page-numbers-container <?php echo esc_attr( $class ); ?>">
                     <?php foreach ( $page_links as $page_link ) : ?>

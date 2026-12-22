@@ -1427,16 +1427,6 @@ span.rur span {
 }
 
 
-
-.woocommerce-MyAccount-navigation li {
-  list-style-type: none;
-  margin: 10px 0;
-}
-.woocommerce-MyAccount-navigation-link--dashboard,
-.woocommerce-MyAccount-navigation-link--edit-address {
-  display: none;
-}
-
 #wp-comment-cookies-consent {
   appearance: auto !important;
   position: relative !important;

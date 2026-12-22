@@ -339,7 +339,9 @@ $inst_link = carbon_get_theme_option( 'inst' );
                             <div class="account-modal__switch">
                                 Не маєте кабінету і хочете створити?
 
-                                <button type="button" data-account-show="register" class="button-dash-line">
+                                <button type="button"
+                                        data-account-show="register"
+                                        class="button-dash-line">
                                     Зареєструйтеся
                                     <span></span>
                                 </button>
@@ -399,10 +401,12 @@ $inst_link = carbon_get_theme_option( 'inst' );
 
                                 <div class="account-modal__check_wrap">
 
-                                    <label class="account-modal__check">
-                                        <input name="anyweb_remember_registration" type="checkbox" value="1" checked>
-                                        <span>Запам’ятати мене для наступного швидкого входу</span>
-                                    </label>
+                                    <div class="account-modal__check">
+                                        <label for="account-remember-reg">
+                                            <input id="account-remember-reg" name="anyweb_remember_registration" type="checkbox" value="1" checked>
+                                            <span>Запам’ятати мене для наступного швидкого входу</span>
+                                        </label>
+                                    </div>
 
                                     <div class="account-modal__check">
                                         <label for="account-register-privacy" class="account-register-privacy">

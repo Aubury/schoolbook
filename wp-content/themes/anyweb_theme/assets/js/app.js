@@ -1172,7 +1172,9 @@ document.addEventListener('click', function (event) {
 
 document.addEventListener('DOMContentLoaded', function () {
 	const modal = document.getElementById('loginModal');
-	const title = modal?.querySelector('#accountModalTitle');
+	if (!modal) return;
+
+	const title = modal.querySelector('#accountModalTitle');
 	const recoveryForm = modal.querySelector('[data-account-panel="recovery"] form');
 	const sentPanel = modal.querySelector('[data-account-panel="recovery-sent"]');
 	const sentEmail = sentPanel?.querySelector('[data-recovery-sent-email]');
@@ -1184,7 +1186,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	const registerSentPanel = modal.querySelector('[data-account-panel="register-sent"]');
 	const loginForm = modal.querySelector('[data-account-panel="login"] form');
 
-	if (!modal || !title || !window.bootstrap?.Modal) return;
+	if (!title || !window.bootstrap?.Modal) return;
 
 	const panels = Array.from(modal.querySelectorAll('[data-account-panel]'));
 	const notices = modal.querySelector('.account-modal__notices');
@@ -1197,18 +1199,13 @@ document.addEventListener('DOMContentLoaded', function () {
 		'register-sent': 'Ре<span class="color-blue">є</span>стра<span class="color-orange">ц</span>ія усп<span class="color-blue">і</span>шна<span class="color-orange">!</span>'
 	};
 
-	const modeClasses = Object.keys(titles).map((mode) => `account-mode-${mode}`);
+	const modeClasses = Object.keys(titles).map(mode => `account-mode-${mode}`);
+
 	function updateModalBodyMode(panel) {
 		if (!modalBody || !panel) return;
 
 		modalBody.classList.remove(...modeClasses);
 		modalBody.classList.add(`account-mode-${panel.dataset.accountPanel}`);
-	}
-
-	function focusActivePanel() {
-		modal.querySelector(
-			'[data-account-panel]:not([hidden]) input:not([type="hidden"]):not([disabled])'
-		)?.focus({ preventScroll: true });
 	}
 
 	function showPanel(activePanel) {
@@ -1221,6 +1218,23 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (notices) notices.hidden = true;
 	}
 
+	modal.addEventListener('click', function (event) {
+		const switchButton = event.target.closest('[data-account-show]');
+		if (!switchButton) return;
+
+		const mode = switchButton.dataset.accountShow;
+		const panel = panels.find(function (item) {
+			return item.dataset.accountPanel === mode;
+		});
+
+		if (!panel || !Object.prototype.hasOwnProperty.call(titles, mode)) return;
+
+		event.preventDefault();
+		showPanel(panel);
+		title.setAttribute('tabindex', '-1');
+		title.focus({ preventScroll: true });
+	});
+
 	document.addEventListener('click', function (event) {
 		const link = event.target.closest('[data-checkout-recovery-open]');
 		if (!link) return;
@@ -1230,6 +1244,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		event.preventDefault();
 		showPanel(recoveryPanel);
+
 		const Modal = window.bootstrap.Modal;
 		const instance = Modal.getInstance?.(modal) ?? new Modal(modal);
 
@@ -1250,14 +1265,16 @@ document.addEventListener('DOMContentLoaded', function () {
 			['gmael.com', 'gmail.com'],
 			['outlok.com', 'outlook.com'],
 			['yaho.com', 'yahoo.com'],
-			['ucr.net', 'ukr.net' ]
+			['ucr.net', 'ukr.net']
 		]);
 
 		let rejectedEmail = null;
 		loginForm.noValidate = true;
+
 		const passwordInput = loginForm.querySelector('[name="password"]');
 		const passwordError = loginForm.querySelector('#account-login-password-error');
 		const passwordField = passwordInput.closest('[data-login-password-field]');
+
 		let passwordRejected = false;
 
 		function showPasswordError(message) {
@@ -1481,6 +1498,7 @@ document.addEventListener('DOMContentLoaded', function () {
 					error.hidden = false;
 				}
 			} finally {
+				submitting = false;
 				if (submitButton) submitButton.disabled = duplicateEmail !== null;
 			}
 		});
@@ -1533,27 +1551,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
-	// modal.addEventListener('shown.bs.modal', focusActivePanel);
-
-	modal.addEventListener('click', function (event) {
-		const switchButton = event.target.closest('[data-account-show]');
-		if (!switchButton) return;
-
-		const mode = switchButton.dataset.accountShow;
-		const panel = panels.find(function (item) {
-			return item.dataset.accountPanel === mode;
-		});
-
-		if (!panel || !Object.prototype.hasOwnProperty.call(titles, mode)) return;
-
-		event.preventDefault();
-		showPanel(panel);
-		focusActivePanel();
-	});
-
 	modal.addEventListener('hidden.bs.modal', function () {
-		const recovery = modal.querySelector('[data-account-panel="recovery"]:not([hidden]), ' +
-			'[data-account-panel="recovery-sent"]:not([hidden])');
+		const recovery = modal.querySelector(
+			'[data-account-panel="recovery"]:not([hidden]), ' +
+			'[data-account-panel="recovery-sent"]:not([hidden])'
+		);
 		const login = modal.querySelector('[data-account-panel="login"]');
 
 		if (recovery && login) showPanel(login);
@@ -1569,9 +1571,24 @@ document.addEventListener('DOMContentLoaded', function () {
 		const Modal = window.bootstrap.Modal;
 		const instance = Modal.getInstance?.(modal) ?? new Modal(modal);
 
-		instance.show(link);
+		instance.show();
 	}
-	updateModalBodyMode(panels.find((panel) => !panel.hidden));
+
+	updateModalBodyMode(panels.find(panel => !panel.hidden));
+});
+
+document.addEventListener('show.bs.modal', function () {
+	document
+		.querySelectorAll('.header-menu-block .modal-menu.opened')
+		.forEach(function (menu) {
+			menu.classList.remove('opened');
+		});
+
+	document
+		.querySelectorAll('.header-menu-block .burger-menu.opened')
+		.forEach(function (button) {
+			button.classList.remove('opened');
+		});
 });
 
 document.addEventListener('show.bs.modal', function () {

@@ -425,7 +425,8 @@ main {
 }
 
 .modal{
-  &.show {
+  &.show,
+  &#loginModal[aria-modal="true"] {
     display: flex !important;
     justify-content: center;
     background-color: rgba(0,0,0,0.4);
@@ -436,22 +437,22 @@ main {
       align-items: center;
       justify-content: flex-start;
     }
+  }
 
-    .mob-close-modal {
-      display: none;
+  .mob-close-modal {
+    display: none;
 
-      @include down(#{$bp-sm}) {
-        display: flex;
-        justify-content: end;
-        object-fit: contain;
-        margin-bottom: 4px;
-        width: 100%;
-        padding: 0;
+    @include down(#{$bp-sm}) {
+      display: flex;
+      justify-content: end;
+      object-fit: contain;
+      margin-bottom: 4px;
+      width: 100%;
+      padding: 0;
 
-        svg {
-          width: 50px;
-          height: 50px;
-        }
+      svg {
+        width: 50px;
+        height: 50px;
       }
     }
   }
@@ -499,14 +500,18 @@ main {
 .account-modal {
   --bs-modal-width: 620px;
 
-  .modal-dialog-scrollable {
+  .modal-dialog {
     justify-content: center;
-    margin-top: unset;
+    position: relative;
     max-width: calc(100% - 32px);
+    margin-inline: auto;
+    margin-top: unset;
 
     .modal-content {
-      max-height: calc(100dvh - 70px) !important;
-      overflow: visible;
+      @include down(#{$bp-sm}) {
+        max-height: calc(100dvh - 70px) !important;
+        overflow: visible;
+      }
     }
   }
 
@@ -523,8 +528,6 @@ main {
     padding: 49px 128px 29px;
 
     @include down(#{$bp-sm}) {
-      //width: 324px;
-      //max-width: calc(100% - 32px);
       max-height: 100dvh !important;
       gap: 24px;
       padding: 30px 14px !important;
@@ -590,6 +593,11 @@ main {
 }
 
 #loginModal {
+  .modal-dialog {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   [data-account-panel][hidden] {
     display: none !important;
   }
@@ -671,13 +679,18 @@ main {
     font-style: normal;
     font-weight: 500;
     line-height: 120%; /* 19.2px */
+
+    &:hover {
+      color: var(--brand-green-dark);
+    }
   }
 }
 
 .account-modal__check_wrap {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
   gap: 8px;
   align-self: stretch;
   color: var(--color-base);
@@ -685,9 +698,18 @@ main {
   font-style: normal;
   font-weight: 400;
   line-height: 120%; /* 14.4px */
+  min-width: 100%;
 
-  .account-modal__check span{
-    font-size: inherit;
+  .account-modal__check {
+    min-width: 100%;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+
+    span {
+      min-width: 100%;
+      font-size: inherit;
+    }
   }
 }
 
@@ -754,6 +776,18 @@ main {
   font-weight: 500;
   line-height: 120%; /* 19.2px */
 
+  &__orange {
+    span {
+      display: block;
+      width: 100%;
+      height: 4px;
+      background-image: url("../image/button-dush-line-orange.svg");
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+  }
+
   span {
     display: block;
     width: 100%;
@@ -787,6 +821,7 @@ main {
   align-self: stretch;
 
   @include down(#{$bp-sm}) {
+
     &[data-account-panel="register"] {
       gap: 20px;
     }
@@ -794,13 +829,15 @@ main {
 }
 
 .account-modal__recovery {
-  max-width: 100%;
   display: flex;
-  width: 364px;
   flex-direction: column;
   align-items: center;
   gap: 32px;
   flex: 1;
+  max-width: 364px;
+  min-width: 296px;
+  width: 100%;
+  margin-inline: auto;
 }
 
 .account-modal__recovery-description {

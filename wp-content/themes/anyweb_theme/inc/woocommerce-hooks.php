@@ -1540,3 +1540,108 @@ add_action( 'template_redirect', function () {
 }, 1 );
 
 add_filter( 'woocommerce_terms_is_checked_default', '__return_true' );
+
+// 1. Регистрируем страницу /my-account/discount/
+add_action( 'init', function () {
+    add_rewrite_endpoint( 'discount', EP_ROOT | EP_PAGES );
+} );
+
+add_filter( 'woocommerce_get_query_vars', function ( $vars ) {
+    $vars['discount'] = 'discount';
+    return $vars;
+} );
+
+// 2. Меню как в макете
+add_filter( 'woocommerce_account_menu_items', function ( $items ) {
+    return array(
+        'orders'          => 'Замовлення',
+        'edit-account'    => 'Особисті дані',
+        'discount'        => 'Накопичена знижка',
+        'customer-logout' => 'Вийти',
+    );
+}, 99 );
+
+// 3. Заголовок страницы
+add_filter( 'woocommerce_endpoint_discount_title', function () {
+    return 'Накопичена знижка';
+} );
+
+// 4. Содержимое вкладки: выводит плагин Saphali
+add_action( 'woocommerce_account_discount_endpoint', function () {
+    echo '<div class="discount-box">';
+    echo do_shortcode( '[saphali_user_discount]' );
+    echo '<p><a href="/loyalty/">Детальніше про умови програми лояльності</a>. Дякуємо, що ви обираєте нас!</p>';
+    echo '</div>';
+} );
+
+add_filter( 'woocommerce_add_notice', function ( $message ) {
+    $original = esc_html__( 'Confirm your email address to check for past orders and link them to your account.', 'woocommerce' );
+
+    // меняем только это уведомление
+    if ( strpos( $message, $original ) === false ) {
+        return $message;
+    }
+
+    // берём из оригинала ссылку подтверждения
+    if ( ! preg_match( '/href="([^"]+)"/', $message, $m ) ) {
+        return $message;
+    }
+
+    $email = wp_get_current_user()->user_email;
+
+    return '<div class="confirm-email">'
+        . '<p><strong>Підтвердьте адресу електронної пошти</strong> <span>' . esc_html( $email ) . '</span>, '
+        . 'щоб зберегти всі ваші замовлення та накопичувати знижку за '
+        . '<a href="/програма-лояльності/">програмою лояльності</a>.</p>'
+        . '<a class="confirm-email__btn" href="' . $m[1] . '">Підтвердити</a>'
+        . '</div>';
+} );
+
+add_action(
+    'woocommerce_checkout_create_order_shipping_item',
+    'anyweb_save_free_shipping_to_order',
+    10,
+    1
+);
+
+function anyweb_save_free_shipping_to_order( $item ) {
+    $cart = WC()->cart;
+    $free_shipping_min = (float) carbon_get_theme_option( 'min_price_delivery' );
+
+    if ( ! $cart || $free_shipping_min <= 0 ) {
+        return;
+    }
+
+    $discounted_products_total =
+        (float) $cart->get_cart_contents_total() +
+        (float) $cart->get_cart_contents_tax();
+
+    if ( $discounted_products_total >= $free_shipping_min ) {
+        $item->update_meta_data( '_anyweb_free_shipping', 'yes' );
+    }
+}
+
+add_action( 'woocommerce_after_order_itemmeta', 'anyweb_show_free_shipping_in_admin', 10, 2 );
+
+function anyweb_show_free_shipping_in_admin( $item_id, $item ) {
+    if ( ! ( $item instanceof WC_Order_Item_Shipping ) ) {
+        return;
+    }
+
+    if ( 'yes' === $item->get_meta( '_anyweb_free_shipping' ) ) {
+        echo '<div><strong>Безкоштовна доставка</strong></div>';
+    }
+}
+
+add_filter( 'woocommerce_hidden_order_itemmeta', function ( $hidden_keys ) {
+    $hidden_keys[] = '_anyweb_free_shipping';
+
+    return $hidden_keys;
+} );
+
+add_filter( 'woocommerce_my_account_my_orders_query', function ( $args ) {
+    $args['limit'] = 5;
+
+    return $args;
+} );
+

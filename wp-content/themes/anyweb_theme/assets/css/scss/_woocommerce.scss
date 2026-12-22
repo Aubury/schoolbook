@@ -1168,6 +1168,78 @@
   }
 }
 
+.woocommerce-info {
+  padding: 26px 32px;
+
+  @include down(#{$bp-xs}) {
+    padding: 24px 16px;
+  }
+
+  &::before,
+  &::after {
+    content: unset;
+  }
+
+  .confirm-email {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    color: var(--gray-dark);
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 120%; /* 19.2px */
+
+    p {
+      font-size: inherit;
+      color: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+    }
+
+    @include down(#{$bp-xs}) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    strong {
+      font-weight: 500;
+    }
+
+    a {
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    span {
+      font-weight: 500;
+      color: var(--brand-green-dark);
+    }
+
+    p {
+      max-width: 612px;
+    }
+  }
+}
+
+.confirm-email__btn {
+  color: var(--brand-green-dark);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px; /* 112.5% */
+  text-decoration: none !important;
+  min-width: 192px;
+  height: 63px;
+  background: url("../image/confirm-email__btn.svg") no-repeat center;
+  background-size: 100% auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+}
+
 .woocommerce-error {
   background-color: var(--bg-info-error);
   border-radius: 8px 80px 80px 11px / 8px 11px 11px 12px;
@@ -1580,6 +1652,251 @@
         }
       }
 
+    }
+  }
+}
+
+.account-toggle {
+  display: none;
+}
+
+.woocommerce-account {
+  .woocommerce {
+    display: flex;
+    flex-direction: column;
+    gap: 132px;
+
+    &::before,
+    &::after {
+      content: unset;
+    }
+
+    @include down(#{$bp-xs}) {
+      gap: 88px;
+    }
+  }
+
+  .woocommerce-myaccount-section {
+    display: flex;
+    gap: 24px;
+
+    @include down(#{$bp-sm}) {
+      flex-direction: column;
+    }
+  }
+
+  .woocommerce-MyAccount-content {
+    flex: 1;
+
+    .is_email_confirmation {
+      padding: 26px 32px !important;
+
+      @include down(#{$bp-xs}) {
+        padding: 24px 16px !important;
+      }
+    }
+
+    .woocommerce-message {
+      .account-confirmation-notice {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+
+        @include down(#{$bp-xs}) {
+          flex-direction: column;
+          justify-content: center;
+        }
+      }
+
+      .account-confirmation-notice__text {
+        max-width: 612px;
+        color: var(--gray-dark);
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 120%;
+
+        strong {
+          font-weight: 500;
+        }
+      }
+
+      .account-confirmation-notice__image {
+        width: 50px;
+        height: 54px;
+      }
+
+      &::before,
+      &::after {
+        content: unset;
+      }
+    }
+  }
+}
+
+.woocommerce-MyAccount-navigation {
+   position: relative;
+   padding: 32px 24px;
+   background-color: #ffffff;
+   background-image: url("../image/bg-cells-nav.svg");
+   background-repeat: repeat;
+   background-position: top left;
+   background-size: 310px auto;
+   max-width: 310px;
+   max-height: fit-content;
+   border-style: solid;
+   border-color: var(--border-sidbar);
+   border-width: 2px 3px 1px 3px;
+
+    /* горизонтальные радиусы / вертикальные:
+       верх-лево, верх-право, низ-право, низ-лево */
+   border-radius: 8px 26px 31px 11px / 9px 35px 37px 14px;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    li {
+      margin: 0;
+    }
+  }
+
+  @include down(#{$bp-sm}) {
+    max-width: 100%;
+    margin-bottom: 0;
+    background-position: center left;
+
+    &.has-toggle:not(.is-open) li:not(.is-current) {
+      display: none;
+    }
+
+    &.is-open {
+      margin-bottom: calc(24px + 20px);
+
+      .account-toggle::before {
+        transform: rotate(270deg);
+      }
+    }
+
+    li.is-current { order: -1; }
+
+    .account-toggle,
+    .account-toggle:hover,
+    .account-toggle:focus {
+      display: block;
+      position: absolute;
+      top: 24px;          /* подгоните по высоте первого пункта */
+      right: 32px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .account-toggle {
+      &::before {
+        content: "";
+        width: 20px;
+        height: 20px;
+        margin: 0 auto;
+        background: url('../image/arrow-red-2.svg') no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        transform: rotate(90deg);
+      }
+    }
+  }
+}
+
+.woocommerce-MyAccount-navigation-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  color: var(--gray-dark);
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 21.6px */
+
+  &.is-active {
+    a {
+      color: var(--brand-green-dark);
+    }
+  }
+
+  &::before {
+    content: '';
+    background: url("../image/dot-red.svg") no-repeat center;
+    width: 10px;
+    height: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  a {
+    vertical-align: middle;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    text-transform: unset;
+
+    color: var(--gray-dark);
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 120%; /* 21.6px */
+
+    &::before {
+      content: unset;
+    }
+  }
+}
+
+.woocommerce-MyAccount-navigation-link--customer-logout {
+  position: absolute;
+  top: 100%;          /* сразу под блоком */
+  left: 0;
+  margin: 24px auto 0 0 !important;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  a {
+    @include down(#{$bp-sm}) {
+      font-size: 16px;
+    }
+  }
+
+
+  &::marker {
+    content: unset;
+  }
+
+  &::before {
+    display: block;
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: currentColor;
+    mask: url("../image/logout-icon.svg") center / contain no-repeat;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+      content: unset;
     }
   }
 }
