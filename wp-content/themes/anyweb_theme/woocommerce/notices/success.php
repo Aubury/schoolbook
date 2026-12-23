@@ -35,6 +35,17 @@ if ( ! $notices ) {
     $is_email_confirmation = esc_html($confirmation_message) === ($notice['notice'] ?? '');
 
     $is_email_confirmation ? $class = 'is_email_confirmation' : $class = '';
+/*
+ *
+ */
+    $confirmed_email_massage = __(
+        'Your email address has been confirmed.',
+        'woocommerce'
+    );
+
+    $is_email_confirmed = esc_html($confirmation_message) === ($notice['notice'] ?? '');
+
+    $is_email_confirmed ? $class = 'is_email_confirmed' : $class = '';
 
     ?>
 	<div class="woocommerce-message <?php echo $class; ?>"<?php echo wc_get_notice_data_attr( $notice ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="alert">
@@ -51,6 +62,8 @@ if ( ! $notices ) {
                      width="50"
                      height="54">
             </div>
+        <?php elseif ( $is_email_confirmed ) : ?>
+            <?php esc_html_e( 'Вашу електронну адресу підтверджено.', 'any-web-theme' ); ?>
         <?php else : ?>
             <?php echo wc_kses_notice( $notice['notice'] ); ?>
         <?php endif; ?>

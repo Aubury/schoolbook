@@ -1238,6 +1238,10 @@
   align-items: center;
   justify-content: center;
 
+  &:hover {
+    color: var(--brand-green-dark);
+  }
+
 }
 
 .woocommerce-error {
@@ -1688,14 +1692,6 @@
   .woocommerce-MyAccount-content {
     flex: 1;
 
-    .is_email_confirmation {
-      padding: 26px 32px !important;
-
-      @include down(#{$bp-xs}) {
-        padding: 24px 16px !important;
-      }
-    }
-
     .woocommerce-message {
       .account-confirmation-notice {
         display: flex;
@@ -1727,7 +1723,6 @@
         height: 54px;
       }
 
-      &::before,
       &::after {
         content: unset;
       }
@@ -1833,12 +1828,20 @@
 
   &::before {
     content: '';
-    background: url("../image/dot-red.svg") no-repeat center;
+    background: url("../image/dot-red.svg") no-repeat;
+    background-size: contain;
     width: 10px;
     height: 10px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
+  }
+
+  &:nth-child(2n):not(.woocommerce-MyAccount-navigation-link--customer-logout) {
+    &:before {
+      content: '';
+      background: url("../image/dot-red.svg") no-repeat;
+    }
   }
 
   a {

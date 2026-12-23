@@ -988,6 +988,7 @@ main > .section {
   color: var(--color-error);
   font-size: 100%;
   font-weight: 500;
+  align-self: center;
 }
 
 .account-modal__register-sent {
@@ -1908,8 +1909,8 @@ main > .section {
 }
 .mobile-catalog-menu .mobile-catalog-menu_advanced .bx_hma_one_lvl.dropdown > .root-item:before {
   content: "";
-  background-size: contain;
   background: url("../image/dot-red.svg") no-repeat;
+  background-size: contain;
   width: 10px;
   height: 10px;
   display: flex;
@@ -10656,6 +10657,9 @@ input[type=radio]:checked + label::before {
   align-items: center;
   justify-content: center;
 }
+.confirm-email__btn:hover {
+  color: var(--brand-green-dark);
+}
 
 .woocommerce-error {
   background-color: var(--bg-info-error);
@@ -11058,14 +11062,6 @@ input[type=radio]:checked + label::before {
 .woocommerce-account .woocommerce-MyAccount-content {
   flex: 1;
 }
-.woocommerce-account .woocommerce-MyAccount-content .is_email_confirmation {
-  padding: 26px 32px !important;
-}
-@media (max-width: 576px) {
-  .woocommerce-account .woocommerce-MyAccount-content .is_email_confirmation {
-    padding: 24px 16px !important;
-  }
-}
 .woocommerce-account .woocommerce-MyAccount-content .woocommerce-message .account-confirmation-notice {
   display: flex;
   justify-content: space-between;
@@ -11093,7 +11089,7 @@ input[type=radio]:checked + label::before {
   width: 50px;
   height: 54px;
 }
-.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message::before, .woocommerce-account .woocommerce-MyAccount-content .woocommerce-message::after {
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message::after {
   content: unset;
 }
 
@@ -11183,12 +11179,17 @@ input[type=radio]:checked + label::before {
 }
 .woocommerce-MyAccount-navigation-link::before {
   content: "";
-  background: url("../image/dot-red.svg") no-repeat center;
+  background: url("../image/dot-red.svg") no-repeat;
+  background-size: contain;
   width: 10px;
   height: 10px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
+}
+.woocommerce-MyAccount-navigation-link:nth-child(2n):not(.woocommerce-MyAccount-navigation-link--customer-logout):before {
+  content: "";
+  background: url("../image/dot-red.svg") no-repeat;
 }
 .woocommerce-MyAccount-navigation-link a {
   vertical-align: middle;
@@ -12074,6 +12075,10 @@ body.woocommerce-checkout:has(#anyweb-checkout-coupon-code) form.checkout_coupon
 }
 .ord-list-wrap .woocommerce-pagination {
   margin-top: 32px;
+}
+
+.ord-list .ord:only-child::after {
+  content: unset;
 }
 
 .ord::after {

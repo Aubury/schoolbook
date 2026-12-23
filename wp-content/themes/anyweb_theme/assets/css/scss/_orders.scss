@@ -64,7 +64,13 @@ $ord-bp-mobile: 560px !default;
   }
 }
 
-.ord-list {}
+.ord-list {
+  .ord:only-child {
+    &::after {
+      content: unset;
+    }
+  }
+}
 
 // ---------- строка заказа ----------
 .ord {

@@ -684,13 +684,6 @@ blockquote.bxe-quote:after {
     width: 50%;
   }
 
-  .bx_item_list_you_looked_horizontal.catalog-2-items
-    .bx_item_list_slide
-    .bx_catalog_item:nth-child(2n) {
-    padding-left: 5px;
-    width: 50%;
-  }
-
   .bx_item_list_you_looked_horizontal.catalog-2-items .bx_item_list_slide {
     display: flex;
     flex-wrap: wrap;
@@ -4682,11 +4675,7 @@ div.catalog-box .product-item-title a {
   vertical-align: middle;
   margin-left: 10px;
 }
-@media (max-width: 991px) {
-  .product-item-line-card .product-item .col-sm-6:nth-child(2n) {
-    clear: both;
-  }
-}
+
 .bx-retina .product-item {
   border-width: 0.5px;
 }

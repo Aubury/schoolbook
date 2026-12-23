@@ -216,8 +216,8 @@
 
           &:before {
             content: '';
-            background-size: contain;
             background: url("../image/dot-red.svg") no-repeat;
+            background-size: contain;
             width: 10px;
             height: 10px;
             display: flex;

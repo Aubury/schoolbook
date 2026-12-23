@@ -1947,15 +1947,15 @@ function schoolbook_trim_text( $text, $limit = 100 ) {
 /**
  * УВЕДОМЛЕНИЕ ДЛЯ ПОЛЬЗОВАТЕЛЯ НА СТРАНИЦУ 'КОРЗИНА'
  */
-// add_action( 'woocommerce_before_cart', function () {
+ add_action( 'woocommerce_before_cart', function () {
 
-//     if ( WC()->cart->get_cart_contents_count() > 0 ) {
-//         wc_print_notice(
-//             '<h2 class="bg-error text-center">⚠ Увага! Ваше замовлення буде опрацьовано з 05 січня 2026 року.</h2>',
-//             'notice'
-//         );
-//     }
+     if ( WC()->cart->get_cart_contents_count() > 0 ) {
+         wc_print_notice(
+             '<h2 class="bg-error text-center">⚠ Увага! Ваше замовлення буде опрацьовано з 04 січня 2027 року.</h2>',
+             'notice'
+         );
+     }
 
-// });
+ });
 
 
