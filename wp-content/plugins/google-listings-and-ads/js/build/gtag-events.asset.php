@@ -3,5 +3,5 @@
 		'wp-hooks',
 		'wp-html-entities'
 	),
-	'version' => '31e8b9ebad0284b1a398'
+	'version' => 'f896dc5d5659121d06e3'
 );

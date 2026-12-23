@@ -153,9 +153,11 @@ class Plugin {
                 $blog_id = $matches[1];
                 if ( $login_slug = $this->new_login_slug( $blog_id ) ) {
                     if ( ! $matches[2] || '-d' === $matches[2] ) {
-                        if ( $node->href === get_admin_url( (int) $blog_id ) ) {
-                            $node->href = home_url( $login_slug );
-                            $wp_admin_bar->add_node( $node );
+                        $args       = $node;
+                        $old_href   = $args->href;
+                        $args->href = preg_replace( '/wp-admin\/$/', "$login_slug/", $old_href );
+                        if ( $old_href !== $args->href ) {
+                            $wp_admin_bar->add_node( $args );
                         }
                     } elseif ( strpos( $node->href, '/wp-admin/' ) !== false ) {
                         $wp_admin_bar->remove_node( $node->id );
@@ -824,22 +826,44 @@ class Plugin {
     }
 
     /**
+     * Notices that can be dismissed through the dismiss_admin_notice AJAX action.
+     *
+     * @return string[]
+     */
+    private static function dismissible_notices() {
+        return array(
+            'disable-notice-warning-comments',
+            'disable-notice-warning-comment-registration',
+        );
+    }
+
+    /**
      * Handles Ajax request to persist notices dismissal.
      */
     public function dismiss_admin_notice() {
         check_ajax_referer( 'wps-hide-login-dismissible-notice' );
 
-        $option_name        = sanitize_text_field( $_POST['option_name'] );
-        $dismissible_length = sanitize_text_field( $_POST['dismissible_length'] );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( null, 403 );
+        }
+
+        $option_name = isset( $_POST['option_name'] ) ? sanitize_key( wp_unslash( $_POST['option_name'] ) ) : '';
+
+        // Only the plugin's own notices can be dismissed: never let the request choose an arbitrary transient.
+        if ( ! in_array( $option_name, self::dismissible_notices(), true ) ) {
+            wp_send_json_error( null, 400 );
+        }
+
+        $dismissible_length = isset( $_POST['dismissible_length'] ) ? sanitize_key( wp_unslash( $_POST['dismissible_length'] ) ) : '';
         $transient          = 0;
-        if ( 'forever' != $dismissible_length ) {
+        if ( 'forever' !== $dismissible_length ) {
             // If $dismissible_length is not an integer default to 1
-            $dismissible_length = ( 0 == absint( $dismissible_length ) ) ? 1 : $dismissible_length;
-            $transient          = absint( $dismissible_length ) * DAY_IN_SECONDS;
-            $dismissible_length = strtotime( absint( $dismissible_length ) . ' days' );
+            $days               = max( 1, absint( $dismissible_length ) );
+            $transient          = $days * DAY_IN_SECONDS;
+            $dismissible_length = strtotime( $days . ' days' );
         }
         set_site_transient( $option_name, $dismissible_length, $transient );
-        wp_die();
+        wp_send_json_success();
     }
 
     /**
@@ -847,9 +871,22 @@ class Plugin {
      */
     public function admin_enqueue_scripts_notifs( $hook ) {
 
-        /*if ( 'options-general.php' != $hook ) {
-            return false;
-        }*/
+        // The nonce is only useful to users who can dismiss the notices, and only while one is still displayed.
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+
+        $has_active_notice = false;
+        foreach ( self::dismissible_notices() as $notice ) {
+            if ( self::is_admin_notice_active( $notice ) ) {
+                $has_active_notice = true;
+                break;
+            }
+        }
+
+        if ( ! $has_active_notice ) {
+            return;
+        }
 
         wp_enqueue_script( 'wps-hide-login-functions', WPS_HIDE_LOGIN_URL . 'assets/js/functions.js', array(
                 'jquery',

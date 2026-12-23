@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Google for WooCommerce 3.13.0\n"
+"Project-Id-Version: Google for WooCommerce 3.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/google-listings-and-ads\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T16:35:41+00:00\n"
+"POT-Creation-Date: 2026-12-21T15:18:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: google-listings-and-ads\n"
@@ -69,7 +69,7 @@ msgid "By using this extension, you may be storing personal data or sharing data
 msgstr ""
 
 #: src/Admin/Input/BooleanSelect.php:20
-#: src/Admin/Product/Attributes/AttributesForm.php:147
+#: src/Admin/Product/Attributes/AttributesForm.php:164
 msgid "Default"
 msgstr ""
 
@@ -197,12 +197,16 @@ msgstr ""
 msgid "The material of which the item is made."
 msgstr ""
 
-#: src/Admin/Product/Attributes/Input/MPNInput.php:25
+#: src/Admin/Product/Attributes/Input/MPNInput.php:28
 msgid "Manufacturer Part Number (MPN)"
 msgstr ""
 
-#: src/Admin/Product/Attributes/Input/MPNInput.php:26
+#: src/Admin/Product/Attributes/Input/MPNInput.php:29
 msgid "This code uniquely identifies the product to its manufacturer."
+msgstr ""
+
+#: src/Admin/Product/Attributes/Input/MPNInput.php:47
+msgid "WooCommerce now has its own MPN field, so this one can't be edited. Enter the MPN in the product's inventory settings. Google for WooCommerce sends that value first."
 msgstr ""
 
 #: src/Admin/Product/Attributes/Input/MultipackInput.php:25
@@ -325,26 +329,26 @@ msgid "Unable to retrieve Google Ads recommendations."
 msgstr ""
 
 #. translators: 1: is an integer representing an unknown Term ID
-#: src/Ads/AssetSuggestionsService.php:174
+#: src/Ads/AssetSuggestionsService.php:210
 #, php-format
 msgid "Invalid Term ID or Post ID or site url %1$d"
 msgstr ""
 
-#: src/Ads/AssetSuggestionsService.php:243
-#: src/Ads/AssetSuggestionsService.php:244
-#: src/Ads/AssetSuggestionsService.php:245
-#: src/Ads/AssetSuggestionsService.php:722
+#: src/Ads/AssetSuggestionsService.php:366
+#: src/Ads/AssetSuggestionsService.php:367
+#: src/Ads/AssetSuggestionsService.php:368
+#: src/Ads/AssetSuggestionsService.php:871
 msgid "Homepage"
 msgstr ""
 
 #. translators: 1: is an integer representing an unknown Post ID
-#: src/Ads/AssetSuggestionsService.php:267
+#: src/Ads/AssetSuggestionsService.php:390
 #, php-format
 msgid "Invalid Post ID %1$d"
 msgstr ""
 
 #. translators: 1: is an integer representing an unknown Term ID
-#: src/Ads/AssetSuggestionsService.php:316
+#: src/Ads/AssetSuggestionsService.php:439
 #, php-format
 msgid "Invalid Term ID %1$d"
 msgstr ""
@@ -362,9 +366,9 @@ msgstr ""
 #: src/API/SearchConsole/Connection.php:278
 #: src/API/Site/Controllers/Ads/AccountController.php:161
 #: src/API/Site/Controllers/Google/AccountController.php:160
-#: src/API/Site/Controllers/Jetpack/AccountController.php:183
+#: src/API/Site/Controllers/Jetpack/AccountController.php:177
 #: src/API/Site/Controllers/SearchConsole/AccountController.php:203
-#: src/API/Site/Controllers/YouTube/AccountController.php:135
+#: src/API/Site/Controllers/YouTube/AccountController.php:149
 #: src/API/TagManager/Connection.php:392
 msgid "Successfully disconnected."
 msgstr ""
@@ -605,7 +609,7 @@ msgid "Error applying incentive: %s"
 msgstr ""
 
 #. translators: %s Error message
-#: src/API/Google/AdsReport.php:176
+#: src/API/Google/AdsReport.php:250
 #, php-format
 msgid "Unable to retrieve report data: %s"
 msgstr ""
@@ -618,14 +622,14 @@ msgstr ""
 #: src/API/Google/Connection.php:222
 #: src/API/SearchConsole/Connection.php:326
 #: src/API/TagManager/Connection.php:694
-#: src/API/YouTube/Connection.php:112
+#: src/API/YouTube/Connection.php:113
 msgid "Invalid response when retrieving status"
 msgstr ""
 
 #: src/API/Google/Connection.php:227
 #: src/API/SearchConsole/Connection.php:335
 #: src/API/TagManager/Connection.php:699
-#: src/API/YouTube/Connection.php:117
+#: src/API/YouTube/Connection.php:118
 msgid "Error retrieving status"
 msgstr ""
 
@@ -661,78 +665,78 @@ msgstr ""
 msgid "Unable to retrieve report data."
 msgstr ""
 
-#: src/API/Google/Middleware.php:77
+#: src/API/Google/Middleware.php:78
 msgid "Error retrieving accounts"
 msgstr ""
 
-#: src/API/Google/Middleware.php:94
-#: src/API/Google/Middleware.php:329
+#: src/API/Google/Middleware.php:95
+#: src/API/Google/Middleware.php:330
 msgid "Unable to log accepted TOS"
 msgstr ""
 
-#: src/API/Google/Middleware.php:99
+#: src/API/Google/Middleware.php:100
 #: src/API/Google/SiteVerification.php:83
-#: src/MerchantCenter/AccountService.php:460
+#: src/MerchantCenter/AccountService.php:526
 msgid "Invalid site URL."
 msgstr ""
 
-#: src/API/Google/Middleware.php:164
-#: src/API/Google/Middleware.php:369
+#: src/API/Google/Middleware.php:165
+#: src/API/Google/Middleware.php:370
 msgid "Invalid response when creating account"
 msgstr ""
 
-#: src/API/Google/Middleware.php:167
-#: src/API/Google/Middleware.php:375
+#: src/API/Google/Middleware.php:168
+#: src/API/Google/Middleware.php:376
 msgid "Error creating account"
 msgstr ""
 
-#: src/API/Google/Middleware.php:237
+#: src/API/Google/Middleware.php:238
 msgid "Invalid response when linking merchant to MCA"
 msgstr ""
 
-#: src/API/Google/Middleware.php:241
+#: src/API/Google/Middleware.php:242
 msgid "Error linking merchant to MCA"
 msgstr ""
 
-#: src/API/Google/Middleware.php:280
+#: src/API/Google/Middleware.php:281
 msgid "Invalid response when claiming website"
 msgstr ""
 
-#: src/API/Google/Middleware.php:291
-#: src/API/Google/Middleware.php:304
+#: src/API/Google/Middleware.php:292
+#: src/API/Google/Middleware.php:305
 msgid "Error claiming website"
 msgstr ""
 
-#: src/API/Google/Middleware.php:323
+#: src/API/Google/Middleware.php:324
 msgid "Store country is not supported"
 msgstr ""
 
-#: src/API/Google/Middleware.php:419
+#: src/API/Google/Middleware.php:420
 msgid "Invalid response when linking account"
 msgstr ""
 
-#: src/API/Google/Middleware.php:428
+#: src/API/Google/Middleware.php:429
 msgid "Error linking ads account"
 msgstr ""
 
-#: src/API/Google/Middleware.php:439
+#: src/API/Google/Middleware.php:440
 msgid "Error linking account"
 msgstr ""
 
-#: src/API/Google/Middleware.php:635
+#: src/API/Google/Middleware.php:639
 msgid "Invalid response when fetching incentive credits."
 msgstr ""
 
-#: src/API/Google/Middleware.php:676
+#: src/API/Google/Middleware.php:680
 msgid "Error fetching incentive credits."
 msgstr ""
 
-#: src/API/Google/Middleware.php:697
-#: src/API/Google/Middleware.php:714
+#: src/API/Google/Middleware.php:701
+#: src/API/Google/Middleware.php:718
 msgid "Invalid response when retrieving MCA ID from WooCommerce Connect Server."
 msgstr ""
 
-#: src/API/Google/Middleware.php:724
+#: src/API/Google/Middleware.php:728
 msgid "Error retrieving MCA ID from WooCommerce Connect Server"
 msgstr ""
 
@@ -1095,7 +1099,7 @@ msgid "Maximum number of rows to be returned in result data."
 msgstr ""
 
 #: src/API/Site/Controllers/Ads/CampaignController.php:418
-#: src/API/Site/Controllers/Ads/ReportsController.php:207
+#: src/API/Site/Controllers/Ads/ReportsController.php:326
 msgid "ID number."
 msgstr ""
 
@@ -1104,7 +1108,7 @@ msgid "Descriptive campaign name."
 msgstr ""
 
 #: src/API/Site/Controllers/Ads/CampaignController.php:432
-#: src/API/Site/Controllers/Ads/ReportsController.php:218
+#: src/API/Site/Controllers/Ads/ReportsController.php:337
 msgid "Campaign status."
 msgstr ""
 
@@ -1233,49 +1237,71 @@ msgid "Last synced date and time."
 msgstr ""
 
 #. translators: %d number of days
-#: src/API/Site/Controllers/Ads/ReportsController.php:141
+#: src/API/Site/Controllers/Ads/ReportsController.php:167
 #, php-format
 msgid "The date range for a daily product report cannot exceed %d days. Use a shorter range or a coarser interval."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:160
+#. translators: %d number of days
+#: src/API/Site/Controllers/Ads/ReportsController.php:197
+#, php-format
+msgid "The date range for a daily programs report cannot exceed %d days. Use a shorter range or a coarser interval."
+msgstr ""
+
+#: src/API/Site/Controllers/Ads/ReportsController.php:264
+msgid "There is too much data to compare these campaigns. Compare fewer campaigns or choose a shorter date range."
+msgstr ""
+
+#: src/API/Site/Controllers/Ads/ReportsController.php:265
+msgid "There is too much data to compare these products. Compare fewer products or choose a shorter date range."
+msgstr ""
+
+#: src/API/Site/Controllers/Ads/ReportsController.php:279
 #: src/API/Site/Controllers/MerchantCenter/ReportsController.php:101
 #: src/API/Site/Controllers/SearchConsole/ReportsController.php:165
 msgid "Time interval to use for segments in the returned data."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:188
+#: src/API/Site/Controllers/Ads/ReportsController.php:307
 #: src/API/Site/Controllers/MerchantCenter/ProductFeedController.php:92
 #: src/API/Site/Controllers/MerchantCenter/ReportsController.php:134
 #: src/API/Site/Controllers/SearchConsole/TopProductPagesController.php:132
 msgid "Product ID."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:193
+#: src/API/Site/Controllers/Ads/ReportsController.php:312
 #: src/API/Site/Controllers/MerchantCenter/ReportsController.php:139
 #: src/API/Site/Controllers/SearchConsole/TopProductPagesController.php:137
 msgid "Product name."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:212
+#: src/API/Site/Controllers/Ads/ReportsController.php:331
 msgid "Campaign name."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:223
+#: src/API/Site/Controllers/Ads/ReportsController.php:342
 msgid "Whether the campaign has been converted"
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:237
+#: src/API/Site/Controllers/Ads/ReportsController.php:356
 #: src/API/Site/Controllers/MerchantCenter/ReportsController.php:153
 msgid "ID of this report segment."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:247
+#: src/API/Site/Controllers/Ads/ReportsController.php:366
 #: src/API/Site/Controllers/MerchantCenter/ReportsController.php:163
 msgid "Token to retrieve the next page of results."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:264
+#: src/API/Site/Controllers/Ads/ReportsController.php:371
+msgid "Whether the products or campaigns list was cut off at the per_page row limit. The totals and intervals always cover the whole date range."
+msgstr ""
+
+#: src/API/Site/Controllers/Ads/ReportsController.php:377
+msgid "Row limit the products or campaigns list was cut off at. Null when the list is not truncated."
+msgstr ""
+
+#: src/API/Site/Controllers/Ads/ReportsController.php:394
 #: src/API/Site/Controllers/MerchantCenter/ReportsController.php:180
 #: src/API/Site/Controllers/SearchConsole/ReportsController.php:245
 #: src/API/Site/Controllers/SearchConsole/TopProductPagesController.php:142
@@ -1283,7 +1309,7 @@ msgstr ""
 msgid "Clicks."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:269
+#: src/API/Site/Controllers/Ads/ReportsController.php:399
 #: src/API/Site/Controllers/MerchantCenter/ReportsController.php:185
 #: src/API/Site/Controllers/SearchConsole/ReportsController.php:250
 #: src/API/Site/Controllers/SearchConsole/TopProductPagesController.php:147
@@ -1291,15 +1317,15 @@ msgstr ""
 msgid "Impressions."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:274
+#: src/API/Site/Controllers/Ads/ReportsController.php:404
 msgid "Sales amount."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:279
+#: src/API/Site/Controllers/Ads/ReportsController.php:409
 msgid "Spend amount."
 msgstr ""
 
-#: src/API/Site/Controllers/Ads/ReportsController.php:284
+#: src/API/Site/Controllers/Ads/ReportsController.php:414
 msgid "Conversions."
 msgstr ""
 
@@ -1386,9 +1412,9 @@ msgid "`after` must not be later than `before`."
 msgstr ""
 
 #: src/API/Site/Controllers/BatchSchemaTrait.php:33
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:468
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:473
 #: src/API/Site/Controllers/MerchantCenter/ShippingRateSuggestionsController.php:64
-#: src/API/Site/Controllers/MerchantCenter/TargetAudienceController.php:333
+#: src/API/Site/Controllers/MerchantCenter/TargetAudienceController.php:379
 msgid "Array of country codes in ISO 3166-1 alpha-2 format."
 msgstr ""
 
@@ -1471,8 +1497,10 @@ msgstr ""
 msgid "Link to the location on Google Maps."
 msgstr ""
 
-#: src/API/Site/Controllers/CountryCodeTrait.php:72
-msgid "Country is not supported"
+#. translators: %s: country code in ISO 3166-1 alpha-2 format.
+#: src/API/Site/Controllers/CountryCodeTrait.php:75
+#, php-format
+msgid "Google Merchant Center does not support %s yet. Remove it to save your settings."
 msgstr ""
 
 #: src/API/Site/Controllers/Google/AccountController.php:135
@@ -1495,11 +1523,11 @@ msgstr ""
 msgid "Sorry, you cannot perform this action without an interactive admin session."
 msgstr ""
 
-#: src/API/Site/Controllers/Jetpack/AccountController.php:161
+#: src/API/Site/Controllers/Jetpack/AccountController.php:155
 msgid "Indicates the next page name mapped to the redirect URL when back from Jetpack authorization."
 msgstr ""
 
-#: src/API/Site/Controllers/Jetpack/AccountController.php:290
+#: src/API/Site/Controllers/Jetpack/AccountController.php:281
 msgid "The URL for making a connection to Jetpack (wordpress.com)."
 msgstr ""
 
@@ -1636,69 +1664,69 @@ msgstr ""
 msgid "Page of data to retrieve."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:129
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:282
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:323
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:134
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:287
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:328
 msgid "Market not found."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:218
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:223
 msgid "Cannot create a market with a reserved ID."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:226
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:231
 msgid "A market with this ID already exists."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:313
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:318
 msgid "The primary market cannot be deleted."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:411
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:416
 msgid "Whether Google Merchant Center supports the language."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:415
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:420
 msgid "Merchant Center content language the code resolves to, or null when unsupported."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:429
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:434
 msgid "Active language codes the currency is enabled for."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:454
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:459
 msgid "Unique market identifier."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:461
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:466
 msgid "Human-readable market label."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:475
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:483
 msgid "Primary country code in ISO 3166-1 alpha-2 format. Null for the primary market."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:485
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:493
 msgid "Language codes in ISO 639-1 format."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:492
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:500
 msgid "Currency codes in ISO 4217 format."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:499
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:507
 msgid "Fixed exchange rate applied to store prices for this market: units of market currency per unit of store currency. Lets a secondary market use a currency the site cannot otherwise produce. Ignored for the primary market."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:505
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:513
 msgid "Shipping rate configuration type."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:512
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:520
 msgid "Shipping time configuration type."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:519
+#: src/API/Site/Controllers/MerchantCenter/MarketsController.php:527
 msgid "Shipping configuration for this market: the global method types, and the flat values stored for the market's country. The flat values are reported whatever the types say, since rows are kept across mode switches."
 msgstr ""
 
@@ -2099,8 +2127,24 @@ msgstr ""
 msgid "The main target country (the store base country if it is targeted, otherwise the first target country). Used as the reference country for the primary market's shipping settings."
 msgstr ""
 
-#: src/API/Site/Controllers/MerchantCenter/TargetAudienceController.php:322
+#: src/API/Site/Controllers/MerchantCenter/TargetAudienceController.php:234
+msgid "Codes of the selected countries that Google Merchant Center does not support. They are not targeted until the merchant replaces them."
+msgstr ""
+
+#: src/API/Site/Controllers/MerchantCenter/TargetAudienceController.php:263
+msgid "Codes of the countries removed from the target audience and markets because Google Merchant Center does not support them."
+msgstr ""
+
+#: src/API/Site/Controllers/MerchantCenter/TargetAudienceController.php:368
 msgid "Location where products will be shown."
+msgstr ""
+
+#: src/API/Site/Controllers/MPNMigrationController.php:82
+msgid "The MPN copy can't be scheduled. It may already be running, or this WooCommerce version has no MPN field."
+msgstr ""
+
+#: src/API/Site/Controllers/MPNMigrationController.php:92
+msgid "The MPN copy has started."
 msgstr ""
 
 #: src/API/Site/Controllers/NotificationController.php:99
@@ -2304,21 +2348,29 @@ msgstr ""
 msgid "Whether the tour was checked."
 msgstr ""
 
-#: src/API/Site/Controllers/YouTube/AccountController.php:100
+#: src/API/Site/Controllers/YouTube/AccountController.php:108
 msgid "A Merchant Center account must be connected before connecting YouTube."
 msgstr ""
 
-#: src/API/Site/Controllers/YouTube/AccountController.php:215
+#: src/API/Site/Controllers/YouTube/AccountController.php:192
+msgid "This Google account has more than one YouTube channel, so we can't tell which one is connected to this store."
+msgstr ""
+
+#: src/API/Site/Controllers/YouTube/AccountController.php:245
 msgid "Successfully completed YouTube setup."
 msgstr ""
 
-#: src/API/Site/Controllers/YouTube/AccountController.php:221
-#: src/API/YouTube/Connection.php:192
-#: src/API/YouTube/Connection.php:199
+#: src/API/Site/Controllers/YouTube/AccountController.php:251
+#: src/API/YouTube/Connection.php:193
+#: src/API/YouTube/Connection.php:200
 msgid "Unable to complete YouTube setup."
 msgstr ""
 
-#: src/API/Site/Controllers/YouTube/AccountController.php:241
+#: src/API/Site/Controllers/YouTube/AccountController.php:329
+msgid "Google refused this channel because it isn't eligible for YouTube Shopping. Disconnect YouTube and connect again, then pick a different channel or Brand Account."
+msgstr ""
+
+#: src/API/Site/Controllers/YouTube/AccountController.php:344
 msgid "The URL for making a connection to YouTube."
 msgstr ""
 
@@ -2339,38 +2391,38 @@ msgstr ""
 msgid "No Tag Manager account has been selected yet."
 msgstr ""
 
-#: src/API/YouTube/Connection.php:62
-#: src/API/YouTube/Connection.php:66
+#: src/API/YouTube/Connection.php:63
+#: src/API/YouTube/Connection.php:67
 msgid "Unable to connect YouTube account"
 msgstr ""
 
-#: src/API/YouTube/Connection.php:140
+#: src/API/YouTube/Connection.php:141
 msgid "Invalid response when retrieving channels"
 msgstr ""
 
-#: src/API/YouTube/Connection.php:145
+#: src/API/YouTube/Connection.php:146
 msgid "Error retrieving channels"
 msgstr ""
 
-#: src/API/YouTube/Connection.php:161
+#: src/API/YouTube/Connection.php:162
 msgid "Merchant Center account is not configured."
 msgstr ""
 
 #. translators: %s: file path
-#: src/API/YouTube/Connection.php:279
+#: src/API/YouTube/Connection.php:280
 #, php-format
 msgid "Unable to read file: %s"
 msgstr ""
 
 #. translators: 1: file path, 2: HTTP status code
-#: src/API/YouTube/Connection.php:306
+#: src/API/YouTube/Connection.php:307
 #, php-format
 msgid "Upload failed for %1$s: HTTP %2$s"
 msgstr ""
 
 #. translators: 1: file path, 2: error message
-#: src/API/YouTube/Connection.php:316
-#: src/API/YouTube/Connection.php:326
+#: src/API/YouTube/Connection.php:317
+#: src/API/YouTube/Connection.php:327
 #, php-format
 msgid "Error uploading %1$s: %2$s"
 msgstr ""
@@ -2450,15 +2502,19 @@ msgstr ""
 msgid "Google for WooCommerce requires a 64 bit version of PHP."
 msgstr ""
 
-#: src/Integration/YoastWooCommerceSeo.php:215
+#: src/HelperTraits/JetpackConnectionTrait.php:54
+msgid "Unable to verify the WordPress.com connection. Please try again later."
+msgstr ""
+
+#: src/Integration/YoastWooCommerceSeo.php:247
 msgid "- Yoast SEO -"
 msgstr ""
 
-#: src/Integration/YoastWooCommerceSeo.php:224
+#: src/Integration/YoastWooCommerceSeo.php:256
 msgid "GTIN Field"
 msgstr ""
 
-#: src/Integration/YoastWooCommerceSeo.php:233
+#: src/Integration/YoastWooCommerceSeo.php:265
 msgid "MPN Field"
 msgstr ""
 
@@ -2514,12 +2570,12 @@ msgid_plural "%1$d products could not be deleted from Google Merchant Center and
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Jobs/UpdateShippingSettings.php:172
+#: src/Jobs/UpdateShippingSettings.php:177
 msgid "The shipping settings could not be synced to Google Merchant Center."
 msgstr ""
 
 #. translators: %s: the error reported by the failed sync.
-#: src/Jobs/UpdateShippingSettings.php:175
+#: src/Jobs/UpdateShippingSettings.php:180
 #, php-format
 msgid "Resolve the reported problem, then save your shipping settings to retry the sync. Last error: %s"
 msgstr ""
@@ -2562,45 +2618,54 @@ msgstr ""
 msgid "MC Setup Wizard"
 msgstr ""
 
-#: src/MerchantCenter/AccountService.php:195
+#: src/MerchantCenter/AccountService.php:179
+#: src/MerchantCenter/AccountService.php:241
+msgid "The Merchant Center account was disconnected while connecting. Please try again."
+msgstr ""
+
+#: src/MerchantCenter/AccountService.php:209
 msgid "Attempting invalid URL switch."
 msgstr ""
 
-#: src/MerchantCenter/AccountService.php:218
+#: src/MerchantCenter/AccountService.php:232
 msgid "Attempting invalid claim overwrite."
 msgstr ""
 
 #. translators: 1: is a string representing an unknown step name
-#: src/MerchantCenter/AccountService.php:371
+#: src/MerchantCenter/AccountService.php:399
 #, php-format
 msgid "Unknown merchant account creation step %1$s"
 msgstr ""
 
-#: src/MerchantCenter/AccountService.php:404
+#: src/MerchantCenter/AccountService.php:432
 msgid "Unable to claim website URL with this Merchant Center Account."
 msgstr ""
 
+#: src/MerchantCenter/AccountService.php:455
+msgid "Unable to connect a Merchant Center account. Please try again."
+msgstr ""
+
 #. translators: 1: is a numeric account ID
-#: src/MerchantCenter/AccountService.php:438
+#: src/MerchantCenter/AccountService.php:474
 #, php-format
 msgid "Merchant Center account already connected: %d"
 msgstr ""
 
 #. translators: 1: is a website URL (without the protocol)
-#: src/MerchantCenter/AccountService.php:487
+#: src/MerchantCenter/AccountService.php:553
 #, php-format
 msgid "This Merchant Center account already has a verified and claimed URL, %1$s"
 msgstr ""
 
-#: src/MerchantCenter/MarketService.php:519
+#: src/MerchantCenter/MarketService.php:520
 msgid "Primary Market"
 msgstr ""
 
-#: src/MerchantCenter/MerchantCenterService.php:378
+#: src/MerchantCenter/MerchantCenterService.php:384
 msgid "No contact information."
 msgstr ""
 
-#: src/MerchantCenter/MerchantCenterService.php:379
+#: src/MerchantCenter/MerchantCenterService.php:385
 msgid "Add store contact information"
 msgstr ""
 
@@ -2766,7 +2831,7 @@ msgid "Allow backorders setting"
 msgstr ""
 
 #: src/Product/AttributeMapping/Traits/IsFieldTrait.php:97
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Product title"
 msgstr ""
 
@@ -2977,6 +3042,22 @@ msgstr ""
 #, php-format
 msgid "%1$d GTIN was migrated in %2$d seconds."
 msgid_plural "%1$d GTIN were migrated in %2$d seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Utility/WPCLIMigrationMPN.php:68
+msgid "This WooCommerce version has no MPN field. Update to WooCommerce 11.4 or later to copy MPNs."
+msgstr ""
+
+#: src/Utility/WPCLIMigrationMPN.php:107
+msgid "No MPNs were copied."
+msgstr ""
+
+#. Translators: %1$d is the number of migrated MPNs and %2$d is the execution time in seconds.
+#: src/Utility/WPCLIMigrationMPN.php:114
+#, php-format
+msgid "%1$d MPN was migrated in %2$d seconds."
+msgid_plural "%1$d MPNs were migrated in %2$d seconds."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3281,7 +3362,7 @@ msgstr ""
 #: js/build/dashboard.js:13
 #: js/build/markets.js:7
 #: js/build/markets.js:16
-#: js/build/markets.js:17
+#: js/build/markets.js:19
 #: js/build/onboarding.js:1
 #: js/build/onboarding.js:23
 #: js/build/product-feed.js:4
@@ -3362,14 +3443,14 @@ msgstr ""
 #: js/build/attribute-mapping.js:10
 #: js/build/commons.js:7
 #: js/build/dashboard.js:1
-#: js/build/markets.js:33
+#: js/build/markets.js:35
 #: js/build/onboarding.js:23
 #: js/build/product-feed.js:1
 msgid "Edit"
 msgstr ""
 
 #: js/build/attribute-mapping.js:10
-#: js/build/markets.js:33
+#: js/build/markets.js:35
 msgid "Delete"
 msgstr ""
 
@@ -3395,7 +3476,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:1
 #: js/build/business-profile-share.js:1
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:1
 #: js/build/woo-marketing-notifications-slot.js:1
@@ -3404,7 +3485,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:1
 #: js/build/business-profile-share.js:1
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:1
 #: js/build/woo-marketing-notifications-slot.js:1
@@ -4086,7 +4167,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4095,7 +4176,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4104,7 +4185,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4113,7 +4194,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4122,7 +4203,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4131,7 +4212,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4140,7 +4221,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4149,7 +4230,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4158,7 +4239,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4167,7 +4248,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4176,7 +4257,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4185,7 +4266,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4194,7 +4275,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4203,7 +4284,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4212,7 +4293,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4221,7 +4302,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4230,7 +4311,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4239,7 +4320,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4248,7 +4329,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4257,7 +4338,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4266,7 +4347,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4275,7 +4356,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4284,7 +4365,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4293,7 +4374,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4302,7 +4383,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4311,7 +4392,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4320,7 +4401,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4329,7 +4410,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4338,7 +4419,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4347,7 +4428,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4356,7 +4437,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4365,7 +4446,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4374,7 +4455,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4383,7 +4464,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4392,7 +4473,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4401,7 +4482,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4410,7 +4491,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4419,7 +4500,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4428,7 +4509,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4437,7 +4518,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4446,7 +4527,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4455,7 +4536,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4464,7 +4545,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4473,7 +4554,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4482,7 +4563,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4491,7 +4572,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4500,7 +4581,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4509,7 +4590,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4518,7 +4599,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4527,7 +4608,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4536,7 +4617,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4545,7 +4626,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4554,7 +4635,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4563,7 +4644,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4572,7 +4653,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4581,7 +4662,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4590,7 +4671,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4599,7 +4680,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4608,7 +4689,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4617,7 +4698,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4626,7 +4707,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4635,7 +4716,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4644,7 +4725,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4653,7 +4734,16 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
+#: js/build/index.js:19
+#: js/build/notifications-system.js:19
+#: js/build/woo-marketing-notifications-slot.js:19
+msgid "There was an error getting the MPN Migration Status."
+msgstr ""
+
+#: js/build/business-profile-share-meta-box.js:19
+#: js/build/business-profile-share.js:19
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4662,7 +4752,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4671,7 +4761,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4680,7 +4770,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4689,7 +4779,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4698,7 +4788,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4707,7 +4797,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -4716,7 +4806,7 @@ msgstr ""
 
 #: js/build/business-profile-share-meta-box.js:19
 #: js/build/business-profile-share.js:19
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 #: js/build/notifications-system.js:19
 #: js/build/woo-marketing-notifications-slot.js:19
@@ -5198,10 +5288,10 @@ msgid "You will be prompted to give WooCommerce access to your Google account. P
 msgstr ""
 
 #: js/build/commons.js:11
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/onboarding.js:1
 #: js/build/onboarding.js:23
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 #: js/build/settings.js:1
 #: js/build/settings.js:5
 #: js/build/settings.js:6
@@ -5333,6 +5423,7 @@ msgid "Unable to start GTIN Migration."
 msgstr ""
 
 #: js/build/commons.js:11
+#: js/build/notifications-system.js:19
 msgid "Start migration"
 msgstr ""
 
@@ -5346,6 +5437,26 @@ msgstr ""
 
 #: js/build/commons.js:11
 msgid "Your GTIN Migration is now running in the background. You can check the migration process on the <link>WooCommerce Scheduled Actions page</link>"
+msgstr ""
+
+#: js/build/commons.js:11
+msgid "Confirm MPN migration"
+msgstr ""
+
+#: js/build/commons.js:11
+msgid "This migration will copy all MPNs set in the Google for WooCommerce Product tab into the new MPN field under the Product Inventory tab. If you have already set MPNs in some of your products' Inventory tab, they will not be overridden. The MPNs in the Google for WooCommerce tab will not be removed. The migration will run in the background and is not reversible. You can check the migration process on the <link>WooCommerce Scheduled Actions page</link>."
+msgstr ""
+
+#: js/build/commons.js:11
+msgid "MPN migration was successfully scheduled."
+msgstr ""
+
+#: js/build/commons.js:11
+msgid "Unable to start MPN migration."
+msgstr ""
+
+#: js/build/commons.js:11
+msgid "Your MPN migration is now running in the background. You can check the migration process on the <link>WooCommerce Scheduled Actions page</link>."
 msgstr ""
 
 #: js/build/commons.js:11
@@ -5434,7 +5545,7 @@ msgid "How much does Google Ads cost?"
 msgstr ""
 
 #: js/build/commons.js:11
-msgid "With Google Ads, you decide how much to spend. There’s no minimum spend, and no time commitment. Your costs may vary from day to day, but you won’t be charged more than your daily budget times the number of days in a month. You pay only for the actual clicks and calls that your ad receives."
+msgid "With Google Ads, you decide how much to spend, with no time commitment. If you set a custom daily budget, it needs to be at least 30% of the recommended budget for your target country. Your costs may vary from day to day, but you won’t be charged more than your daily budget times the number of days in a month. You pay only for the actual clicks and calls that your ad receives."
 msgstr ""
 
 #: js/build/commons.js:11
@@ -6189,63 +6300,83 @@ msgstr ""
 msgid "Start typing to filter countries…"
 msgstr ""
 
-#: js/build/commons.js:75
+#. translators: %s: list of country names, e.g. "Slovenia and Lithuania".
+#: js/build/commons.js:76
+#, js-format
+msgid "Google Merchant Center doesn't support %s yet. We removed it from your target countries and markets, so your products are no longer listed there."
+msgid_plural "Google Merchant Center doesn't support %s yet. We removed these countries from your target countries and markets, so your products are no longer listed there."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of country names, e.g. "Slovenia and Lithuania".
+#: js/build/commons.js:77
+#, js-format
+msgid "Google Merchant Center doesn't support %s yet, so product syncing is paused. Edit your primary market on the Markets tab to choose a supported country."
+msgstr ""
+
+#. translators: %s: list of country names, e.g. "Slovenia and Lithuania".
+#: js/build/commons.js:78
+#, js-format
+msgid "Google Merchant Center doesn't support %s yet, so your products aren't listed there. Edit your primary market on the Markets tab to choose a supported country."
+msgstr ""
+
+#: js/build/commons.js:78
 msgid "Required to connect with Google"
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Unable to connect your WordPress.com account. Please try again later."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Unable to complete your ads setup. Please try again later."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "The language on your ad's landing page isn't supported for AI-generated assets."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Google AI isn't able to generate text assets for this page."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Google AI isn't able to generate media assets for this page."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Google AI isn't able to generate assets for this page."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "An unexpected error occurred."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Your Ads credit offer is applied to your Google Ads account."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Google Ads Creation Failed"
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "An unknown error occurred."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "An unrecognised error response was received."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Error parsing response."
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 msgid "Successfully connected through Jetpack"
 msgstr ""
 
-#: js/build/commons.js:75
+#: js/build/commons.js:78
 #: js/build/index.js:19
 msgid "Unknown Error"
 msgstr ""
@@ -6280,13 +6411,13 @@ msgid "Open Google Merchant Center"
 msgstr ""
 
 #: js/build/dashboard.js:1
-#: js/build/reports.js:4
 #: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Clicks"
 msgstr ""
 
 #: js/build/dashboard.js:1
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Total Spend"
 msgstr ""
 
@@ -6305,7 +6436,7 @@ msgid "Open Google Ads"
 msgstr ""
 
 #: js/build/dashboard.js:1
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Total Sales"
 msgstr ""
 
@@ -6449,19 +6580,20 @@ msgid "Enabled"
 msgstr ""
 
 #: js/build/dashboard.js:4
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Product feed"
 msgstr ""
 
 #: js/build/dashboard.js:4
 #: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Programs"
 msgstr ""
 
 #. translators: %s: campaign's name.
 #. translators: %s is the name of the market being edited, e.g. "Europe".
 #: js/build/dashboard.js:7
-#: js/build/markets.js:17
+#: js/build/markets.js:19
 #, js-format
 msgid "Edit %s"
 msgstr ""
@@ -6544,7 +6676,7 @@ msgid "Link your channel to your Woo store to list products on YouTube and track
 msgstr ""
 
 #: js/build/dashboard.js:13
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Go to settings"
 msgstr ""
 
@@ -7030,6 +7162,11 @@ msgid "Estimated shipping rates"
 msgstr ""
 
 #: js/build/markets.js:1
+#: js/build/settings.js:2
+msgid "Retry"
+msgstr ""
+
+#: js/build/markets.js:1
 #: js/build/onboarding.js:29
 msgid "Please select at least one country."
 msgstr ""
@@ -7082,7 +7219,7 @@ msgid "The minimum shipping time must not be more than the maximum shipping time
 msgstr ""
 
 #: js/build/markets.js:4
-msgid "There was an error synchronizing settings to Google Merchant Center. Please try again."
+msgid "There was an error synchronizing settings to Google Merchant Center."
 msgstr ""
 
 #. translators: %s: name of the country that joined the primary market.
@@ -7153,33 +7290,47 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: js/build/markets.js:16
+#. translators: %s: list of country names, e.g. "Slovenia and Lithuania".
+#: js/build/markets.js:17
+#, js-format
+msgid "Google Merchant Center doesn't support %s yet. Choose at least one supported country to save this market."
+msgstr ""
+
+#. translators: %s: list of country names, e.g. "Slovenia and Lithuania".
+#: js/build/markets.js:18
+#, js-format
+msgid "Google Merchant Center doesn't support %s yet, so it isn't listed below. Saving this market removes it from your settings."
+msgid_plural "Google Merchant Center doesn't support %s yet, so they aren't listed below. Saving this market removes them from your settings."
+msgstr[0] ""
+msgstr[1] ""
+
+#: js/build/markets.js:18
 msgid "Edit primary market"
 msgstr ""
 
-#: js/build/markets.js:17
+#: js/build/markets.js:19
 msgid "Delete market?"
 msgstr ""
 
-#: js/build/markets.js:17
-msgid "The market was deleted, but there was an error synchronizing the change to Google Merchant Center. Please try again."
+#: js/build/markets.js:19
+msgid "The market was deleted, but there was an error synchronizing the change to Google Merchant Center."
 msgstr ""
 
-#: js/build/markets.js:17
+#: js/build/markets.js:19
 msgid "Delete market"
 msgstr ""
 
 #. translators: %s: market/country name
-#: js/build/markets.js:18
+#: js/build/markets.js:20
 #, js-format
 msgid "Deleting this market will stop its product feed from syncing with Google Merchant Center. To continue selling in %s, you'll need to add it to your Primary market or create a separate market for it."
 msgstr ""
 
 #. translators: 1: market label, 2: number of countries.
-#: js/build/markets.js:21
-#: js/build/markets.js:27
-#: js/build/markets.js:30
-#: js/build/markets.js:33
+#: js/build/markets.js:23
+#: js/build/markets.js:29
+#: js/build/markets.js:32
+#: js/build/markets.js:35
 #, js-format
 msgid "%1$s (%2$d country)"
 msgid_plural "%1$s (%2$d countries)"
@@ -7187,22 +7338,22 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of countries.
-#: js/build/markets.js:24
+#: js/build/markets.js:26
 #, js-format
 msgid "%d country"
 msgid_plural "%d countries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: js/build/markets.js:24
+#: js/build/markets.js:26
 msgid "Managed in Google"
 msgstr ""
 
-#: js/build/markets.js:33
+#: js/build/markets.js:35
 msgid "Your current shipping setup is not compatible with multilingual feeds. You have \"My shipping settings are simple. I can manually estimate flat shipping rates\" selected. To use multilingual feeds, switch to a different shipping setup in <link>Settings</link>."
 msgstr ""
 
-#: js/build/markets.js:33
+#: js/build/markets.js:35
 msgid "There was an error loading the markets dashboard."
 msgstr ""
 
@@ -7260,6 +7411,14 @@ msgstr ""
 
 #: js/build/notifications-system.js:19
 msgid "Learn how to update product images"
+msgstr ""
+
+#: js/build/notifications-system.js:19
+msgid "Migrate your MPNs to the new WooCommerce MPN field"
+msgstr ""
+
+#: js/build/notifications-system.js:19
+msgid "Since version 11.4, WooCommerce includes an MPN field under Product data > Inventory. Migrate the MPNs from the Google for WooCommerce tab to this field to manage all your product identifiers in one place."
 msgstr ""
 
 #: js/build/notifications-system.js:19
@@ -8114,7 +8273,7 @@ msgid "Image"
 msgstr ""
 
 #: js/build/price-benchmark.js:4
-#: js/build/reports.js:13
+#: js/build/reports.js:16
 msgid "Product"
 msgstr ""
 
@@ -8479,12 +8638,12 @@ msgid "Unable to connect your Google Search Console account. Please try again la
 msgstr ""
 
 #: js/build/reports.js:1
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Unavailable"
 msgstr ""
 
 #: js/build/reports.js:1
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Show"
 msgstr ""
 
@@ -8505,7 +8664,7 @@ msgid "Single Program"
 msgstr ""
 
 #: js/build/reports.js:1
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Comparison"
 msgstr ""
 
@@ -8523,6 +8682,7 @@ msgstr ""
 
 #: js/build/reports.js:1
 #: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Compare"
 msgstr ""
 
@@ -8552,139 +8712,151 @@ msgstr ""
 msgid "Select one or more programs to compare"
 msgstr ""
 
-#: js/build/reports.js:4
+#. translators: %d: number of table rows shown.
+#: js/build/reports.js:7
+#, js-format
+msgid "This table shows the first %d row for this date range."
+msgid_plural "This table shows the first %d rows for this date range."
+msgstr[0] ""
+msgstr[1] ""
+
+#: js/build/reports.js:7
+msgid "The totals and chart above include all your Google Ads data."
+msgstr ""
+
+#: js/build/reports.js:7
 msgid "Products"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Organic search"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Conversions"
 msgstr ""
 
-#: js/build/reports.js:4
 #: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Impressions"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Spend"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "All Products"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Single Product"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Type to search for a product"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Check at least two products below to compare"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Search for products to compare"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Compare Products"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "All Variations"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Single Variation"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Type to search for a variation"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Check at least two variations below to compare"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Search for variations to compare"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Compare Variations"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Show data from"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Ad campaigns"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Select one or more products to compare"
 msgstr ""
 
-#: js/build/reports.js:4
+#: js/build/reports.js:7
 msgid "Search Console data updates every 2 to 3 days."
 msgstr ""
 
 #. translators: %s: date the Search Console data was last updated.
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 #, js-format
 msgid "Last updated %s"
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Connect your Search Console profile"
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Connect it to see how shoppers find your store in organic Google Search, including clicks, impressions, and top queries."
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Your Search Console profile needs attention"
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Go to settings to finish connecting Search Console and see how shoppers find your store in organic Google Search."
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Google Search Console logo"
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "CTR"
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Average position"
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Your store's average position in Google Search results, where 1 is the topmost position."
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "View all in Search Console"
 msgstr ""
 
-#: js/build/reports.js:7
+#: js/build/reports.js:10
 msgid "Query"
 msgstr ""
 
 #. translators: %d: number of queries listed.
-#: js/build/reports.js:10
+#: js/build/reports.js:13
 #, js-format
 msgid "Showing %d query by clicks"
 msgid_plural "Showing %d queries by clicks"
@@ -8692,19 +8864,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: maximum number of queries listed.
-#: js/build/reports.js:13
+#: js/build/reports.js:16
 #, js-format
 msgid "Showing top %d query by clicks"
 msgid_plural "Showing top %d queries by clicks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: js/build/reports.js:13
+#: js/build/reports.js:16
 msgid "Top queries"
 msgstr ""
 
 #. translators: %d: number of product pages listed.
-#: js/build/reports.js:16
+#: js/build/reports.js:19
 #, js-format
 msgid "Showing %d product page by clicks"
 msgid_plural "Showing %d product pages by clicks"
@@ -8712,23 +8884,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: maximum number of product pages listed.
-#: js/build/reports.js:19
+#: js/build/reports.js:22
 #, js-format
 msgid "Showing top %d product page by clicks"
 msgid_plural "Showing top %d product pages by clicks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: js/build/reports.js:19
+#: js/build/reports.js:22
 msgid "Top product pages"
 msgstr ""
 
-#: js/build/reports.js:19
+#: js/build/reports.js:22
 msgid "Page"
 msgstr ""
 
 #. translators: %d: number of pages listed.
-#: js/build/reports.js:22
+#: js/build/reports.js:25
 #, js-format
 msgid "Showing %d page by clicks"
 msgid_plural "Showing %d pages by clicks"
@@ -8736,14 +8908,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: maximum number of pages listed.
-#: js/build/reports.js:25
+#: js/build/reports.js:28
 #, js-format
 msgid "Showing top %d page by clicks"
 msgid_plural "Showing top %d pages by clicks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: js/build/reports.js:25
+#: js/build/reports.js:28
 msgid "Top store pages"
 msgstr ""
 
@@ -8849,10 +9021,6 @@ msgstr ""
 
 #: js/build/settings.js:2
 msgid "Reconnect"
-msgstr ""
-
-#: js/build/settings.js:2
-msgid "Retry"
 msgstr ""
 
 #: js/build/settings.js:2

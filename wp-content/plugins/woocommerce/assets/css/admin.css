@@ -895,6 +895,19 @@ table.wc_status_table--tools tr {
   float: right !important;
 }
 
+#bulk-edit ul.product_cat-checklist input[type=checkbox]:indeterminate::before,
+#bulk-edit ul.product_brand-checklist input[type=checkbox]:indeterminate::before {
+  content: "";
+  border-block-start: 2px solid #808080;
+  width: 65%;
+  height: 2px;
+  position: absolute;
+  inset-block-start: calc(50% + 1px);
+  inset-inline: 0;
+  margin-inline: auto;
+  transform: translateY(-50%);
+}
+
 #woocommerce-fields.inline-edit-col {
   clear: left;
 }
@@ -1528,6 +1541,14 @@ body.woocommerce_page_wc-customer-stock-notifications .order_actions li#actions 
 }
 #woocommerce-order-items .wc-order-totals .label-highlight {
   font-weight: 700;
+}
+#woocommerce-order-items .wc-order-totals .restock-refunded-items .total {
+  vertical-align: top;
+}
+#woocommerce-order-items .wc-order-totals .restock-refunded-items .description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
 }
 @media screen and (max-width: 782px) {
   #woocommerce-order-items .wc-used-coupons,
@@ -2381,7 +2402,7 @@ body.woocommerce_page_wc-customer-stock-notifications .order_actions li#actions 
   margin: 0;
   padding: 0;
 }
-#poststuff #woocommerce-order-notes .inside button {
+#poststuff #woocommerce-order-notes .inside button:not([data-page-action]) {
   margin: 1px;
   vertical-align: top;
 }
@@ -3106,6 +3127,71 @@ ul.order_notes li.no-items {
 }
 ul.order_notes li.system-note .note_content {
   background: #f6f7f7;
+}
+
+.order-notes-pagination {
+  border-top: 1px solid #dcdcde;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: #767676;
+  font-size: 11px;
+}
+.order-notes-pagination[hidden] {
+  display: none;
+}
+.order-notes-pagination .order-notes-page-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.order-notes-pagination button {
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  width: 24px;
+  height: 28px;
+  color: #1e1e1e;
+  cursor: pointer;
+}
+.order-notes-pagination button:disabled {
+  color: #ccc;
+  cursor: default;
+}
+.order-notes-pagination button:focus-visible {
+  outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+  outline-offset: 1px;
+}
+.order-notes-pagination #order-notes-page {
+  width: 30px;
+  min-height: 28px;
+  padding: 0 2px;
+  margin: 0;
+  text-align: center;
+  appearance: textfield;
+  margin-right: 2px;
+}
+.order-notes-pagination #order-notes-page::-webkit-inner-spin-button, .order-notes-pagination #order-notes-page::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.order-notes-pagination .order-notes-total-pages {
+  white-space: nowrap;
+}
+.order-notes-pagination:dir(rtl) .dashicons, .order-notes-pagination:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+
+.order-notes-error {
+  padding: 0 12px 12px;
+  color: #a00;
 }
 
 .add_note {
@@ -4213,6 +4299,13 @@ table tr:hover table.wc-shipping-zone-methods tr:hover .row-actions {
 }
 #wc-shipping-zone-region-picker-root .woocommerce-tree-select-control .woocommerce-tree-select-control__option .components-checkbox-control__label {
   min-height: 52px;
+}
+
+:where(td.wc-shipping-zone-sort),
+:where(td.wc-shipping-zone-method-sort),
+:where(td.wc-shipping-zone-worldwide),
+:where(td.wc-shipping-zone-method-enabled) {
+  width: 1%;
 }
 
 table.wc-shipping-zones,
@@ -8089,7 +8182,7 @@ table.bar_chart tbody td.bars span.alt span {
 .wc-wp-version-gte-70 #variable_product_options .form-row[class*=variable_low_stock_amount] {
   clear: both;
 }
-.wc-wp-version-gte-70 #poststuff #woocommerce-order-notes .inside button {
+.wc-wp-version-gte-70 #poststuff #woocommerce-order-notes .inside button:not([data-page-action]) {
   margin: 0 1px 1px;
 }
 @media screen and (max-width: 850px), screen and (min-width: 931px) {
@@ -8104,7 +8197,7 @@ table.bar_chart tbody td.bars span.alt span {
   .wc-wp-version-gte-70 #poststuff #woocommerce-order-actions .inside button::after {
     line-height: 40px;
   }
-  .wc-wp-version-gte-70 #poststuff #woocommerce-order-notes .inside button {
+  .wc-wp-version-gte-70 #poststuff #woocommerce-order-notes .inside button:not([data-page-action]) {
     line-height: 40px;
   }
 }
@@ -8849,6 +8942,45 @@ table.bar_chart tbody td.bars span.alt span {
   box-shadow: none;
   display: inline-block;
   min-width: 100%;
+}
+.woocommerce-progress-form-wrapper .woocommerce-exporter .form-table.woocommerce-importer-options th small code,
+.woocommerce-progress-form-wrapper .woocommerce-exporter .form-table.woocommerce-importer-options td small code,
+.woocommerce-progress-form-wrapper .woocommerce-exporter .form-table.woocommerce-exporter-options th small code,
+.woocommerce-progress-form-wrapper .woocommerce-exporter .form-table.woocommerce-exporter-options td small code,
+.woocommerce-progress-form-wrapper .woocommerce-importer .form-table.woocommerce-importer-options th small code,
+.woocommerce-progress-form-wrapper .woocommerce-importer .form-table.woocommerce-importer-options td small code,
+.woocommerce-progress-form-wrapper .woocommerce-importer .form-table.woocommerce-exporter-options th small code,
+.woocommerce-progress-form-wrapper .woocommerce-importer .form-table.woocommerce-exporter-options td small code,
+.woocommerce-progress-form-wrapper .wc-progress-form-content .form-table.woocommerce-importer-options th small code,
+.woocommerce-progress-form-wrapper .wc-progress-form-content .form-table.woocommerce-importer-options td small code,
+.woocommerce-progress-form-wrapper .wc-progress-form-content .form-table.woocommerce-exporter-options th small code,
+.woocommerce-progress-form-wrapper .wc-progress-form-content .form-table.woocommerce-exporter-options td small code,
+.woocommerce-exporter-wrapper .woocommerce-exporter .form-table.woocommerce-importer-options th small code,
+.woocommerce-exporter-wrapper .woocommerce-exporter .form-table.woocommerce-importer-options td small code,
+.woocommerce-exporter-wrapper .woocommerce-exporter .form-table.woocommerce-exporter-options th small code,
+.woocommerce-exporter-wrapper .woocommerce-exporter .form-table.woocommerce-exporter-options td small code,
+.woocommerce-exporter-wrapper .woocommerce-importer .form-table.woocommerce-importer-options th small code,
+.woocommerce-exporter-wrapper .woocommerce-importer .form-table.woocommerce-importer-options td small code,
+.woocommerce-exporter-wrapper .woocommerce-importer .form-table.woocommerce-exporter-options th small code,
+.woocommerce-exporter-wrapper .woocommerce-importer .form-table.woocommerce-exporter-options td small code,
+.woocommerce-exporter-wrapper .wc-progress-form-content .form-table.woocommerce-importer-options th small code,
+.woocommerce-exporter-wrapper .wc-progress-form-content .form-table.woocommerce-importer-options td small code,
+.woocommerce-exporter-wrapper .wc-progress-form-content .form-table.woocommerce-exporter-options th small code,
+.woocommerce-exporter-wrapper .wc-progress-form-content .form-table.woocommerce-exporter-options td small code,
+.woocommerce-importer-wrapper .woocommerce-exporter .form-table.woocommerce-importer-options th small code,
+.woocommerce-importer-wrapper .woocommerce-exporter .form-table.woocommerce-importer-options td small code,
+.woocommerce-importer-wrapper .woocommerce-exporter .form-table.woocommerce-exporter-options th small code,
+.woocommerce-importer-wrapper .woocommerce-exporter .form-table.woocommerce-exporter-options td small code,
+.woocommerce-importer-wrapper .woocommerce-importer .form-table.woocommerce-importer-options th small code,
+.woocommerce-importer-wrapper .woocommerce-importer .form-table.woocommerce-importer-options td small code,
+.woocommerce-importer-wrapper .woocommerce-importer .form-table.woocommerce-exporter-options th small code,
+.woocommerce-importer-wrapper .woocommerce-importer .form-table.woocommerce-exporter-options td small code,
+.woocommerce-importer-wrapper .wc-progress-form-content .form-table.woocommerce-importer-options th small code,
+.woocommerce-importer-wrapper .wc-progress-form-content .form-table.woocommerce-importer-options td small code,
+.woocommerce-importer-wrapper .wc-progress-form-content .form-table.woocommerce-exporter-options th small code,
+.woocommerce-importer-wrapper .wc-progress-form-content .form-table.woocommerce-exporter-options td small code {
+  font-size: inherit;
+  white-space: nowrap;
 }
 @media screen and (min-width: 783px) {
   .woocommerce-progress-form-wrapper .woocommerce-exporter .form-table.woocommerce-exporter-options th,
@@ -9612,10 +9744,6 @@ body.woocommerce_page_wc-settings .nav-tab-wrapper a {
   padding: 0 0 10px 0;
   text-decoration: none;
 }
-body.woocommerce_page_wc-settings .nav-tab-wrapper a:focus, body.woocommerce_page_wc-settings .nav-tab-wrapper a:hover, body.woocommerce_page_wc-settings .nav-tab-wrapper a:active {
-  outline: none;
-  box-shadow: none;
-}
 body.woocommerce_page_wc-settings .nav-tab-wrapper .nav-tab-active,
 body.woocommerce_page_wc-settings .nav-tab-wrapper .nav-tab-active:focus,
 body.woocommerce_page_wc-settings .nav-tab-wrapper .nav-tab-active:focus:active,
@@ -9903,4 +10031,30 @@ body.woocommerce-settings-payments-section_legacy #wpbody-content {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab .nav-tab-wrapper {
+  background-color: #f0f0f1;
+}
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #wpcontent {
+  display: flex;
+  flex-direction: column;
+}
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #wpbody,
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #mainform {
+  background-color: #fcfcfc;
+}
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #wpfooter {
+  display: none;
+}
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #wpbody-content,
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #mainform {
+  padding-block-end: 0;
+}
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #mainform > p.submit {
+  margin: 0;
+  padding: 0;
+}
+body.woocommerce_page_wc-settings.woocommerce-settings-ai-tools-tab #wpbody {
+  flex: 1;
 }

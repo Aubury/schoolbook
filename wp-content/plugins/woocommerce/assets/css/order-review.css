@@ -5,6 +5,14 @@
 .woocommerce-review-order.is-success .woocommerce-review-order__form {
   display: none;
 }
+.woocommerce-review-order .woocommerce-review-order__submit[aria-disabled=true] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.woocommerce-review-order__submit-hint {
+  margin: 0.5em 0 0;
+  font-size: 0.875em;
+}
 .woocommerce-review-order__items {
   list-style: none;
   padding: 0;
@@ -23,6 +31,7 @@
   font-size: 1.25em;
   line-height: 1.2;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .woocommerce-review-order__item-title a {
   text-decoration: underline;
@@ -63,6 +72,7 @@
   gap: 0.5em;
 }
 .woocommerce-review-order__item-review-textarea {
+  box-sizing: border-box;
   width: 100%;
   min-height: 6em;
   resize: vertical;
@@ -71,8 +81,14 @@
   margin: 0.5em 0 1em;
   color: var(--wc-red, #a00);
 }
+.woocommerce-review-order__item-rating-error:empty {
+  margin: 0;
+}
 .woocommerce-review-order__item-status {
   margin: 0.5em 0 0;
+}
+.woocommerce-review-order__item-status:empty {
+  margin: 0;
 }
 .woocommerce-review-order__item-status--ok {
   color: var(--wc-green, #007518);
@@ -137,7 +153,6 @@
   flex-direction: row-reverse;
   justify-content: flex-end;
   align-items: center;
-  gap: 4px;
 }
 .woocommerce-star-rating__input {
   position: absolute;
@@ -153,7 +168,7 @@
 .woocommerce-star-rating__star {
   cursor: pointer;
   display: inline-flex;
-  padding: 0;
+  padding: 0 2px;
   margin: 0;
   color: currentcolor;
 }
@@ -165,19 +180,13 @@
   width: 24px;
   height: 24px;
   fill: currentcolor;
-  opacity: 0.3;
+  opacity: 0.55;
   transition: opacity 100ms ease-in-out;
 }
 .woocommerce-star-rating__input:checked ~ .woocommerce-star-rating__star .woocommerce-star-rating__icon {
   opacity: 1;
 }
-.woocommerce-star-rating__stars:hover .woocommerce-star-rating__icon {
-  opacity: 0.3;
-}
-.woocommerce-star-rating__star:hover .woocommerce-star-rating__icon, .woocommerce-star-rating__star:hover ~ .woocommerce-star-rating__star .woocommerce-star-rating__icon {
-  opacity: 1;
-}
-.woocommerce-star-rating__input:focus-visible + .woocommerce-star-rating__star {
+.woocommerce-star-rating__input:focus + .woocommerce-star-rating__star {
   outline: 2px solid currentcolor;
   outline-offset: 2px;
 }
