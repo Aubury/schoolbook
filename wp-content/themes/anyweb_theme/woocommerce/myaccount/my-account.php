@@ -24,19 +24,28 @@ defined( 'ABSPATH' ) || exit;
  */
 ?>
 
-<div class="section woocommerce-myaccount-section">
+<div class="section">
 
-    <?php do_action( 'woocommerce_account_navigation' ); ?>
+    <h1 class="entry-title">
+        В<span class="color-orange">а</span>ш
+        особи<span class="color-blue">с</span>тий
+        ка<span class="color-orange">б</span>інет
+    </h1>
 
-    <div class="woocommerce-MyAccount-content">
-        <?php
-            /**
-             * My Account content.
-             *
-             * @since 2.6.0
-             */
-            do_action( 'woocommerce_account_content' );
-        ?>
+    <div class="woocommerce-myaccount-section">
+
+        <?php do_action( 'woocommerce_account_navigation' ); ?>
+
+        <div class="woocommerce-MyAccount-content">
+            <?php
+                /**
+                 * My Account content.
+                 *
+                 * @since 2.6.0
+                 */
+                do_action( 'woocommerce_account_content' );
+            ?>
+        </div>
     </div>
 </div>
 

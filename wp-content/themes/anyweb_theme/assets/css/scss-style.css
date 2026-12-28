@@ -32,6 +32,7 @@
   --border-color-error: #FF6C6C;
   --border-sidbar: #E3F7F1;
   --bg-input-error: #FFF9F9;
+  --bg-input-disabled: #F9F9F9;
   --bg-info-message: #E3F7F1;
   --bg-info-error: #FFE0D8;
 }
@@ -7528,6 +7529,13 @@ input[type=email],
     height: 48px;
   }
 }
+input[type=password]:disabled,
+input[type=text]:disabled,
+input[type=email]:disabled,
+#account_password:disabled,
+.input-text:disabled {
+  background: var(--bg-input-disabled) !important;
+}
 input[type=password]::placeholder,
 input[type=text]::placeholder,
 input[type=email]::placeholder,
@@ -8180,11 +8188,12 @@ input[type=radio]:checked + label::before {
 .woocommerce form .form-row select:focus-within {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 1'%3E%3Cpath d='M10 8L5.5 3L1 8' fill='none' stroke='%FF5A2D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.woocommerce form .form-row.woocommerce-invalid label {
+.woocommerce form .form-row.woocommerce-invalid label, .woocommerce form .form-row.has-phone-error label {
   color: var(--color-base);
 }
 .woocommerce form .form-row.woocommerce-invalid input.input-text,
-.woocommerce form .form-row.woocommerce-invalid select {
+.woocommerce form .form-row.woocommerce-invalid select, .woocommerce form .form-row.has-phone-error input.input-text,
+.woocommerce form .form-row.has-phone-error select {
   border-radius: 1000px;
   border-color: var(--border-color-error);
   background: var(--bg-input-error);
@@ -10592,6 +10601,57 @@ input[type=radio]:checked + label::before {
   font-size: 110%;
   text-decoration: underline;
 }
+.woocommerce-error .confirm-email,
+.woocommerce-info .confirm-email,
+.woocommerce-message .confirm-email {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--gray-dark);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 19.2px */
+}
+.woocommerce-error .confirm-email p,
+.woocommerce-info .confirm-email p,
+.woocommerce-message .confirm-email p {
+  font-size: inherit;
+  color: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+@media (max-width: 576px) {
+  .woocommerce-error .confirm-email,
+  .woocommerce-info .confirm-email,
+  .woocommerce-message .confirm-email {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.woocommerce-error .confirm-email strong,
+.woocommerce-info .confirm-email strong,
+.woocommerce-message .confirm-email strong {
+  font-weight: 500;
+}
+.woocommerce-error .confirm-email a,
+.woocommerce-info .confirm-email a,
+.woocommerce-message .confirm-email a {
+  font-size: inherit;
+  font-weight: inherit;
+}
+.woocommerce-error .confirm-email span,
+.woocommerce-info .confirm-email span,
+.woocommerce-message .confirm-email span {
+  font-weight: 500;
+  color: var(--brand-green-dark);
+}
+.woocommerce-error .confirm-email p,
+.woocommerce-info .confirm-email p,
+.woocommerce-message .confirm-email p {
+  max-width: 612px;
+}
 
 .woocommerce-info {
   padding: 26px 32px;
@@ -10604,60 +10664,32 @@ input[type=radio]:checked + label::before {
 .woocommerce-info::before, .woocommerce-info::after {
   content: unset;
 }
-.woocommerce-info .confirm-email {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  color: var(--gray-dark);
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 120%; /* 19.2px */
-}
-.woocommerce-info .confirm-email p {
-  font-size: inherit;
-  color: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-}
-@media (max-width: 576px) {
-  .woocommerce-info .confirm-email {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-.woocommerce-info .confirm-email strong {
-  font-weight: 500;
-}
-.woocommerce-info .confirm-email a {
-  font-size: inherit;
-  font-weight: inherit;
-}
-.woocommerce-info .confirm-email span {
-  font-weight: 500;
-  color: var(--brand-green-dark);
-}
-.woocommerce-info .confirm-email p {
-  max-width: 612px;
+.woocommerce-info:has(.order-cancelled-notice) {
+  background-color: var(--bg-info-error);
+  border-color: var(--bg-info-error);
 }
 
-.confirm-email__btn {
-  color: var(--brand-green-dark);
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 18px; /* 112.5% */
+.confirm-email__btn,
+.save_account_details {
+  color: var(--brand-green-dark) !important;
+  font-size: 16px !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  line-height: 18px !important;
   text-decoration: none !important;
   min-width: 192px;
   height: 63px;
-  background: url("../image/confirm-email__btn.svg") no-repeat center;
+  background-color: transparent !important;
+  background-image: url("../image/confirm-email__btn.svg") !important;
+  background-position: center;
+  background-repeat: no-repeat;
   background-size: 100% auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.confirm-email__btn:hover {
+.confirm-email__btn:hover,
+.save_account_details:hover {
   color: var(--brand-green-dark);
 }
 
@@ -11037,6 +11069,32 @@ input[type=radio]:checked + label::before {
   display: none;
 }
 
+.woocommerce-password-strength.short {
+  background-color: transparent;
+  color: var(--brand-orange);
+  font-size: 18px;
+}
+.woocommerce-password-strength.strong {
+  background-color: transparent;
+  color: var(--brand-green-dark);
+  font-size: 18px;
+}
+
+.woocommerce-account .entry-title {
+  display: block;
+  color: var(--gray-dark);
+  text-align: center;
+  font-size: 60px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 65px; /* 108.333% */
+}
+@media (max-width: 576px) {
+  .woocommerce-account .entry-title {
+    font-size: 42px;
+    line-height: 32px; /* 76.19% */
+  }
+}
 .woocommerce-account .woocommerce {
   display: flex;
   flex-direction: column;
@@ -11062,19 +11120,19 @@ input[type=radio]:checked + label::before {
 .woocommerce-account .woocommerce-MyAccount-content {
   flex: 1;
 }
-.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message .account-confirmation-notice {
+.woocommerce-account .woocommerce-MyAccount-content .account-confirmation-notice {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
 }
 @media (max-width: 576px) {
-  .woocommerce-account .woocommerce-MyAccount-content .woocommerce-message .account-confirmation-notice {
+  .woocommerce-account .woocommerce-MyAccount-content .account-confirmation-notice {
     flex-direction: column;
     justify-content: center;
   }
 }
-.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message .account-confirmation-notice__text {
+.woocommerce-account .woocommerce-MyAccount-content .account-confirmation-notice__text {
   max-width: 612px;
   color: var(--gray-dark);
   font-size: 16px;
@@ -11082,14 +11140,14 @@ input[type=radio]:checked + label::before {
   font-weight: 400;
   line-height: 120%;
 }
-.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message .account-confirmation-notice__text strong {
+.woocommerce-account .woocommerce-MyAccount-content .account-confirmation-notice__text strong {
   font-weight: 500;
 }
-.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message .account-confirmation-notice__image {
+.woocommerce-account .woocommerce-MyAccount-content .account-confirmation-notice__image {
   width: 50px;
   height: 54px;
 }
-.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message::after {
+.woocommerce-account .woocommerce-MyAccount-content::after {
   content: unset;
 }
 
@@ -11240,6 +11298,298 @@ input[type=radio]:checked + label::before {
 }
 .woocommerce-MyAccount-navigation-link--customer-logout a::before {
   content: unset;
+}
+
+.anyweb-edit-account-wrap-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  background-color: rgb(255, 255, 255);
+  max-height: fit-content;
+  padding: 40px 32px 33px;
+  border-style: solid;
+  border-color: var(--border-sidbar);
+  border-width: 1px 3px;
+  border-radius: 8px 26px 31px 11px/9px 35px 37px 14px;
+}
+@media (max-width: 769px) {
+  .anyweb-edit-account-wrap-section {
+    padding: 32px 16px 18px;
+  }
+}
+@media (max-width: 576px) {
+  .anyweb-edit-account-wrap-section {
+    padding: 32px 16px 18px;
+  }
+}
+.anyweb-edit-account-wrap-section [hidden] {
+  display: none !important;
+}
+.anyweb-edit-account-wrap-section h4 {
+  color: var(--brand-orange);
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px; /* 64.286% */
+  letter-spacing: 1.12px;
+  text-transform: uppercase;
+  margin: 0;
+  align-self: flex-start;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  width: 100%;
+}
+@media (max-width: 769px) {
+  .anyweb-edit-account-wrap-section .anyweb-account-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+.anyweb-edit-account-wrap-section .anyweb-account-grid > .form-row {
+  float: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-grid span {
+  color: var(--gray-dark);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+}
+@media (max-width: 769px) {
+  .anyweb-edit-account-wrap-section .anyweb-account-grid span {
+    font-size: 14px;
+  }
+}
+.anyweb-edit-account-wrap-section .anyweb-account-grid span.phone-error {
+  color: var(--color-error) !important;
+  font-size: inherit;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-grid span.phone-error[hidden] {
+  display: none;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-grid span .has-phone-error input.input-text {
+  border-color: var(--border-color-error);
+  background-color: var(--bg-input-error);
+}
+.anyweb-edit-account-wrap-section .anyweb-account-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand-green-dark);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+  cursor: pointer;
+  padding: 0;
+}
+@media (max-width: 769px) {
+  .anyweb-edit-account-wrap-section .anyweb-account-edit[aria-expanded=false] [data-account-edit-label] {
+    display: none;
+  }
+}
+.anyweb-edit-account-wrap-section .anyweb-account-password-preview {
+  width: 100%;
+  align-items: end;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-password-mask {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  letter-spacing: 3px;
+  border: 1px solid var(--border-input);
+  border-radius: 1000px;
+  height: 60px;
+  width: 100%;
+  outline: 0;
+  background: var(--bg-input-disabled);
+  color: var(--color-gray);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 19.2px */
+  padding: 20px;
+}
+@media (max-width: 769px) {
+  .anyweb-edit-account-wrap-section .anyweb-account-password-mask {
+    height: 48px;
+  }
+}
+.anyweb-edit-account-wrap-section .anyweb-account-password-mask::before {
+  content: "";
+  display: block;
+  position: absolute;
+  background-image: url("../image/eye-closed.svg") !important;
+  background-repeat: no-repeat;
+  background-size: cover;
+  width: 25px;
+  height: 25px;
+  aspect-ratio: 1/1;
+  right: 20px !important;
+  text-decoration: none;
+  top: 50%;
+  transform: translateY(-50%);
+  -moz-osx-font-smoothing: inherit;
+  -webkit-appearance: none;
+  -webkit-font-smoothing: inherit;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-password-callout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex: 1 0 0;
+  align-self: stretch;
+  border-radius: 10px;
+  background: var(--border-sidbar);
+  color: var(--gray-dark);
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%; /* 19.2px */
+  padding: 16px;
+}
+@media (max-width: 769px) {
+  .anyweb-edit-account-wrap-section .anyweb-account-password-callout {
+    padding-bottom: 18px;
+  }
+}
+.anyweb-edit-account-wrap-section .anyweb-account-password-callout span {
+  font-size: 16px !important;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-password-callout .anyweb-account-edit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: var(--brand-green-dark);
+  text-align: center;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%; /* 21.6px */
+  padding: 0;
+  margin: 0;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-password-callout .anyweb-account-edit span {
+  display: block;
+  width: 100%;
+  height: 4px;
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  margin-bottom: 4px;
+}
+
+.anyweb-account-email-label {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: flex-start;
+  align-self: stretch;
+}
+
+.anyweb-account-email-status {
+  color: var(--gray-dark) !important;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  line-height: 120%; /* 16.8px */
+}
+
+.confirm-email-inline-link {
+  color: var(--brand-green-dark) !important;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  line-height: 120%; /* 16.8px */
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+}
+
+.anyweb-account-edit-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  align-self: stretch;
+  width: 100%;
+}
+@media (max-width: 769px) {
+  .anyweb-account-edit-block {
+    gap: 24px;
+  }
+}
+
+#anyweb-account-password-fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  align-self: stretch;
+}
+#anyweb-account-password-fields .password-input {
+  width: 100%;
+}
+
+#anyweb-edit-account-form [hidden] {
+  display: none !important;
+}
+#anyweb-edit-account-form [data-account-edit][aria-expanded=true],
+#anyweb-edit-account-form [data-account-cancel-password] {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gray-dark, #333);
+}
+#anyweb-edit-account-form [data-account-edit][aria-expanded=true]::before,
+#anyweb-edit-account-form [data-account-cancel-password]::before {
+  content: "×";
+  color: #999;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+#anyweb-edit-account-form [data-account-edit][aria-expanded=true] > svg {
+  display: none;
+}
+#anyweb-edit-account-form #anyweb-account-password-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#anyweb-edit-account-form .anyweb-account-save,
+#anyweb-edit-account-form [data-account-password-actions] {
+  display: flex;
+  justify-content: center;
+}
+#anyweb-edit-account-form .input-holder:focus-within > label {
+  color: #009e97;
 }
 
 form.anyweb-checkout .anyweb-checkout__layout {
@@ -12639,7 +12989,7 @@ body.woocommerce-checkout:has(#anyweb-checkout-coupon-code) form.checkout_coupon
   border-radius: 6px;
 }
 .ord__cancel:hover {
-  color: #ff5a1f;
+  color: var(--gray-dark);
 }
 .ord__btn {
   width: 160px;

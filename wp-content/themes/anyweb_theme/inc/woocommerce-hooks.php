@@ -1604,6 +1604,24 @@ add_action(
     1
 );
 
+// Вставьте в functions.php ниже существующего фильтра (без строки <?php).
+
+function my_confirm_resend_url() {
+    $url   = wc_get_account_endpoint_url( 'orders' ); // запасной вариант
+    $class = 'Automattic\WooCommerce\Internal\CustomerEmailVerification\VerificationController';
+
+    if ( is_user_logged_in() && class_exists( $class ) ) {
+        ob_start();
+        wc_get_container()->get( $class )->render_prompt();
+
+        if ( preg_match( '/class="confirm-email__btn" href="([^"]+)"/', ob_get_clean(), $m ) ) {
+            $url = $m[1];
+        }
+    }
+
+    return $url;
+}
+
 function anyweb_save_free_shipping_to_order( $item ) {
     $cart = WC()->cart;
     $free_shipping_min = (float) carbon_get_theme_option( 'min_price_delivery' );
@@ -1644,4 +1662,73 @@ add_filter( 'woocommerce_my_account_my_orders_query', function ( $args ) {
 
     return $args;
 } );
+
+add_filter( 'woocommerce_order_cancelled_notice', function ( $message ) {
+    return '<span class="order-cancelled-notice">' . $message . '</span>';
+} );
+
+add_action( 'woocommerce_save_account_details', 'anyweb_save_account_phone' );
+
+function anyweb_save_account_phone( $user_id ) {
+    if ( ! isset( $_POST['account_phone'] ) || ! is_string( $_POST['account_phone'] ) ) {
+        return;
+    }
+
+    $customer = new WC_Customer( $user_id );
+    $customer->set_billing_phone(
+        sanitize_text_field( wp_unslash( $_POST['account_phone'] ) )
+    );
+    $customer->save();
+}
+
+add_action( 'woocommerce_before_edit_account_form', 'show_email_confirm_notice_on_edit_account', 5 );
+
+function show_email_confirm_notice_on_edit_account() {
+    if ( ! is_user_logged_in() || ! is_wc_endpoint_url( 'edit-account' ) ) {
+        return;
+    }
+
+    global $wp_filter;
+
+    // Хуки, на которых WooCommerce или тема обычно вешают это уведомление
+    $target_hooks = array(
+        'woocommerce_before_account_orders',
+        'woocommerce_account_orders_endpoint',
+        'template_redirect',
+        'wp',
+    );
+
+    // Временно эмулируем эндпоинт 'orders', если внутри проверки есть is_wc_endpoint_url( 'orders' )
+    $fake_orders_endpoint = function ( $is_endpoint, $endpoint ) {
+        return ( 'orders' === $endpoint ) ? true : $is_endpoint;
+    };
+    add_filter( 'woocommerce_is_wc_endpoint_url', $fake_orders_endpoint, 10, 2 );
+
+    foreach ( $target_hooks as $hook_name ) {
+        if ( empty( $wp_filter[ $hook_name ] ) ) {
+            continue;
+        }
+
+        foreach ( $wp_filter[ $hook_name ]->callbacks as $priority => $callbacks ) {
+            foreach ( $callbacks as $cb ) {
+                $name = '';
+
+                if ( is_string( $cb['function'] ) ) {
+                    $name = $cb['function'];
+                } elseif ( is_array( $cb['function'] ) && isset( $cb['function'][0], $cb['function'][1] ) ) {
+                    $class = is_object( $cb['function'][0] ) ? get_class( $cb['function'][0] ) : $cb['function'][0];
+                    $name  = $class . '::' . $cb['function'][1];
+                }
+
+                // Ищем обработчик верификации / подтверждения email
+                if ( preg_match( '/(confirm|verif).*email|email.*(confirm|verif)/i', $name ) ) {
+                    call_user_func( $cb['function'] );
+                    break 3;
+                }
+            }
+        }
+    }
+
+    remove_filter( 'woocommerce_is_wc_endpoint_url', $fake_orders_endpoint, 10 );
+}
 

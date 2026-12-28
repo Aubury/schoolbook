@@ -1166,19 +1166,6 @@
     font-size: 110%;
     text-decoration: underline;
   }
-}
-
-.woocommerce-info {
-  padding: 26px 32px;
-
-  @include down(#{$bp-xs}) {
-    padding: 24px 16px;
-  }
-
-  &::before,
-  &::after {
-    content: unset;
-  }
 
   .confirm-email {
     display: flex;
@@ -1223,16 +1210,38 @@
   }
 }
 
-.confirm-email__btn {
-  color: var(--brand-green-dark);
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 18px; /* 112.5% */
+.woocommerce-info {
+  padding: 26px 32px;
+
+  @include down(#{$bp-xs}) {
+    padding: 24px 16px;
+  }
+
+  &::before,
+  &::after {
+    content: unset;
+  }
+
+  &:has(.order-cancelled-notice) {
+    background-color: var(--bg-info-error);
+    border-color: var(--bg-info-error);
+  }
+}
+
+.confirm-email__btn,
+.save_account_details {
+  color: var(--brand-green-dark) !important;
+  font-size: 16px !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  line-height: 18px !important;
   text-decoration: none !important;
   min-width: 192px;
   height: 63px;
-  background: url("../image/confirm-email__btn.svg") no-repeat center;
+  background-color: transparent !important;
+  background-image: url("../image/confirm-email__btn.svg") !important;
+  background-position: center;
+  background-repeat: no-repeat;
   background-size: 100% auto;
   display: flex;
   align-items: center;
@@ -1329,7 +1338,6 @@
     }
   }
 }
-
 
 .cart_list__wrap {
   width: 100%;
@@ -1664,7 +1672,36 @@
   display: none;
 }
 
+.woocommerce-password-strength {
+  &.short {
+    background-color: transparent;
+    color: var(--brand-orange);
+    font-size: 18px;
+  }
+
+  &.strong {
+    background-color: transparent;
+    color: var(--brand-green-dark);
+    font-size: 18px;
+  }
+}
+
 .woocommerce-account {
+  .entry-title {
+    display: block;
+    color: var(--gray-dark);
+    text-align: center;
+    font-size: 60px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 65px; /* 108.333% */
+
+    @include down(#{$bp-xs}) {
+      font-size: 42px;
+      line-height: 32px; /* 76.19% */
+    }
+  }
+
   .woocommerce {
     display: flex;
     flex-direction: column;
@@ -1692,41 +1729,40 @@
   .woocommerce-MyAccount-content {
     flex: 1;
 
-    .woocommerce-message {
-      .account-confirmation-notice {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 24px;
+    .account-confirmation-notice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
 
-        @include down(#{$bp-xs}) {
-          flex-direction: column;
-          justify-content: center;
-        }
-      }
-
-      .account-confirmation-notice__text {
-        max-width: 612px;
-        color: var(--gray-dark);
-        font-size: 16px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 120%;
-
-        strong {
-          font-weight: 500;
-        }
-      }
-
-      .account-confirmation-notice__image {
-        width: 50px;
-        height: 54px;
-      }
-
-      &::after {
-        content: unset;
+      @include down(#{$bp-xs}) {
+        flex-direction: column;
+        justify-content: center;
       }
     }
+
+    .account-confirmation-notice__text {
+      max-width: 612px;
+      color: var(--gray-dark);
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 120%;
+
+      strong {
+        font-weight: 500;
+      }
+    }
+
+    .account-confirmation-notice__image {
+      width: 50px;
+      height: 54px;
+    }
+
+    &::after {
+      content: unset;
+    }
+
   }
 }
 
@@ -1903,6 +1939,323 @@
     }
   }
 }
+
+.anyweb-edit-account-wrap-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+
+  background-color: rgb(255, 255, 255);
+  max-height: fit-content;
+  padding: 40px 32px 33px;
+  border-style: solid;
+  border-color: var(--border-sidbar);
+  border-width: 1px 3px;
+  border-radius: 8px 26px 31px 11px / 9px 35px 37px 14px;
+
+  @include down(#{$bp-sm}) {
+    padding: 32px 16px 18px;
+  }
+
+  @include down(#{$bp-xs}) {
+    padding: 32px 16px 18px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  h4 {
+    color: var(--brand-orange);
+    font-size: 28px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px; /* 64.286% */
+    letter-spacing: 1.12px;
+    text-transform: uppercase;
+    margin: 0;
+    align-self: flex-start;
+  }
+
+  .anyweb-account-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .anyweb-account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    width: 100%;
+
+    @include down(#{$bp-sm}) {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    > .form-row {
+      float: none;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    span {
+      color: var(--gray-dark);
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 120%; /* 19.2px */
+
+      @include down(#{$bp-sm}) {
+        font-size: 14px;
+      }
+
+      &.phone-error {
+        color: var(--color-error) !important;
+        font-size: inherit;
+
+        &[hidden] {
+          display: none;
+        }
+      }
+
+      .has-phone-error {
+        input.input-text {
+          border-color: var(--border-color-error);
+          background-color: var(--bg-input-error);
+        }
+      }
+    }
+  }
+
+  .anyweb-account-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--brand-green-dark);
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 120%; /* 19.2px */
+    cursor: pointer;
+    padding: 0;
+
+    @include down(#{$bp-sm}) {
+      &[aria-expanded="false"] {
+        [data-account-edit-label] {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .anyweb-account-password-preview {
+    width: 100%;
+    align-items: end;
+  }
+
+  .anyweb-account-password-mask {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    letter-spacing: 3px;
+    border: 1px solid var(--border-input);
+    border-radius: 1000px;
+    height: 60px;
+    width: 100%;
+    outline: 0;
+    background: var(--bg-input-disabled);
+    color: var(--color-gray);
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 120%; /* 19.2px */
+    padding: 20px;
+
+    @include down(#{$bp-sm}) {
+      height: 48px;
+    }
+
+    &::before {
+      content: '';
+      display: block;
+      position: absolute;
+      background-image: url('../image/eye-closed.svg') !important;
+      background-repeat: no-repeat;
+      background-size: cover;
+      width: 25px;
+      height: 25px;
+      aspect-ratio: 1 / 1;
+      right: 20px !important;
+      text-decoration: none;
+      top: 50%;
+      transform: translateY(-50%);
+      -moz-osx-font-smoothing: inherit;
+      -webkit-appearance: none;
+      -webkit-font-smoothing: inherit;
+    }
+  }
+
+  .anyweb-account-password-callout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    flex: 1 0 0;
+    align-self: stretch;
+    border-radius: 10px;
+    background: var(--border-sidbar);
+    color: var(--gray-dark);
+    text-align: center;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 120%; /* 19.2px */
+    padding: 16px;
+
+    @include down(#{$bp-sm}) {
+      padding-bottom: 18px;
+    }
+
+    span {
+      font-size: 16px !important;
+    }
+
+    .anyweb-account-edit {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      color: var(--brand-green-dark);
+      text-align: center;
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 120%; /* 21.6px */
+      padding: 0;
+      margin: 0;
+
+      span {
+        display: block;
+        width: 100%;
+        height: 4px;
+        position: absolute;
+        bottom: 4px;
+        left: 0;
+        margin-bottom: 4px;
+      }
+    }
+  }
+}
+
+.anyweb-account-email-label {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: flex-start;
+  align-self: stretch;
+}
+
+.anyweb-account-email-status {
+  color: var(--gray-dark) !important;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  line-height: 120%; /* 16.8px */
+}
+
+.confirm-email-inline-link {
+  color: var(--brand-green-dark) !important;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  line-height: 120%; /* 16.8px */
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+}
+
+.anyweb-account-edit-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  align-self: stretch;
+  width: 100%;
+
+  @include down(#{$bp-sm}) {
+    gap: 24px;
+  }
+}
+
+#anyweb-account-password-fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  align-self: stretch;
+
+  .password-input {
+    width: 100%;
+  }
+}
+
+#anyweb-edit-account-form {
+  [hidden] {
+    display: none !important;
+  }
+
+  [data-account-edit][aria-expanded="true"],
+  [data-account-cancel-password] {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--gray-dark, #333);
+
+    &::before {
+      content: '×';
+      color: #999;
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1;
+    }
+  }
+
+  [data-account-edit][aria-expanded="true"] > svg {
+    display: none;
+  }
+
+  #anyweb-account-password-fields {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .anyweb-account-save,
+  [data-account-password-actions] {
+    display: flex;
+    justify-content: center;
+  }
+
+  .input-holder:focus-within > label {
+    color: #009e97;
+  }
+}
+
 
 
 

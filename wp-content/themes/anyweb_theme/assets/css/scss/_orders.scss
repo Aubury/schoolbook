@@ -652,7 +652,7 @@ $ord-bp-mobile: 560px !default;
     object-fit: contain;
     @include ord-focus;
 
-    &:hover { color: $ord-orange; }
+    &:hover { color: var(--gray-dark); }
   }
 
   &__btn {

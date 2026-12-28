@@ -42,15 +42,12 @@ if ( ! $notices ) {
         <?php if ( $is_expired  ) : ?>
             <div class="account-confirmation-notice">
                 <div class="account-confirmation-notice__text">
-                    <strong><?php esc_html_e( 'Посилання для підтвердження було надіслано!', 'any-web-theme' ); ?></strong>
-                    <?php esc_html_e( 'Якщо ви не бачите листа, будь ласка, перевірте папку СПАМ — лист міг ненароком потрапити туди.', 'any-web-theme' ); ?>
+                    <?php echo wc_kses_notice( $notice['notice'] ); ?>
                 </div>
 
-                <img class="account-confirmation-notice__image"
-                     src="<?php echo esc_url( get_theme_file_uri( 'assets/image/сонечко.svg' ) ); ?>"
-                     alt=""
-                     width="50"
-                     height="54">
+                <a class="confirm-email__btn" href="<?php echo esc_url( my_confirm_resend_url() ); ?>">
+                    Надіслати ще раз
+                </a>
             </div>
         <?php else : ?>
             <li<?php echo wc_get_notice_data_attr( $notice ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>

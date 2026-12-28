@@ -39,6 +39,10 @@ input[type="email"],
     height: 48px;
   }
 
+  &:disabled {
+    background: var(--bg-input-disabled) !important;
+  }
+
   &::placeholder {
     color: var(--gray-light);
     font-size: 16px;
@@ -741,7 +745,8 @@ input[type="radio"] {
         }
       }
 
-      &.woocommerce-invalid {
+      &.woocommerce-invalid,
+      &.has-phone-error {
         label {
           color: var(--color-base);
         }

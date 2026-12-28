@@ -83,7 +83,7 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
                 $can_repeat = in_array( $status, array( 'cancelled', 'failed', 'refunded' ), true );
 
                 $pay_url    = $order->get_checkout_payment_url();
-                $cancel_url = $can_cancel ? $order->get_cancel_order_url( wc_get_page_permalink( 'myaccount' ) ) : '';
+                $cancel_url = $can_cancel ? $order->get_cancel_order_url( wc_get_account_endpoint_url( 'orders' ) ) : '';
                 $repeat_url = wp_nonce_url( add_query_arg( 'order_again', $id, wc_get_cart_url() ), 'woocommerce-order_again' );
 
                 $delivery = 'за ціною перевізника';

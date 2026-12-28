@@ -25,8 +25,19 @@ if ( ! $notices ) {
 
 ?>
 
-<?php foreach ( $notices as $notice ) : ?>
-	<div class="woocommerce-info"<?php echo wc_get_notice_data_attr( $notice ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="status">
+<?php foreach ( $notices as $notice ) :
+    $cancelled_message = __(
+        'Your order has been cancelled..',
+        'woocommerce'
+    );
+
+    $is_cancelled_message = esc_html($cancelled_message) === ($notice['notice'] ?? '');
+
+    $is_cancelled_message ? $class = ' is_cancelled' : $class = '';
+
+    ?>
+
+	<div class="woocommerce-info<?php echo $class; ?>"<?php echo wc_get_notice_data_attr( $notice ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="status">
 		<?php echo wc_kses_notice( $notice['notice'] ); ?>
 	</div>
 <?php endforeach; ?>
