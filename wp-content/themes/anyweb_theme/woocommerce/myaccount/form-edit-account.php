@@ -158,6 +158,8 @@ $customer = new WC_Customer( get_current_user_id() );
 
         </div>
 
+        <div class="divider"></div>
+
         <?php
         /**
          * Hook where additional fields should be rendered.
@@ -169,7 +171,26 @@ $customer = new WC_Customer( get_current_user_id() );
 
         <div class="anyweb-account-edit-block">
             <div class="anyweb-account-heading">
-                <h4><?php esc_html_e( 'Зміна паролю', 'any-web' ); ?></h4>
+                <h4 data-account-password-title
+                    data-view-label="<?php esc_attr_e( 'Пароль', 'any-web' ); ?>"
+                    data-edit-label="<?php esc_attr_e( 'Зміна паролю', 'any-web' ); ?>">
+                    <?php esc_html_e( 'Пароль', 'any-web' ); ?>
+                </h4>
+
+                <button type="button"
+                        class="anyweb-account-edit"
+                        data-account-new-password
+                        aria-controls="anyweb-account-password-fields"
+                        aria-expanded="false"
+                        hidden>
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M16.475 5.40783L18.592 7.52483M17.836 3.54283L12.109 9.26983C11.8122 9.56467 11.6102 9.94144 11.529 10.3518L11 12.9998L13.648 12.4698C14.058 12.3878 14.434 12.1868 14.73 11.8908L20.457 6.16383C20.6291 5.99173 20.7656 5.78742 20.8588 5.56256C20.9519 5.33771 20.9998 5.09671 20.9998 4.85333C20.9998 4.60994 20.9519 4.36895 20.8588 4.14409C20.7656 3.91923 20.6291 3.71492 20.457 3.54283C20.2849 3.37073 20.0806 3.23421 19.8557 3.14108C19.6309 3.04794 19.3899 3 19.1465 3C18.9031 3 18.6621 3.04794 18.4373 3.14108C18.2124 3.23421 18.0081 3.37073 17.836 3.54283Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#009E97"/>
+                        <path d="M19 15V18C19 18.5304 18.7893 19.0391 18.4142 19.4142C18.0391 19.7893 17.5304 20 17 20H6C5.46957 20 4.96086 19.7893 4.58579 19.4142C4.21071 19.0391 4 18.5304 4 18V7C4 6.46957 4.21071 5.96086 4.58579 5.58579C4.96086 5.21071 5.46957 5 6 5H9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#009E97"/>
+                    </svg>
+
+                    <?php esc_html_e( 'Змінити пароль', 'any-web' ); ?>
+                </button>
 
                 <button type="button"
                         class="anyweb-account-edit"
@@ -177,41 +198,6 @@ $customer = new WC_Customer( get_current_user_id() );
                         hidden>
                     <?php esc_html_e( 'Скасувати', 'any-web' ); ?>
                 </button>
-            </div>
-
-            <div class="anyweb-account-password-preview">
-
-                <div class="anyweb-account-grid anyweb-account-password-preview" data-account-password-summary>
-                    <div class="input-holder">
-                        <span><?php esc_html_e( 'Пароль', 'any-web' ); ?></span>
-                        <div class="anyweb-account-password-mask" aria-hidden="true">••••••••••</div>
-                    </div>
-
-                    <div class="anyweb-account-password-callout">
-                        <span><?php esc_html_e( 'Бажаєте змінити пароль?', 'any-web' ); ?></span>
-                        <button type="button"
-                                class="anyweb-account-edit"
-                                data-account-new-password
-                                aria-controls="anyweb-account-password-fields"
-                                aria-expanded="false"
-                                hidden>
-                            <?php esc_html_e( 'Новий пароль', 'any-web' ); ?>
-                            <span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="119" height="4" viewBox="0 0 119 4" fill="none">
-                              <path d="M24.1758 0.853003C24.8835 0.853003 25.495 1.19794 25.427 2.04051C25.3761 2.67386 25.042 2.97923 24.1475 3.04144C20.9543 3.09233 17.9027 3.14886 14.7096 3.12624C14.149 3.12624 13.5999 2.82654 13.5716 2.11403C13.5376 1.20925 14.2057 1.03393 14.8794 1C16.3797 0.920833 17.8801 0.926515 19.3804 0.886931C19.4993 0.886931 22.5849 0.836033 24.1815 0.847343L24.1758 0.853003Z" fill="#009E97"/>
-                              <path d="M5.1241 1.2258C7.08869 1.19188 7.75676 1.04484 9.07027 1.04484C9.81194 1.04484 10.5763 1.47463 10.548 2.3681C10.5197 3.15413 9.84592 3.41989 9.12689 3.40858C6.49422 3.37465 4.05405 3.34638 1.42704 3.27287C0.708012 3.25025 -0.107265 2.90529 0.0116296 2.06271C0.0965544 1.44068 0.775956 1.01092 1.46668 1.04484C2.60467 1.10139 4.02008 1.27104 5.1241 1.22014V1.2258Z" fill="#009E97"/>
-                              <path d="M97.4674 3.39153C95.7236 3.30105 94.5064 3.2445 93.2891 3.17664C92.5984 3.13706 91.902 2.97871 91.8907 2.14179C91.885 1.35576 92.5361 0.948614 93.2098 0.942959C96.7653 0.90903 100.321 0.926004 103.882 0.988207C104.46 0.999517 104.912 1.47452 104.839 2.15311C104.748 2.99569 104.103 3.14837 103.412 3.17664C101.261 3.26146 99.1036 3.33498 97.4674 3.39719V3.39153Z" fill="#009E97"/>
-                              <path d="M64.1114 2.3413C63.2735 2.3922 61.7788 2.48268 60.2785 2.55619C59.5821 2.59012 58.8914 2.47137 58.7725 1.64576C58.6536 0.808842 59.2764 0.503489 59.9784 0.418666C63.1546 0.0510995 66.3421 -0.0676501 69.5353 0.0680668C70.2996 0.101996 71.1375 0.294248 71.1715 1.25558C71.2055 2.31869 70.3109 2.31871 69.5636 2.33002C67.967 2.35263 66.3704 2.33568 64.1114 2.33568V2.3413Z" fill="#009E97"/>
-                              <path d="M112.091 3.0816C111.304 3.0816 108.451 3.16076 108.445 1.79228C108.44 0.423799 110.58 0.746117 111.735 0.757426C113.501 0.774391 115.149 0.768735 116.972 0.225867C117.815 -0.0286022 118.636 -0.271735 118.942 0.712212C119.231 1.63396 118.404 1.86014 117.725 2.18813C116.173 2.72534 114.226 3.03637 112.097 3.0816H112.091Z" fill="#009E97"/>
-                              <path d="M37.6057 0.350479C38.455 0.31655 39.4571 0.26564 39.4741 1.46447C39.4911 2.41449 38.6475 2.63506 37.8662 2.65768C35.2448 2.73684 32.6178 2.78207 29.9965 2.82166C29.3907 2.83296 28.8359 2.64636 28.7849 1.94516C28.7283 1.1252 29.3397 0.751985 30.0191 0.678471C31.4119 0.52579 36.4791 0.395723 37.6057 0.356139V0.350479Z" fill="#009E97"/>
-                              <path d="M47.9706 2.74215C46.7533 2.74215 45.536 2.76476 44.3188 2.73083C43.5092 2.70821 42.7562 2.43679 42.8071 1.46981C42.8468 0.672471 43.5318 0.434986 44.2282 0.429331C46.8496 0.412367 49.4765 0.401057 52.0979 0.429331C52.7886 0.440641 53.4284 0.762969 53.451 1.56031C53.4793 2.58384 52.7094 2.73084 51.9054 2.73649C50.5919 2.7478 49.2841 2.73649 47.9706 2.73649V2.74215Z" fill="#009E97"/>
-                              <path d="M80.8957 2.4419C79.5822 2.40231 78.263 2.38532 76.9495 2.31181C76.474 2.28354 76.0154 2.06302 75.9248 1.52015C75.8115 0.841566 76.2305 0.406133 76.8193 0.31C79.6218 -0.159355 82.43 0.106415 85.2269 0.406123C85.8327 0.468326 86.195 0.999886 86.0931 1.64454C85.9855 2.32313 85.4194 2.5267 84.8362 2.5267C83.5227 2.5267 82.2036 2.45884 80.8901 2.41926C80.8901 2.42491 80.8901 2.43059 80.8901 2.4419H80.8957Z" fill="#009E97"/>
-                            </svg>
-                        </span>
-                        </button>
-                    </div>
-                </div>
-
             </div>
 
             <fieldset id="anyweb-account-password-fields">
@@ -232,6 +218,7 @@ $customer = new WC_Customer( get_current_user_id() );
                                class="woocommerce-Input woocommerce-Input--password input-text"
                                name="password_1"
                                id="password_1"
+                               placeholder="Введіть ваш пароль"
                                autocomplete="new-password" />
                     </p>
                     <p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide input-holder">
@@ -242,6 +229,7 @@ $customer = new WC_Customer( get_current_user_id() );
                                class="woocommerce-Input woocommerce-Input--password input-text"
                                name="password_2"
                                id="password_2"
+                               placeholder="Введіть ваш пароль повторно"
                                autocomplete="new-password" />
                     </p>
 
@@ -307,14 +295,19 @@ $customer = new WC_Customer( get_current_user_id() );
             saveContacts.hidden = !active;
         }
 
-        const passwordSummary = form.querySelector('[data-account-password-summary]');
+
+        const passwordTitle = form.querySelector('[data-account-password-title]');
 
         function setPasswordEditing(active) {
-            passwordSummary.hidden = active;
-            passwordSummary.parentElement.hidden = active;
+            passwordTitle.textContent = active
+                ? passwordTitle.dataset.editLabel
+                : passwordTitle.dataset.viewLabel;
+
             passwordFields.hidden = !active;
             passwordFields.disabled = !active;
+            openPassword.hidden = active;
             cancelPassword.hidden = !active;
+
             openPassword.setAttribute('aria-expanded', String(active));
         }
 
@@ -535,7 +528,7 @@ $customer = new WC_Customer( get_current_user_id() );
             $matchNotice.text('');
             return false;
         }
-        
+
         $pass2.on('input keyup change', checkPasswordsMatch);
     });
 

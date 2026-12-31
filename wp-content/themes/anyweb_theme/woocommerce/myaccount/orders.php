@@ -80,11 +80,12 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
 
                 $can_pay    = $order->needs_payment();
                 $can_cancel = in_array( $status, apply_filters( 'woocommerce_valid_order_statuses_for_cancel', array( 'pending', 'failed' ), $order ), true );
-                $can_repeat = in_array( $status, array( 'cancelled', 'failed', 'refunded' ), true );
 
                 $pay_url    = $order->get_checkout_payment_url();
                 $cancel_url = $can_cancel ? $order->get_cancel_order_url( wc_get_account_endpoint_url( 'orders' ) ) : '';
-                $repeat_url = wp_nonce_url( add_query_arg( 'order_again', $id, wc_get_cart_url() ), 'woocommerce-order_again' );
+
+                $order->get_status() === 'completed' ? $can_repeat = true : $can_repeat = false;
+                $repeat_url = wp_nonce_url( add_query_arg( 'order_again', $order->get_id(), wc_get_cart_url() ), 'woocommerce-order_again' );
 
                 $delivery = 'за ціною перевізника';
 
@@ -255,7 +256,7 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
                                     <?php else: ?>
                                         <?php if ( $can_repeat ) : ?>
                                             <div class="ord__footer">
-                                                <a class="ord__btn can_repeat_footer" href="<?php echo esc_url( $pay_url ); ?>">Повторити</a>
+                                                <a class="ord__btn can_repeat_footer" href="<?php echo esc_url( $repeat_url ); ?>">Повторити</a>
                                             </div>
                                         <?php endif; ?>
                                     <?php endif; ?>

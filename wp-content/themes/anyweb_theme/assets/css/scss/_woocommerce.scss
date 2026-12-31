@@ -1771,10 +1771,10 @@
    padding: 32px 24px;
    background-color: #ffffff;
    background-image: url("../image/bg-cells-nav.svg");
-   background-repeat: repeat;
-   background-position: top left;
-   background-size: 310px auto;
-   max-width: 310px;
+   background-repeat: no-repeat;
+   background-position: bottom left;
+   background-size: 473px 242px ;
+   max-width: 329px;
    max-height: fit-content;
    border-style: solid;
    border-color: var(--border-sidbar);
@@ -1797,7 +1797,7 @@
   @include down(#{$bp-sm}) {
     max-width: 100%;
     margin-bottom: 0;
-    background-position: center left;
+    background-position: top left;
 
     &.has-toggle:not(.is-open) li:not(.is-current) {
       display: none;
@@ -2047,6 +2047,13 @@
     line-height: 120%; /* 19.2px */
     cursor: pointer;
     padding: 0;
+
+    svg {
+      width: 24px;
+      height: 24px;
+      aspect-ratio: 1/1;
+    }
+
 
     @include down(#{$bp-sm}) {
       &[aria-expanded="false"] {

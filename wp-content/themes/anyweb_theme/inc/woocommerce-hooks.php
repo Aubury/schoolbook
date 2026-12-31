@@ -624,8 +624,6 @@ add_action(
     'anyweb_free_shipping_notice'
 );
 
-
-
 function anyweb_free_shipping_progress() {
     if ( ! WC()->cart || WC()->cart->is_empty() ) {
         return;
@@ -1250,6 +1248,10 @@ add_filter(
     3
 );
 
+/**
+ * ИЗМЕНЕНИЯ ВЫВОД ТЕКСТА
+ */
+
 add_filter(
     'gettext_with_context_woocommerce',
     function ( $translation, $text, $context ) {
@@ -1290,6 +1292,48 @@ add_filter( 'gettext_woocommerce', function ( $translation, $text ) {
 
     if ( "Поле %s обов'язкове." === $text ) {
         return '%s — обов’язкове поле.';
+    }
+
+    return $translation;
+}, 10, 2 );
+
+add_filter( 'gettext_mrkv-ua-shipping', function ( $translation, $text ) {
+
+    if ( 'Enter the first 3 letters' === $text && 'uk' === determine_locale() ) {
+        return 'Почніть вводити й оберіть зі списку';
+    }
+
+    if ( 'No results found.' === $text && 'uk' === determine_locale() ) {
+        return 'Не знайдено результатів.';
+    }
+
+    return $translation;
+}, 10, 2 );
+
+add_filter( 'gettext_saphali-discount', function ( $translation, $text ) {
+
+    if ( '<h3>Ваша накопительная скидка по всем Вашим заказам составляет <span style="color:red">%s</span>. %s</h3>' === $text ) {
+        return '<p><span class="color-orange">Ваша знижка — %s!</span></p>';
+    }
+
+    if ( '<h3>Ваша накопительная скидка по всем Вашим заказам составляет <span style="color:red">%s</span>.' === $text ) {
+        return '<p><span class="color-orange">Ваша знижка — %s!</span>';
+    }
+
+    if ( '<h3>Ваша накопительная скидка по всем Вашим заказам составляет <span style="color:red">%s</span>. Общая сумма покупок <span class="price"><span class="amount">%s</span></span>.' === $text ) {
+        return '<p><span class="color-orange">Ваша знижка — %s!</span>';
+    }
+
+    if ( "<br /> Для получения скидки на %s нужно совершить покупку на %s.</h3>" === $text ) {
+        return '<p>вам лишилось зробити покупок на<span class="color-orange">суму %s.</span></p>';
+    }
+
+    if ( '<br /> Для получения скидки на %s нужно совершить покупку на %s.</h3>' === $text ) {
+        return ' Для отримання знижки наступного рівня — %s,</span></p>';
+    }
+
+    if ( '<h3>У Вас нет накопительной скидки</h3>' === $text ) {
+        return '<p class="color-orange">У Вас нет накопительной скидки.</p>';
     }
 
     return $translation;
@@ -1337,20 +1381,9 @@ function anyweb_format_shipping_required_notice( $message ) {
     );
 }
 
+
+
 add_filter( 'woocommerce_add_error', 'anyweb_format_shipping_required_notice', 99 );
-
-add_filter( 'gettext_mrkv-ua-shipping', function ( $translation, $text ) {
-
-    if ( 'Enter the first 3 letters' === $text && 'uk' === determine_locale() ) {
-        return 'Почніть вводити й оберіть зі списку';
-    }
-
-    if ( 'No results found.' === $text && 'uk' === determine_locale() ) {
-        return 'Не знайдено результатів.';
-    }
-
-    return $translation;
-}, 10, 2 );
 
 add_filter( 'woocommerce_process_registration_errors', function ( $errors ) {
     if ( 'register' !== ( $_POST['anyweb_account_form'] ?? '' ) ) {
@@ -1570,7 +1603,7 @@ add_filter( 'woocommerce_endpoint_discount_title', function () {
 add_action( 'woocommerce_account_discount_endpoint', function () {
     echo '<div class="discount-box">';
     echo do_shortcode( '[saphali_user_discount]' );
-    echo '<p><a href="/loyalty/">Детальніше про умови програми лояльності</a>. Дякуємо, що ви обираєте нас!</p>';
+    echo '<p><a href="/програма-лояльності/">Детальніше про умови програми лояльності</a>. Дякуємо, що ви обираєте нас!</p>';
     echo '</div>';
 } );
 
@@ -1732,3 +1765,20 @@ function show_email_confirm_notice_on_edit_account() {
     remove_filter( 'woocommerce_is_wc_endpoint_url', $fake_orders_endpoint, 10 );
 }
 
+add_action('wp_footer', function () {
+    $uid = get_current_user_id();
+    if (!$uid) {
+        echo '<pre>Пользователь не авторизован</pre>';
+        return;
+    }
+    $orders = wc_get_orders([
+        'customer_id' => $uid,
+        'status'      => 'completed',
+        'limit'       => -1,
+    ]);
+    $sum = 0;
+    foreach ($orders as $order) {
+        $sum += (float) $order->get_total();
+    }
+    echo "<pre>User: $uid, заказов: " . count($orders) . ", сумма: $sum</pre>";
+});

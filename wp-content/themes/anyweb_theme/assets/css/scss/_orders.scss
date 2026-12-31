@@ -28,7 +28,7 @@ $ord-bp-mobile: 560px !default;
     min-width: 100%;
     height: 2px;
     background-image: url("../image/divider.svg");
-    background-size: 100% auto;
+    background-size: auto;
     background-repeat: repeat;
     background-position: center left;
     margin: 16px 0;
@@ -632,11 +632,6 @@ $ord-bp-mobile: 560px !default;
     .can_repeat_footer {
       margin: auto;
     }
-
-    @include ord-mobile {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
   }
 
   &__cancel {
@@ -650,6 +645,12 @@ $ord-bp-mobile: 560px !default;
     line-height: 120%; /* 16.8px */
     text-decoration: none;
     object-fit: contain;
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+
     @include ord-focus;
 
     &:hover { color: var(--gray-dark); }

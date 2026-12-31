@@ -1203,6 +1203,16 @@ main > .section {
   pointer-events: auto;
 }
 
+.divider {
+  display: block;
+  min-width: 100%;
+  height: 2px;
+  background-image: url("../image/divider.svg");
+  background-size: auto;
+  background-repeat: repeat;
+  background-position: left center;
+}
+
 /**/
 .bg-primary {
   background: #60aadb !important;
@@ -1697,6 +1707,43 @@ main > .section {
 @media (max-width: 576px) {
   .page-content {
     gap: 88px;
+  }
+}
+
+.discount-box {
+  background-color: rgb(255, 255, 255);
+  background-image: url("../image/discount-bird.svg");
+  background-repeat: no-repeat;
+  background-position: right calc(100% - 14px);
+  background-size: 146px 101px;
+  max-height: fit-content;
+  padding: 40px 32px 33px;
+  border-style: solid;
+  border-color: var(--border-sidbar);
+  border-width: 1px 3px;
+  border-radius: 8px 26px 31px 11px/9px 35px 37px 14px;
+}
+.discount-box .discount {
+  max-width: 80%;
+}
+.discount-box .discount p {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%;
+}
+.discount-box p {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%;
+}
+.discount-box p a {
+  text-decoration: underline;
+}
+@media (max-width: 769px) {
+  .discount-box {
+    padding: 32px 16px 18px;
   }
 }
 
@@ -11156,10 +11203,10 @@ input[type=radio]:checked + label::before {
   padding: 32px 24px;
   background-color: #ffffff;
   background-image: url("../image/bg-cells-nav.svg");
-  background-repeat: repeat;
-  background-position: top left;
-  background-size: 310px auto;
-  max-width: 310px;
+  background-repeat: no-repeat;
+  background-position: bottom left;
+  background-size: 473px 242px;
+  max-width: 329px;
   max-height: fit-content;
   border-style: solid;
   border-color: var(--border-sidbar);
@@ -11180,7 +11227,7 @@ input[type=radio]:checked + label::before {
   .woocommerce-MyAccount-navigation {
     max-width: 100%;
     margin-bottom: 0;
-    background-position: center left;
+    background-position: top left;
   }
   .woocommerce-MyAccount-navigation.has-toggle:not(.is-open) li:not(.is-current) {
     display: none;
@@ -11399,6 +11446,11 @@ input[type=radio]:checked + label::before {
   line-height: 120%; /* 19.2px */
   cursor: pointer;
   padding: 0;
+}
+.anyweb-edit-account-wrap-section .anyweb-account-edit svg {
+  width: 24px;
+  height: 24px;
+  aspect-ratio: 1/1;
 }
 @media (max-width: 769px) {
   .anyweb-edit-account-wrap-section .anyweb-account-edit[aria-expanded=false] [data-account-edit-label] {
@@ -12437,7 +12489,7 @@ body.woocommerce-checkout:has(#anyweb-checkout-coupon-code) form.checkout_coupon
   min-width: 100%;
   height: 2px;
   background-image: url("../image/divider.svg");
-  background-size: 100% auto;
+  background-size: auto;
   background-repeat: repeat;
   background-position: center left;
   margin: 16px 0;
@@ -12694,7 +12746,7 @@ body.woocommerce-checkout:has(#anyweb-checkout-coupon-code) form.checkout_coupon
   min-width: 100%;
   height: 2px;
   background-image: url("../image/divider.svg");
-  background-size: 100% auto;
+  background-size: auto;
   background-repeat: repeat;
   background-position: center left;
   margin: 16px 0;
@@ -12965,12 +13017,6 @@ body.woocommerce-checkout:has(#anyweb-checkout-coupon-code) form.checkout_coupon
 .ord__footer .can_repeat_footer {
   margin: auto;
 }
-@media (max-width: 560px) {
-  .ord__footer {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-}
 .ord__cancel {
   display: inline-flex;
   align-items: center;
@@ -12982,6 +13028,10 @@ body.woocommerce-checkout:has(#anyweb-checkout-coupon-code) form.checkout_coupon
   line-height: 120%; /* 16.8px */
   text-decoration: none;
   object-fit: contain;
+}
+.ord__cancel svg {
+  width: 24px;
+  height: 24px;
 }
 .ord__cancel:focus-visible {
   outline: 2px solid #0fb5a0;
